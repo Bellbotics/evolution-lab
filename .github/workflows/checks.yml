@@ -18,6 +18,11 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: node --check web/ui.js
       - run: node --check web/studio.js
+      - if: runner.os == 'macOS'
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install webkit
+          python3 tests/webkit.py
       - if: runner.os == 'Linux'
         run: |
           docker build -t bellbotics-evolution:3 worker

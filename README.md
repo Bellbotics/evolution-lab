@@ -169,3 +169,9 @@ python3 tests/long_ui.py
 ```
 
 The long dashboard test uses 300 simulated proposals and measurements plus a baseline. It covers navigation, error correction and exporting the whole journal. To exercise real generation, run Ollama, pull qwen2.5-coder:1.5b and run `python3 tests/live_ollama.py`. A push with `[live-qa]` in the head commit message also requests this optional Linux CI job. It downloads a model and uses the bundled synthetic example. No GitHub PR is sent by these tests.
+
+### Mac browser and endurance checks
+
+With the Playwright environment above, run `python3 -m playwright install webkit` and `python3 tests/webkit.py`. This checks pause, reload, resume, trial inspection, export and sample setup in WebKit. It stops before the Docker step.
+
+For an eight-hour offline check, run `caffeinate -i python3 tests/endurance.py | tee endurance.jsonl` on macOS. Keep the lid open and the Mac plugged in. The server uses a temporary database. Every three minutes it rotates among the three bundled challenges, checks all 17 trials and the export, and polls between experiments. The final `passed` event requires a successful SQLite integrity and trial count check. This test does not invoke a model. For a short rehearsal use `python3 tests/endurance.py --seconds 30 --interval 10`.

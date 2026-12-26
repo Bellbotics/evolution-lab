@@ -1,9 +1,9 @@
-"""One-shot QA against a pinned, public synthetic example only."""
+"""Exercise a first session on WebKit without Docker, Ollama or user data."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import os, threading, json, sys
+import threading, json, sys
 from playwright.sync_api import sync_playwright, expect
-sys.path.insert(0,str(Path.cwd()))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import app, engine
 with TemporaryDirectory() as tmp, sync_playwright() as pw:
     engine.HOME=Path(tmp)
@@ -41,3 +41,4 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     assert not errors,errors
     b.close()
     srv.shutdown()
+    srv.server_close()

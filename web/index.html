@@ -22,7 +22,8 @@
 <div class="bar"><h2>Upload a challenge</h2><button type="button" id="cancelImport">Close</button></div>
 <p>Use synthetic or authorized inputs only. Files stay in this project's local database. Docker is required to run your code.</p>
 <div class="sample bar"><div><strong>Try a store refund calculation</strong><br><span id="loaded">Includes two Python functions and four test cases.</span></div><button type="button" id="sample">Load example</button></div>
-<label>Challenge name<input id="projectName" required maxlength="60" placeholder="Net sales by store"></label>
+<label>Challenge name<input id="projectName" aria-describedby="nameHelp" required maxlength="60" placeholder="Net sales by store"></label>
+<small id="nameHelp">Start with A-Z, a-z or 0-9. Spaces and . _ ( ) - are allowed after the first character. Limit 60 characters.</small>
 <div class="pair"><label>Original Python · required<input type="file" id="original" accept=".py"></label><label>Comparison Python · optional<input type="file" id="alternate" accept=".py"></label></div>
 <p>One <code>def solve(rows):</code> per file. Use plain Python without imports. Return a JSON value. Maximum 6,000 characters.</p>
 <label>Business rules for the model<textarea required id="rules" maxlength="1200" rows="3" placeholder="Describe the columns, result format and exceptions. Enforce rules with expected outputs below."></textarea></label>

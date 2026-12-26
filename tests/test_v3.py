@@ -24,6 +24,11 @@ class Custom(unittest.TestCase):
         self.assertEqual(len(e.project(self.task)['cases']['holdout'][0]['rows']),1603)
         self.assertNotIn('shop29',json.dumps(e.state()))
 
+    def test_name_guidance(self):
+        with self.assertRaisesRegex(ValueError, 'A-Z'):
+            uploads.parse(dict(fixture(), name='Returns – Montréal'))
+        self.assertEqual(uploads.parse(dict(fixture(), name='Returns - Montreal'))['name'], 'Returns - Montreal')
+
     def test_csv(self):
         data=uploads.rows((e.ROOT/'examples/refunds.csv').read_text(),'csv')
         self.assertEqual(data[2],dict(store='A',amount=-125,valid=True))

@@ -1,0 +1,43 @@
+name: One-time release verification
+on:
+  push:
+    branches: [qa/release-30c4151]
+    paths: [.github/workflows/release-smoke.yml]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python3 -m pip install playwright
+          python3 -m playwright install webkit
+          python3 qa-fixture/run.py webkit
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          docker build -t bellbotics-evolution:3 worker
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Submit only the reviewed synthetic example as a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 qa-fixture/run.py pull

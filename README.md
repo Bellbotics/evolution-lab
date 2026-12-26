@@ -1,2 +1,97 @@
-# evolution-lab
-A local lab for evolving Python functions with competing AI models, isolated benchmarks, and an interactive experiment dashboard.
+# Bellbotics / Evolution Lab 2.0
+
+Run a small experiment in automated programming. Give local language models the same Python task, let them propose complete functions, and inspect the code that survived independent tests. Everything stays on one machine when using installed local models. The application uses no subscription API.
+
+![A measured offline Top ten experiment showing the winning branch, timing, memory and generated source](docs/dashboard.png)
+
+## Start on a Mac
+
+Open Terminal and run the following commands.
+
+```bash
+git clone https://github.com/Bellbotics/evolution-lab.git
+cd evolution-lab
+python3 --version
+git --version
+python3 -m unittest discover -s tests -v
+python3 app.py
+```
+
+Use Python 3.10 or later, ideally 3.12. Install it from [Python for macOS](https://www.python.org/downloads/macos/) if needed. If Git is missing run `xcode-select --install` and complete Apple's installer. Git is needed for the patch test and branch creation. No pip installs are needed for the core app. The browser opens [127.0.0.1:8787](http://127.0.0.1:8787). Keep that Terminal open. If the port is busy, stop the previous instance before starting another. For a different port run `python3 app.py --port 8788`. Use one instance per folder.
+
+1. Click **Run the offline experiment**. The baseline and 16 bundled programs process 20,000 synthetic transactions. Four variants intentionally lose zero or negative amounts.
+2. Click a coral point. Read the failing source and follow **Parent** to see the previous leader. In offline mode the parent marks the incumbent when the fixed program was tested.
+3. Click **Follow winner** and switch to **Score**. Lower is better. Check the fresh-data speed and memory at the top. A good search score can fail to generalize.
+4. Select **New run** to try merging intervals or ranking integers by frequency. Change the seed, row count or timing repeats. JSON exports capture source, measurements, configuration and decisions.
+5. Pause at a trial boundary before stopping with Control-C. Relaunch from the same folder and select the run in history to resume. A forced stop can lose the pending attempt. Do not launch two servers against one database.
+
+![Inspect a selected implementation and show only failed trials](docs/scores.png)
+
+## Enable original AI proposals
+
+Install and open [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/) and [Ollama for Mac](https://ollama.com/download/mac). Check their current system requirements and Docker licensing for your use. Use local model tags only. Initial pulls need internet access. Open a second Terminal in the project folder.
+
+```bash
+docker info
+docker build -t bellbotics-evolution:2 worker
+python3 verify_docker.py
+ollama pull qwen2.5-coder:3b
+ollama pull qwen2.5-coder:1.5b
+ollama list
+```
+
+The worker check must accept a valid implementation and reject a bad one. Rebuild after any change to worker/run.py. If the host is low on memory start with one small model. No Docker socket is passed to a candidate.
+
+1. Open **New run → AI generation**. Reopen the dialog after installing models to refresh detection.
+2. Start with Signed totals, 5 trials, 5,000 rows, 5 repeats and one model. Confirm there is source code and at least one passing AI proposal in the journal. A failed generation consumes its attempt. Increase the output allowance if JSON is cut off.
+3. For a comparison, select two models and 9 total trials. The baseline runs once and each model gets four turns. Both see the current champion. Up to four models can participate. The model table counts attempts, passes, promotions and reported output tokens on parsed responses. Failed responses may consume additional tokens.
+4. Leave memory on for reuse of successful and rejected examples across runs of the same task. Memory retrieves up to two of each from the most recent 50 attempts. Disable it for a clean historical comparison. The incumbent is still provided. This is retrieval, without model retraining.
+5. Use separate one-model runs with identical settings, memory off, swapped order and several seeds for a fairer comparison. Run one compute-heavy job at a time.
+
+### Overnight sessions
+
+![The local model and time controls, as shown on a host without those services](docs/overnight.png)
+
+First finish a short live run. Stop the server, connect power, leave the lid open and use this launch command to inhibit idle sleep while the process runs.
+
+```bash
+caffeinate -i python3 app.py
+```
+
+Select AI generation and **8 hours · 301 trials**. That is one baseline and up to 300 model requests, each requesting at most 768 output tokens by default. Adjust the limits before starting. The app ends at the trial limit or time budget, reserving time for final checks. Startup, cleanup or an in-flight call can extend the wall time. Closing the browser is fine. Keep the Terminal, Docker and Ollama running. Pause waits for the current attempt. Three consecutive missing proposals stop a long run for inspection. Run data is in `.lab/lab.sqlite`, excluded from Git. Keep the folder on local storage.
+
+### Review changes with Git
+
+The Git patch button appears after a non-baseline winner passes fresh correctness checks. It is a proposal even if timing regresses. Open the downloaded patch as text and inspect the run's raw samples. With a committed project, copy the run ID from the dashboard footer.
+
+```bash
+RUN=replace_with_run_id
+python3 review.py "$RUN"
+python3 review.py "$RUN" --branch
+git diff HEAD "review/evolution-$RUN"
+```
+
+The second command creates a local review branch from HEAD via a temporary index. It leaves your checkout, staged work and remote untouched. It fails if the patch no longer applies or that branch exists. Do not run generated programs on the host. The offline path checks shipped references and refuses a modified baseline. Keep proposed changes on their review branches until independently reviewed and tested.
+
+## How the experiment works
+
+- **tasks.py** defines three synthetic problems, reference answers, edge cases and fixed offline variants. Each challenge in **challenges/** is a single Python function. Inputs are generated, never uploaded from your files.
+- **engine.py** handles SQLite, local Ollama requests, Docker, selection and final evaluation. Local Ollama endpoints are [generate](https://docs.ollama.com/api/generate) and [tags](https://docs.ollama.com/api/tags). The application never asks for a cloud API key. Use locally downloaded models and disable cloud features in Ollama if you require offline operation.
+- **worker/run.py** measures the solver only. It rejects input mutations, inconsistent outputs and unsupported syntax. It returns results to the host for comparison. A timed median excludes model generation, process startup and input generation. Memory is peak traced Python allocations in a separate pass, excluding input storage and overall process overhead.
+- **Selection** uses 0.70 × median time ratio + 0.30 × peak allocation ratio relative to baseline. Candidates must pass every case and improve the current score by more than 2%. Holdout uses seed + 7,919. The final speed ratio is baseline time divided by winner time. Rerun with different seeds and more repeats before trusting a small win.
+- **app.py and web/** provide a loopback-only dashboard with live polling, history, graph navigation and exports.
+- **Scope** is optimization of pure Python functions using allowed built-ins. Models can propose new implementations. Arbitrary projects, imports, infrastructure access and deployment are outside the execution contract.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| No models | Open Ollama, confirm ollama list, then reopen New run. The server expects port 11434. |
+| Worker unavailable | Wait for Docker Desktop, verify the active Docker context and rerun the build and verification commands. |
+| Generation error | Inspect journal feedback. Try one model, more output tokens, or a smaller local model. |
+| Timeouts | Reduce rows or repeats. CPU and response limits apply to the whole worker. |
+| All candidates rejected | Inspect the contract, syntax and test failures. A baseline win is legitimate. |
+| No Git patch | Finish fresh-data validation and confirm that a challenger won. |
+| Browser says blocked | Use the exact 127.0.0.1 URL printed by the current server and reload to refresh the session token. |
+
+See [SECURITY.md](SECURITY.md) for isolation assumptions and [the extension guide](docs/EXTENDING.md) for adding challenges.

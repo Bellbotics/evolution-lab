@@ -38,6 +38,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as p:
     print('Live Ollama run',state['run']['status'],state['run']['phase'])
     for trial in state['trials']:
         print(trial['n'],trial['model'],trial['decision'],trial['note'],trial['tokens'])
+    print('Winning trial',state['run']['best'],'Holdout',state['run']['hold'])
     assert state['run']['status']=='complete' and state['run']['hold']
     assert any(t['model']==model and t['metrics'] for t in state['trials'])
     assert tab.locator('#race').is_visible()

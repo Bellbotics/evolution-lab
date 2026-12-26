@@ -41,7 +41,11 @@ jobs:
         run: |
           docker build -t bellbotics-evolution:3 worker
           docker run -d --name model -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 ollama/ollama
-          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:11434/api/tags
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 3 http://127.0.0.1:11434/api/tags; then break; fi
+            sleep 2
+          done
+          curl -fsS --max-time 4 http://127.0.0.1:11434/api/tags || { docker logs --tail 20 model; exit 1; }
           docker exec model ollama pull qwen2.5-coder:1.5b > /tmp/model-pull.log 2>&1 || { tail -c 800 /tmp/model-pull.log; exit 1; }
       - name: Submit a custom challenge in Chromium with live Ollama
         run: |

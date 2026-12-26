@@ -17,7 +17,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as p:
     tab.on('pageerror',lambda e: errors.append(str(e)))
     tab.goto('http://'+srv.host)
     tab.click('#first')
-    tab.wait_for_function("document.querySelector('#status').textContent==='complete'",timeout=90000)
+    tab.get_by_text("complete",exact=True).wait_for(timeout=90000)
     tab.click('#trend')
     tab.click('g[data-n="4"]')
     assert 'Trial #4' in tab.inner_text('#inspect')

@@ -7,7 +7,15 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import app,engine as lab
 
 def response(*args):
-    code='def solve(rows):\n    # '+str(args[-2])+'\n    return 0\n'+'# synthetic fixture\n'*210
+    # Vary an executable literal, since the controller rejects comment-only edits.
+    code=f"""def solve(rows):
+    totals={{}}
+    size={args[-2]}
+    for start in range(0,len(rows),size):
+        for k,v,ok in rows[start:start+size]:
+            if ok: totals[k]=totals.get(k,0)+v
+    return totals
+""" + '# synthetic fixture\n'*210
     return code,'Synthetic candidate',100
 
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:

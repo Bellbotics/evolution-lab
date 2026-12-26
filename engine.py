@@ -263,6 +263,8 @@ def run(uid,c):
                             'search' if seed==c['seed'] else 'holdout')
         return evaluate(task,src,c['rows'],seed,c['repeats'],bool(models),min(25,max(1,left())))
     try:
+        # Cache accepted syntax trees so a long run parses each program only once.
+        accepted={ast.dump(ast.parse(x['src'])) for x in log if x['metrics']} if models else set()
         choices=[custom['alternative']] if custom else list(variants(task))
         random.Random(c['seed']).shuffle(choices)
         if log and log[0]['src']!=reference: raise ValueError('Baseline changed. Start a new run.')
@@ -281,12 +283,13 @@ def run(uid,c):
                     t['src'],t['idea'],t['tokens']=generate(model,task,log[best]['src'],mem,c['tokens'],min(180,max(1,left()-min(55,c['minutes']*15))),c['seed']+i,c.get('weight',70))
                     if any(x['src']==t['src'] for x in log): raise ValueError('Duplicate source. Change the algorithm.')
                     candidate=ast.dump(ast.parse(t['src']))
-                    if any(x['src'] and x['metrics'] and ast.dump(ast.parse(x['src']))==candidate for x in log):
+                    if candidate in accepted:
                         raise ValueError('Duplicate logic. Change the algorithm, not just formatting.')
                 else:
                     t.update(src=choices[i-1],idea='Uploaded comparison' if custom else 'Bundled implementation '+str(i))
                 update(uid,phase=f'Trial {i} · verifying and timing')
                 m=bench(t['src'],c['seed'])
+                if models: accepted.add(candidate if i else ast.dump(ast.parse(reference)))
                 base=log[0]['metrics'] if i else m
                 score=w*m['ms']/base['ms']+(1-w)*m['peak']/base['peak']
                 promote=not i or score<log[best]['score']*.98

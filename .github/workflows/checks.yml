@@ -1,26 +1,74 @@
-name: Verify public clone on Intel Mac
-on:
-  push:
-    branches: [qa/mac-clone-35edcca]
+name: Evolution Lab
+on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  install:
-    runs-on: macos-15-intel
-    timeout-minutes: 6
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
     steps:
+      - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: |
+      - run: python3 -m unittest discover -s tests -v
+      - run: node --check web/ui.js
+      - run: node --check web/studio.js
+      - if: runner.os == 'macOS'
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install webkit
+          python3 tests/webkit.py
+      - name: Verify public Mac install from a clean clone
+        if: runner.os == 'macOS' && github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[live-qa]')
+        timeout-minutes: 3
+        run: |
+          cd "$(mktemp -d)"
           git clone https://github.com/Bellbotics/evolution-lab.git
           cd evolution-lab
-          test "$(git rev-parse HEAD)" = "35edcca3421111dae507bd59a9610c42bb469243"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test ! -d .lab
-          python3 -m unittest discover -s tests -v
           python3 app.py --no-browser &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8787/ | grep -q 'Run the offline experiment'
           kill -0 "$pid"
           python3 tests/endurance.py
+      - if: runner.os == 'Linux'
+        run: |
+          docker build -t bellbotics-evolution:3 worker
+          python3 verify_docker.py
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/browser.py
+          python3 tests/long_ui.py
+  local-model:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-qa]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Start isolated local model and benchmark worker
+        run: |
+          docker build -t bellbotics-evolution:3 worker
+          docker run -d --name model -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 ollama/ollama
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 3 http://127.0.0.1:11434/api/tags; then break; fi
+            sleep 2
+          done
+          curl -fsS --max-time 4 http://127.0.0.1:11434/api/tags || { docker logs --tail 20 model; exit 1; }
+          docker exec model ollama pull qwen2.5-coder:1.5b > /tmp/model-pull.log 2>&1 || { tail -c 800 /tmp/model-pull.log; exit 1; }
+      - name: Submit a custom challenge in Chromium with live Ollama
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/live_ollama.py

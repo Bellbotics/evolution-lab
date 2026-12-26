@@ -1,0 +1,6 @@
+store,amount,valid
+D,100,false
+D,-20,true
+E,20,true
+E,-20,true
+F,45,false

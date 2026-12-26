@@ -1,10 +1,69 @@
-# Bellbotics / Evolution Lab 2.0
+# Bellbotics / Evolution Lab 3.0
 
 Run a small experiment in automated programming. Give local language models the same Python task, let them propose complete functions, and inspect the code that survived independent tests. Everything stays on one machine when using installed local models. The application uses no subscription API.
 
 ![A measured offline Top ten experiment showing the winning branch, timing, memory and generated source](docs/dashboard.png)
 
-## Start on a Mac
+## Upgrade from V2 on macOS
+
+Stop the previous server with Control-C. Open Docker Desktop and run the following in Terminal. Substitute your clone's location if necessary.
+
+```bash
+cd ~/Documents/evolution-lab
+git status --short
+git switch main
+git pull --ff-only origin main
+docker build -t bellbotics-evolution:3 worker
+python3 verify_docker.py
+python3 -m unittest discover -s tests -v
+python3 app.py
+```
+
+If you have local edits, save them separately before switching branches or pulling. The app adds a projects table to .lab/lab.sqlite and retains V2 history. A V2 image alone is insufficient for V3. Use the exact [dashboard URL](http://127.0.0.1:8787) and refresh any older browser tabs. Check [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/) if Docker is missing.
+
+## First custom experiment
+
+1. Click **Upload → Load example → Save & configure**. A two-file comparison needs Docker only. No model or GitHub credentials are needed.
+2. Set **Fastest median runtime** and click **Start experiment**. Trial 0 scans every store's transactions independently. Trial 1 totals each store in one pass. Compare three search cases and a separate 1,603-row holdout. Expect two correct implementations. Timing and promotion depend on your hardware.
+3. Click a node and scroll to **Code comparison**. The original is on the left and the selected trial on the right. Search measurements differ from the final fresh-data cards. **Follow winner** returns to the selected champion.
+4. After a challenger passes holdout, use **Save .py** or **Git patch** for local review. A custom patch targets solve.py. Inspect the code before use. **Draft PR** is optional.
+5. Choose **New run** to reuse a saved challenge. The four-character suffix distinguishes duplicate names.
+
+## Upload your own files
+
+Use one UTF-8 Python file containing just `def solve(rows):` with no type annotations, imports, decorators or external helpers. Maximum 6,000 characters. The worker accepts a restricted set of built-ins and methods listed in worker/run.py. Do not mutate input. Return JSON-compatible values using string object keys. Wrap an existing function manually if necessary. Uploading a folder or installing third-party dependencies inside a run is unsupported.
+
+**CSV example.** Open Upload without loading the example. Fill the name and business rules, such as “Sum valid integer amounts by store. Include refunds. Keep stores with no valid sales at zero.” Choose these files directly from the examples folder.
+
+| Field | Example |
+| --- | --- |
+| Original Python | refunds.py |
+| Comparison Python | one_pass.py, or leave blank for AI generation |
+| Search dataset | refunds.csv |
+| Expected result | `{"A":375,"B":700,"C":0}` |
+| Holdout dataset | check.csv |
+| Holdout expected result | `{"D":-20,"E":0,"F":0}` |
+
+CSV headers become dictionary keys. Lowercase true, false, null and simple signed numbers are converted to JSON types. Empty fields stay empty strings. Use JSON arrays if types must be exact. Use larger datasets to measure real performance. The small CSV files demonstrate correctness.
+
+**JSON test suites.** Choose **Test suite** for multiple cases. See [cases.json](examples/cases.json). Each case supplies rows and a trusted expected result. The last case per group is benchmarked. For example a solver summing integers would use the following file.
+
+```json
+{
+  "search": [{"rows": [], "expected": 0}, {"rows": [8, -3], "expected": 5}],
+  "holdout": [{"rows": [10, -10, 2], "expected": 2}]
+}
+```
+
+Include 1–30 cases per group with no shared input, up to 100,000 total rows per group. The last input in each group must be nonempty. The entire request including JSON escaping must fit in 8 MB. Keep aggregate output below 1.2 MB per group. The server checks format on save. Syntax and business results are checked during the Docker run. Written rules guide generation. Only cases with expected outputs enforce domain rules. Compare exact JSON values, including list order and numeric representation. No fuzzy matching. A wrong baseline stops the run. A failed holdout blocks publishing.
+
+**Optimization.** Choose 100% time, 100% memory, 70/30 balanced or 30/70 memory-first. Correctness is mandatory. The 2% promotion threshold applies to the chosen score. For uploaded datasets the seed controls model sampling, leaving your data unchanged.
+
+**Original AI generation.** Switch Search method to AI generation and select 1–4 installed local Ollama models. Each receives source, written business rules, the objective and optionally prior source and feedback. Input files and expected results are omitted from prompts, although code, rules and error messages can themselves contain sensitive information. Only use trusted models running locally. See setup below.
+
+**Draft PR.** Install [GitHub CLI](https://cli.github.com/) and authenticate with `gh auth login --hostname github.com`. After inspecting the winning proposal, enter the owner/repository and existing Python path in Draft PR. The target on its default branch must exactly match the original normalized source (LF, single trailing newline). Type the displayed confirmation and click **Create draft PR**. This creates a new evolution/run-id branch, commits only the winner and opens a draft against the default branch. There is no automatic merge. An existing branch, mismatched source or insufficient permissions stops publication. Check the repository before retrying a partial failure. For a file that does not yet exist on GitHub, use Save .py instead.
+
+## First install on a Mac
 
 Open Terminal and run the following commands.
 
@@ -33,7 +92,7 @@ Install and open [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/
 
 ```bash
 docker info
-docker build -t bellbotics-evolution:2 worker
+docker build -t bellbotics-evolution:3 worker
 python3 verify_docker.py
 ollama pull qwen2.5-coder:3b
 ollama pull qwen2.5-coder:1.5b
@@ -75,10 +134,10 @@ The second command creates a local review branch from HEAD via a temporary index
 
 ## How the experiment works
 
-- **tasks.py** defines three synthetic problems, reference answers, edge cases and fixed offline variants. Each challenge in **challenges/** is a single Python function. Inputs are generated, never uploaded from your files.
+- **tasks.py** defines three synthetic problems, reference answers, edge cases and fixed offline variants. Each challenge in **challenges/** is a single Python function. The built-in challenges generate synthetic inputs. Custom challenges use the local import workflow.
 - **engine.py** handles SQLite, local Ollama requests, Docker, selection and final evaluation. Local Ollama endpoints are [generate](https://docs.ollama.com/api/generate) and [tags](https://docs.ollama.com/api/tags). The application never asks for a cloud API key. Use locally downloaded models and disable cloud features in Ollama if you require offline operation.
 - **worker/run.py** measures the solver only. It rejects input mutations, inconsistent outputs and unsupported syntax. It returns results to the host for comparison. A timed median excludes model generation, process startup and input generation. Memory is peak traced Python allocations in a separate pass, excluding input storage and overall process overhead.
-- **Selection** uses 0.70 × median time ratio + 0.30 × peak allocation ratio relative to baseline. Candidates must pass every case and improve the current score by more than 2%. Holdout uses seed + 7,919. The final speed ratio is baseline time divided by winner time. Rerun with different seeds and more repeats before trusting a small win.
+- **Selection** defaults to 0.70 × median time ratio + 0.30 × peak allocation ratio relative to baseline. Candidates must pass every case and improve the current score by more than 2%. Holdout uses seed + 7,919. The final speed ratio is baseline time divided by winner time. Rerun with different seeds and more repeats before trusting a small win.
 - **app.py and web/** provide a loopback-only dashboard with live polling, history, graph navigation and exports.
 - **Scope** is optimization of pure Python functions using allowed built-ins. Models can propose new implementations. Arbitrary projects, imports, infrastructure access and deployment are outside the execution contract.
 

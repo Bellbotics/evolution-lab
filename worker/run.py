@@ -2,7 +2,7 @@
 import ast, json, sys, time, tracemalloc, statistics, resource
 
 NAMES='len range sorted reversed enumerate zip min max sum int bool abs dict list tuple set any all round isinstance float str map filter iter next slice divmod'.split()
-METHODS='get setdefault append extend items values keys add update sort count pop copy discard reverse index remove'.split()
+METHODS='get setdefault append extend items values keys add update sort count pop copy discard reverse index remove strip split lower upper startswith endswith join replace isdigit'.split()
 
 def validate(src):
     if len(src)>6000: raise ValueError('Source exceeds 6000 characters')
@@ -10,6 +10,9 @@ def validate(src):
     if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef):
         raise ValueError('Expected one function')
     fun=tree.body[0]
+    if (fun.args.defaults or fun.args.kwonlyargs or fun.args.vararg or fun.args.kwarg or
+        fun.args.posonlyargs or fun.returns or any(x.annotation for x in fun.args.args)):
+        raise ValueError('Use one argument without defaults or annotations')
     if fun.name!='solve' or fun.decorator_list or len(fun.args.args)!=1 or fun.args.args[0].arg!='rows':
         raise ValueError('Use def solve(rows)')
     for node in ast.walk(tree):

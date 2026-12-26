@@ -15,7 +15,7 @@ async function refresh(){
  try{
   const x=await api('/state?id='+uid);if(id!==serial)return;
   $('connection').textContent='Local session';$('notice').textContent='';
-  const key=JSON.stringify([x.run,x.active,x.runs.length,x.trials.length]);
+  const key=JSON.stringify([x.run,x.active,x.runs.length,x.trials.length,Object.keys(x.tasks).length]);
   if(key===stamp)return;
   s=x;uid=x.run?.id||'';render();stamp=key
  }catch(e){$('connection').textContent='Disconnected';$('notice').textContent=e.message}
@@ -24,11 +24,11 @@ function metric(label,big,detail){return '<div class="metric"><small>'+label+'</
 function render(){
  const {run:r,trials:t}=s;
  $('board').hidden=!r;$('welcome').hidden=!!r;$('new').disabled=!!s.active;
- if(!r)return;
+ syncTasks();if(!r)return;
  const c=r.config,h=r.hold,b=t[r.best],base=h?.[0]||t[0]?.metrics,m=h?.[1]||b?.metrics;
  $('history').innerHTML=s.runs.map(x=>'<option value="'+x.id+'">'+s.tasks[x.config.task].split('|')[0]+' · '+new Date(x.created*1000).toLocaleString()+' · '+x.status+'</option>').join('');
  $('history').value=r.id;
- $('mode').textContent=(c.models.length?'Local AI · '+c.models.length+' models':'Offline search')+'  /  '+c.rows.toLocaleString()+' rows  /  seed '+c.seed;
+ $('mode').textContent=(c.models.length?'Local AI · '+c.models.length+' models':s.custom[c.task]?'Uploaded comparison':'Offline search')+'  /  '+c.rows.toLocaleString()+' rows  /  seed '+c.seed+'  /  '+(c.weight??70)+'% time · '+(100-(c.weight??70))+'% memory';
  $('title').textContent=s.tasks[c.task].split('|')[0];$('status').textContent=r.status;
  $('phase').textContent=r.phase;$('phase').style.color=/Caution|Tradeoff/.test(r.phase)?'#ae4014':'';$('count').textContent=t.length+' / '+c.trials+' trials';
  $('fill').style.width=(100*t.length/c.trials)+'%';
@@ -71,7 +71,7 @@ function draw(){
  });
  $('canvas').innerHTML='<svg viewBox="0 0 710 294">'+lines+nodes+'</svg>';
  $('journal').innerHTML=t.slice().reverse().filter(x=>!$('filter').value||x.decision===$('filter').value).map(x=>'<tr data-n="'+x.n+'" class="'+(x.n===active?'active':'')+'"><td><button>#'+x.n+'</button></td><td>'+esc(x.model)+'</td><td>'+ms(x.metrics)+'</td><td>'+mem(x.metrics)+'</td><td>'+(x.score?.toFixed(3)||'—')+'</td><td>'+tag(x)+'</td><td>'+esc(x.note)+'</td></tr>').join('');
- const x=t[active];
+ const x=t[active];compare(x);
  $('inspect').innerHTML=x?'<div class="bar"><h2>Trial #'+x.n+'</h2>'+tag(x)+'</div><p>'+esc(x.model)+' · '+(x.n?'Parent #'+x.parent:'Reference')+' · '+ms(x.metrics)+'</p><pre>'+esc(x.src||x.note)+'</pre><p>'+esc(x.idea)+' · '+esc(x.note)+'</p><div class="bar"><button id="champ">Follow winner</button><button id="parent" '+(x.n?'':'disabled')+'>Parent</button><button id="copy">Copy code</button></div>':'Waiting for the first benchmark…';
  if(x){
   $('champ').onclick=()=>select(null);$('parent').onclick=()=>select(x.parent);
@@ -98,11 +98,17 @@ for(const id of ['tree','trend'])$(id).onclick=()=>{view=id;draw()};
 function budget(){
  const ai=$('method').selectedIndex;
  $('budget').textContent=ai?'Up to '+(fields.trials.value-1)+' local calls · '+((fields.trials.value-1)*fields.tokens.value).toLocaleString()+' maximum requested output tokens. No paid API.':'Includes the baseline and up to 16 bundled variants. No AI or Docker required.';
- $('spec').textContent=s?.tasks[fields.task.value].split('|')[1]||''
+ const custom=s?.custom[fields.task.value];
+ if(custom&&!ai)$('budget').textContent='Compare both files in Docker. No model calls.';
+ $('spec').textContent=(custom?custom.rows+' search rows · '+custom.holdout+' holdout rows. ':'')+(s?.tasks[fields.task.value]?.split('|').slice(1).join('|')||'')
 }
 async function method(){
  const ai=$('method').selectedIndex;
  $('ai').hidden=$('preset').hidden=!ai;fields.trials.max=ai?501:17;fields.trials.value=ai?9:17;
+ const custom=s.custom[fields.task.value];
+ fields.rows.parentElement.hidden=!!custom;fields.rows.disabled=!!custom;
+ fields.trials.disabled=!!custom&&!ai;
+ if(custom&&!ai) fields.trials.value=2;
  $('error').textContent='';budget();if(!ai)return;
  $('health').textContent='Checking local services…';$('models').innerHTML='';
  try{
@@ -113,7 +119,7 @@ async function method(){
 }
 $('method').onchange=method;form.oninput=budget;
 $('night').onclick=()=>{fields.minutes.value=480;fields.trials.value=301;budget()};
-$('new').onclick=()=>{budget();$('error').textContent='';$('options').showModal();if($('method').selectedIndex)method()};
+$('new').onclick=()=>{budget();$('error').textContent='';$('options').showModal();chooseTask()};
 $('close').onclick=()=>$('options').close();
 async function submit(obj,url='/start'){
  if(busy)return;busy=true;$('launch').disabled=true;

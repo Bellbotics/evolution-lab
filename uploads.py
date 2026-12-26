@@ -1,5 +1,6 @@
 """Local challenge format. Uploaded Python is never imported or compiled here."""
 import csv
+from worker.run import validate
 import io
 import json
 import re
@@ -38,10 +39,16 @@ def rows(text,kind):
         result.append(dict(zip(keys,map(cell,row))))
     return result
 
-def source(s):
+def source(s,label="Original Python"):
     s=s.lstrip('\ufeff').replace('\r\n','\n').rstrip()+'\n'
     require(len(s)<=6000 and '\x00' not in s,'Python file must be at most 6,000 characters')
     require(re.search(r'(?m)^def +solve\s*\(\s*rows\s*\)\s*:',s),'Use a single def solve(rows): function without annotations')
+    try:
+        validate(s)
+    except SyntaxError as exc:
+        raise ValueError(f'{label}, line {exc.lineno}: {exc.msg}. Correct the file and select it again.') from exc
+    except (ValueError,RecursionError) as exc:
+        raise ValueError(f'{label}: {exc}') from exc
     return s
 
 def parse(obj):
@@ -50,14 +57,17 @@ def parse(obj):
     rules=obj['rules'].strip()
     require(1<=len(rules)<=1200,'Describe the input, output and business rules in up to 1,200 characters')
     src=source(obj['source'])
-    alt=source(obj['alternative']) if obj.get('alternative') else ''
+    alt=source(obj['alternative'],'Comparison Python') if obj.get('alternative') else ''
     if obj['format']=='suite':
         cases=decode(obj['suite'])
     else:
         cases={}
         for group in ['search','holdout']:
             item=obj[group]
-            cases[group]=[dict(rows=rows(item['text'],item['kind']),expected=decode(item['expected']))]
+            try:
+                cases[group]=[dict(rows=rows(item['text'],item['kind']),expected=decode(item['expected']))]
+            except (ValueError,csv.Error) as exc:
+                raise ValueError(f'{group.title()} dataset: {exc}') from exc
     require(isinstance(cases,dict),'Expected a JSON object with search and holdout arrays')
     sets={}
     for group in ['search','holdout']:

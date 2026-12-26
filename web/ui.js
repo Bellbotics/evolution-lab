@@ -13,11 +13,13 @@ function reset(id){uid=id;chosen=null;page=-1;stamp='';$('filter').value='';seri
 async function refresh(){
  const id=++serial;
  try{
-  const x=await api('/state?id='+uid);if(id!==serial)return;
+  const offset=uid&&uid===s?.run?.id?s.trials.length:0;
+  const x=await api('/state?id='+uid+'&offset='+offset);if(id!==serial)return;
+  if(x.offset)x.trials=s.trials.concat(x.trials);
   $('connection').textContent='Local session';$('notice').textContent='';
   const key=JSON.stringify([x.run,x.active,x.runs.length,x.trials.length,Object.keys(x.tasks).length]);
   if(key===stamp)return;
-  s=x;uid=x.run?.id||'';render();stamp=key
+  if(uid&&uid!==x.run?.id){chosen=null;page=-1} s=x;uid=x.run?.id||'';render();stamp=key
  }catch(e){$('connection').textContent='Disconnected';$('notice').textContent=e.message}
 }
 function metric(label,big,detail){return '<div class="metric"><small>'+label+'</small><b>'+big+'</b><span>'+detail+'</span></div>'}
@@ -30,7 +32,7 @@ function render(){
  $('history').value=r.id;
  $('mode').textContent=(c.models.length?'Local AI · '+c.models.length+' models':s.custom[c.task]?'Uploaded comparison':'Offline search')+'  /  '+c.rows.toLocaleString()+' rows  /  seed '+c.seed+'  /  '+(c.weight??70)+'% time · '+(100-(c.weight??70))+'% memory';
  $('title').textContent=s.tasks[c.task].split('|')[0];$('status').textContent=r.status;
- $('phase').textContent=r.phase;$('phase').style.color=/Caution|Tradeoff/.test(r.phase)?'#ae4014':'';$('count').textContent=t.length+' / '+c.trials+' trials';
+ $('phase').textContent=r.phase;$('phase').style.color=/Caution|Tradeoff/.test(r.phase)||['failed','error','paused'].includes(r.status)?'#ae4014':'';$('count').textContent=t.length+' / '+c.trials+' trials';
  $('fill').style.width=(100*t.length/c.trials)+'%';
  $('pause').hidden=s.active!==uid;$('resume').hidden=!!s.active||!['paused','interrupted','error'].includes(r.status);
  $('export').href='/export?id='+uid;$('patch').href='/patch?id='+uid;$('patch').hidden=!h||!r.best;
@@ -43,7 +45,7 @@ function render(){
 }
 function draw(){
  const {run:r,trials:t}=s,active=chosen??r.best;
- const endPage=Math.max(0,Math.floor((t.length-1)/18)),p=page<0?endPage:page;
+ const endPage=Math.max(0,Math.floor((t.length-1)/18)),p=page===-2?Math.floor(r.best/18):page<0?endPage:page;
  const batch=t.slice(p*18,p*18+18);
  $('tree').className=view==='tree'?'on':'';$('trend').className=view==='trend'?'on':'';
  $('chartTitle').textContent=view==='tree'?'Program lineage':'Weighted score';
@@ -72,7 +74,7 @@ function draw(){
  $('canvas').innerHTML='<svg viewBox="0 0 710 294">'+lines+nodes+'</svg>';
  $('journal').innerHTML=t.slice().reverse().filter(x=>!$('filter').value||x.decision===$('filter').value).map(x=>'<tr data-n="'+x.n+'" class="'+(x.n===active?'active':'')+'"><td><button>#'+x.n+'</button></td><td>'+esc(x.model)+'</td><td>'+ms(x.metrics)+'</td><td>'+mem(x.metrics)+'</td><td>'+(x.score?.toFixed(3)||'—')+'</td><td>'+tag(x)+'</td><td>'+esc(x.note)+'</td></tr>').join('');
  const x=t[active];compare(x);
- $('inspect').innerHTML=x?'<div class="bar"><h2>Trial #'+x.n+'</h2>'+tag(x)+'</div><p>'+esc(x.model)+' · '+(x.n?'Parent #'+x.parent:'Reference')+' · '+ms(x.metrics)+'</p><pre>'+esc(x.src||x.note)+'</pre><p>'+esc(x.idea)+' · '+esc(x.note)+'</p><div class="bar"><button id="champ">Follow winner</button><button id="parent" '+(x.n?'':'disabled')+'>Parent</button><button id="copy">Copy code</button></div>':'Waiting for the first benchmark…';
+ $('inspect').innerHTML=x?'<div class="bar"><h2>Trial #'+x.n+'</h2>'+tag(x)+'</div><p>'+esc(x.model)+' · '+(x.n?'Parent #'+x.parent:'Reference')+' · '+ms(x.metrics)+'</p><pre>'+esc(x.src||x.note)+'</pre><p>'+esc(x.idea)+' · '+esc(x.note)+'</p><div class="bar"><button id="champ">Follow winner</button><button id="parent" '+(x.n?'':'disabled')+'>Parent</button><button id="copy">Copy code</button></div>' :'<p>'+esc(r.status==='error'?r.phase:'Waiting for the first benchmark…')+'</p>';
  if(x){
   $('champ').onclick=()=>select(null);$('parent').onclick=()=>select(x.parent);
   $('copy').onclick=async()=>{await navigator.clipboard.writeText(x.src);$('copy').textContent='Copied'}
@@ -86,13 +88,13 @@ function race(){
   return '<tr><td>'+esc(m)+'</td><td>'+a.length+'</td><td>'+scores.length+'</td><td>'+a.filter(t=>t.decision==='promote').length+'</td><td>'+(scores.length?Math.min(...scores).toFixed(3):'—')+'</td><td>'+a.reduce((n,t)=>n+t.tokens,0)+'</td></tr>'
  }).join('')+'</tbody></table></div>'
 }
-function select(n){chosen=n;page=n===null?-1:Math.floor(n/18);draw()}
+function select(n){chosen=n;page=n===null?-2:Math.floor(n/18);draw()}
 for(const id of ['canvas','journal']){
  $(id).onclick=e=>{let x=e.target.closest('[data-n]');if(x)select(+x.dataset.n)}
 }
 $('canvas').onkeydown=e=>{if(e.key==='Enter')select(+e.target.dataset.n)};
-$('prev').onclick=()=>{page=(page<0?Math.floor((s.trials.length-1)/18):page)-1;draw()};
-$('next').onclick=()=>{page++;draw()};
+$('prev').onclick=()=>{page=(page===-2?Math.floor(s.run.best/18):page<0?Math.floor((s.trials.length-1)/18):page)-1;draw()};
+$('next').onclick=()=>{page=(page===-2?Math.floor(s.run.best/18):page)+1;draw()};
 $('filter').onchange=draw;$('history').onchange=e=>reset(e.target.value);
 for(const id of ['tree','trend'])$(id).onclick=()=>{view=id;draw()};
 function budget(){

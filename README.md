@@ -55,7 +55,7 @@ CSV headers become dictionary keys. Lowercase true, false, null and simple signe
 }
 ```
 
-Include 1–30 cases per group with no shared input, up to 100,000 total rows per group. The last input in each group must be nonempty. The entire request including JSON escaping must fit in 8 MB. Keep aggregate output below 1.2 MB per group. The server checks format on save. Syntax and business results are checked during the Docker run. Written rules guide generation. Only cases with expected outputs enforce domain rules. Compare exact JSON values, including list order and numeric representation. No fuzzy matching. A wrong baseline stops the run. A failed holdout blocks publishing.
+Include 1–30 cases per group with no shared input, up to 100,000 total rows per group. The last input in each group must be nonempty. The entire request including JSON escaping must fit in 8 MB. Keep aggregate output below 1.2 MB per group. The server checks format on save. The upload form checks Python syntax first. Business results are checked in the Docker run. Written rules guide generation. Only cases with expected outputs enforce domain rules. Compare exact JSON values, including list order and numeric representation. No fuzzy matching. A wrong baseline stops the run. A failed holdout blocks publishing.
 
 **Optimization.** Choose 100% time, 100% memory, 70/30 balanced or 30/70 memory-first. Correctness is mandatory. The 2% promotion threshold applies to the chosen score. For uploaded datasets the seed controls model sampling, leaving your data unchanged.
 
@@ -154,3 +154,18 @@ The second command creates a local review branch from HEAD via a temporary index
 | Browser says blocked | Use the exact 127.0.0.1 URL printed by the current server and reload to refresh the session token. |
 
 See [SECURITY.md](SECURITY.md) for isolation assumptions and [the extension guide](docs/EXTENDING.md) for adding challenges.
+
+## Reproduce the QA checks
+
+The standard test suite uses the Python standard library. For browser checks, install Playwright in a temporary virtual environment and build the Docker worker first.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 tests/browser.py
+python3 tests/long_ui.py
+```
+
+The long dashboard test uses 300 simulated proposals and measurements plus a baseline. It covers navigation, error correction and exporting the whole journal. To exercise real generation, run Ollama, pull qwen2.5-coder:1.5b and run `python3 tests/live_ollama.py`. A push with `[live-qa]` in the head commit message also requests this optional Linux CI job. It downloads a model and uses the bundled synthetic example. No GitHub PR is sent by these tests.

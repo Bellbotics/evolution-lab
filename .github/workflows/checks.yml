@@ -25,3 +25,26 @@ jobs:
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
           python3 tests/browser.py
+          python3 tests/long_ui.py
+  local-model:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-qa]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Start isolated local model and benchmark worker
+        run: |
+          docker build -t bellbotics-evolution:3 worker
+          docker run -d --name model -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 ollama/ollama
+          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:11434/api/tags
+          docker exec model ollama pull qwen2.5-coder:1.5b > /tmp/model-pull.log 2>&1 || { tail -c 800 /tmp/model-pull.log; exit 1; }
+      - name: Submit a custom challenge in Chromium with live Ollama
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/live_ollama.py

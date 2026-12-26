@@ -40,7 +40,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(p.read_bytes().replace(b'LAB_TOKEN',TOKEN.encode()),200,mimetypes.guess_type(p.name)[0])
         elif path.path=='/sample':
             return self.send({name:(e.ROOT/'examples'/name).read_text() for name in ['refunds.py','one_pass.py','cases.json']})
-        elif path.path=='/state': return self.send(e.state(uid))
+        elif path.path=='/state': return self.send(e.state(uid,max(0,int(q.get('offset',['0'])[0]))))
         elif path.path=='/health': return self.send(e.ready())
         elif path.path=='/patch':
             return self.send(e.review(uid).encode(),200,'text/plain','evolution-'+uid+'.patch')

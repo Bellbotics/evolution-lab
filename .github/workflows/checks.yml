@@ -23,6 +23,21 @@ jobs:
           python3 -m pip install playwright
           python3 -m playwright install webkit
           python3 tests/webkit.py
+      - name: Verify public Mac install from a clean clone
+        if: runner.os == 'macOS' && github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[live-qa]')
+        timeout-minutes: 3
+        run: |
+          cd "$(mktemp -d)"
+          git clone https://github.com/Bellbotics/evolution-lab.git
+          cd evolution-lab
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test ! -d .lab
+          python3 app.py --no-browser &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8787/ | grep -q 'Run the offline experiment'
+          kill -0 "$pid"
+          python3 tests/endurance.py
       - if: runner.os == 'Linux'
         run: |
           docker build -t bellbotics-evolution:3 worker

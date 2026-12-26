@@ -37,8 +37,14 @@ class Custom(unittest.TestCase):
 
     def test_docker_required(self):
         with patch.object(e,'ready',return_value={'docker':False,'models':[]}):
-            with self.assertRaises(ValueError): e.launch(dict(task=self.task))
+            with self.assertRaisesRegex(ValueError,'docker build -t bellbotics-evolution:3 worker'):
+                e.launch(dict(task=self.task))
         with self.assertRaises(ValueError):e.evaluate(self.task,fixture()['source'],100,42,1,False)
+
+    def test_unavailable_model(self):
+        with patch.object(e,'ready',return_value=dict(docker=True,models=[])):
+            with self.assertRaisesRegex(ValueError,'ollama list'):
+                e.launch(dict(task=self.task,models=['missing']))
 
     def test_prompt(self):
         resp={'response':json.dumps(dict(code=fixture()['alternative']))}

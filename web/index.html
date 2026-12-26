@@ -6,7 +6,7 @@
 <g stroke="#c8f677" stroke-width="4"><path d="M12 136H200C270 136 230 74 304 74H420"/></g>
 <g fill="#c8f677"><circle cx="12" cy="136" r="8"/><circle cx="72" cy="136" r="9"/><circle cx="200" cy="136" r="10"/><circle cx="304" cy="74" r="10"/><circle cx="420" cy="74" r="12"/></g>
 <circle cx="420" cy="74" r="19" stroke="#c8f677"/><g fill="#85d5d8"><circle cx="186" cy="30" r="7"/><circle cx="184" cy="216" r="7"/><circle cx="292" cy="136" r="7"/><circle cx="246" cy="178" r="7"/><circle cx="420" cy="136" r="7"/></g>
-<g fill="#ff966e"><circle cx="353" cy="30" r="7"/><circle cx="290" cy="216" r="7"/><circle cx="418" cy="236" r="7"/><circle cx="400" cy="178" r="7"/></g></svg><small>EVOLUTION LAB  /  V3</small><h1>Can you beat the baseline?</h1><p>Run 16 alternative Python programs on the same transactions. See which ones drop refunds, how much memory each uses, and which implementation survives a fresh dataset.</p><button class="green" id="first">Run the offline experiment →</button></div>
+<g fill="#ff966e"><circle cx="353" cy="30" r="7"/><circle cx="290" cy="216" r="7"/><circle cx="418" cy="236" r="7"/><circle cx="400" cy="178" r="7"/></g></svg><small>EVOLUTION LAB  /  V3</small><h1>Can you beat the baseline?</h1><p>Start here without Docker or an AI model. Compare 17 programs on synthetic transactions. Four deliberately mishandle refunds or other amounts. See if the checks catch them.</p><button class="green" id="first">Run the offline experiment →</button></div>
 <section id="board" hidden>
 <div class="bar title"><div><small id="mode"></small><h1 id="title"></h1></div><div class="bar actions"><select aria-label="Run history" id="history"></select><button id="pause">Pause</button><button id="resume">Resume</button><a id="export">JSON ↓</a><a class="dark" id="patch">Git patch ↓</a></div></div>
 <div class="bar progress"><div><strong id="status"></strong> <span id="phase"></span></div><span id="count"></span></div><div class="track"><div id="fill"></div></div>
@@ -22,7 +22,8 @@
 <div class="bar"><h2>Upload a challenge</h2><button type="button" id="cancelImport">Close</button></div>
 <p>Use synthetic or authorized inputs only. Files stay in this project's local database. Docker is required to run your code.</p>
 <div class="sample bar"><div><strong>Try a store refund calculation</strong><br><span id="loaded">Includes two Python functions and four test cases.</span></div><button type="button" id="sample">Load example</button></div>
-<label>Challenge name<input id="projectName" required maxlength="60" placeholder="Net sales by store"></label>
+<label>Challenge name<input id="projectName" aria-describedby="nameHelp" required maxlength="60" placeholder="Net sales by store"></label>
+<small id="nameHelp">Start with A-Z, a-z or 0-9. Spaces and . _ ( ) - are allowed after the first character. Limit 60 characters.</small>
 <div class="pair"><label>Original Python · required<input type="file" id="original" accept=".py"></label><label>Comparison Python · optional<input type="file" id="alternate" accept=".py"></label></div>
 <p>One <code>def solve(rows):</code> per file. Use plain Python without imports. Return a JSON value. Maximum 6,000 characters.</p>
 <label>Business rules for the model<textarea required id="rules" maxlength="1200" rows="3" placeholder="Describe the columns, result format and exceptions. Enforce rules with expected outputs below."></textarea></label>

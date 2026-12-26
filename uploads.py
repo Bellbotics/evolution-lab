@@ -53,7 +53,7 @@ def source(s,label="Original Python"):
 
 def parse(obj):
     name=obj['name'].strip()
-    require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._()-]{0,59}",name),'Use a 1–60 character challenge name with letters, numbers or spaces')
+    require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._()-]{0,59}",name),'Start with A-Z, a-z or 0-9. Use up to 60 characters. Spaces and . _ ( ) - are allowed after the first character.')
     rules=obj['rules'].strip()
     require(1<=len(rules)<=1200,'Describe the input, output and business rules in up to 1,200 characters')
     src=source(obj['source'])

@@ -4,6 +4,36 @@ Run a small experiment in automated programming. Give local language models the 
 
 ![A measured offline Top ten experiment showing the winning branch, timing, memory and generated source](docs/dashboard.png)
 
+## First install on a Mac
+
+Start with the offline demo. You only need Git and Python 3.10 or newer. No account, Docker, Ollama or Python packages are required. If you already have a clone, skip to [upgrading](#upgrade-from-v2-on-macos).
+
+Open Terminal and check both tools before cloning.
+
+```bash
+git --version
+python3 --version
+```
+
+If Git is missing, run `xcode-select --install` and finish the installer. If Python is missing or older than 3.10, install [Python for macOS](https://www.python.org/downloads/macos/) and check again. Then run each command below in order. Stop if a command fails.
+
+```bash
+git clone https://github.com/Bellbotics/evolution-lab.git
+cd evolution-lab
+python3 -m unittest discover -s tests -v
+python3 app.py
+```
+
+Look for `OK` at the end of the tests. The browser opens [127.0.0.1:8787](http://127.0.0.1:8787). Keep that Terminal open. If the port is busy, stop the previous instance before starting another. For a different port run `python3 app.py --port 8788`. Use one instance per folder.
+
+1. Click **Run the offline experiment**. The baseline and 16 bundled programs process 20,000 synthetic transactions. Wait for **Complete** and **17 / 17 trials**. The default example should show **13 / 17** passed and **4 rejected**. Four programs intentionally get the wrong answer. Your winner and timings may vary.
+2. Click a coral point. Read the failing source and follow **Parent** to see the previous leader. In offline mode the parent marks the incumbent when the fixed program was tested.
+3. Click **Follow winner** and switch to **Score**. Lower is better. Check the fresh-data speed and memory at the top. A good search score can fail to generalize.
+4. Select **New run** to try merging intervals or ranking integers by frequency. Change the seed, row count or timing repeats. JSON exports capture source, measurements, configuration and decisions.
+5. Pause at a trial boundary before stopping with Control-C. Relaunch from the same folder and select the run in history to resume. A forced stop can lose the pending attempt. Do not launch two servers against one database.
+
+![Inspect a selected implementation and show only failed trials](docs/scores.png)
+
 ## Upgrade from V2 on macOS
 
 Stop the previous server with Control-C. Open Docker Desktop and run the following in Terminal. Substitute your clone's location if necessary.
@@ -22,6 +52,16 @@ python3 app.py
 If you have local edits, save them separately before switching branches or pulling. The app adds a projects table to .lab/lab.sqlite and retains V2 history. A V2 image alone is insufficient for V3. Use the exact [dashboard URL](http://127.0.0.1:8787) and refresh any older browser tabs. Check [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/) if Docker is missing.
 
 ## First custom experiment
+
+Install and open [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/). Wait for the engine to start. Keep the app running. Open a second Terminal tab in the folder containing `app.py` and run these commands.
+
+```bash
+docker info
+docker build -t bellbotics-evolution:3 worker
+python3 verify_docker.py
+```
+
+Look for **Docker worker and independent checks passed.** Return to the dashboard.
 
 1. Click **Upload → Load example → Save & configure**. A two-file comparison needs Docker only. No model or GitHub credentials are needed.
 2. Set **Fastest median runtime** and click **Start experiment**. Trial 0 scans every store's transactions independently. Trial 1 totals each store in one pass. Compare three search cases and a separate 1,603-row holdout. Expect two correct implementations. Timing and promotion depend on your hardware.
@@ -62,29 +102,6 @@ Include 1–30 cases per group with no shared input, up to 100,000 total rows pe
 **Original AI generation.** Switch Search method to AI generation and select 1–4 installed local Ollama models. Each receives source, written business rules, the objective and optionally prior source and feedback. Input files and expected results are omitted from prompts, although code, rules and error messages can themselves contain sensitive information. Only use trusted models running locally. See setup below.
 
 **Draft PR.** Install [GitHub CLI](https://cli.github.com/) and authenticate with `gh auth login --hostname github.com`. After inspecting the winning proposal, enter the owner/repository and existing Python path in Draft PR. The target on its default branch must exactly match the original normalized source (LF, single trailing newline). Type the displayed confirmation and click **Create draft PR**. This creates a new evolution/run-id branch, commits only the winner and opens a draft against the default branch. There is no automatic merge. An existing branch, mismatched source or insufficient permissions stops publication. Check the repository before retrying a partial failure. For a file that does not yet exist on GitHub, use Save .py instead.
-
-## First install on a Mac
-
-Open Terminal and run the following commands.
-
-```bash
-git clone https://github.com/Bellbotics/evolution-lab.git
-cd evolution-lab
-python3 --version
-git --version
-python3 -m unittest discover -s tests -v
-python3 app.py
-```
-
-Use Python 3.10 or later, ideally 3.12. Install it from [Python for macOS](https://www.python.org/downloads/macos/) if needed. If Git is missing run `xcode-select --install` and complete Apple's installer. Git is needed for the patch test and branch creation. No pip installs are needed for the core app. The browser opens [127.0.0.1:8787](http://127.0.0.1:8787). Keep that Terminal open. If the port is busy, stop the previous instance before starting another. For a different port run `python3 app.py --port 8788`. Use one instance per folder.
-
-1. Click **Run the offline experiment**. The baseline and 16 bundled programs process 20,000 synthetic transactions. Four variants intentionally lose zero or negative amounts.
-2. Click a coral point. Read the failing source and follow **Parent** to see the previous leader. In offline mode the parent marks the incumbent when the fixed program was tested.
-3. Click **Follow winner** and switch to **Score**. Lower is better. Check the fresh-data speed and memory at the top. A good search score can fail to generalize.
-4. Select **New run** to try merging intervals or ranking integers by frequency. Change the seed, row count or timing repeats. JSON exports capture source, measurements, configuration and decisions.
-5. Pause at a trial boundary before stopping with Control-C. Relaunch from the same folder and select the run in history to resume. A forced stop can lose the pending attempt. Do not launch two servers against one database.
-
-![Inspect a selected implementation and show only failed trials](docs/scores.png)
 
 ## Enable original AI proposals
 
@@ -174,4 +191,4 @@ The long dashboard test uses 300 simulated proposals and measurements plus a bas
 
 With the Playwright environment above, run `python3 -m playwright install webkit` and `python3 tests/webkit.py`. This checks pause, reload, resume, trial inspection, export and sample setup in WebKit. It stops before the Docker step.
 
-For an eight-hour offline check, run `caffeinate -i python3 tests/endurance.py | tee endurance.jsonl` on macOS. Keep the lid open and the Mac plugged in. The server uses a temporary database. Every three minutes it rotates among the three bundled challenges, checks all 17 trials and the export, and polls between experiments. The final `passed` event requires a successful SQLite integrity and trial count check. This test does not invoke a model. For a short rehearsal use `python3 tests/endurance.py --seconds 30 --interval 10`.
+Run `python3 tests/endurance.py` for a short offline check. It schedules experiments for 45 seconds by default and uses a temporary database. The last experiment may finish a few seconds later. A watchdog stops the test within two minutes. A timeout is a failure. Look for the final `passed` event after the export, trial counts and SQLite integrity checks. Docker and Ollama are unnecessary. The separate overnight AI preset is optional and never starts during QA.

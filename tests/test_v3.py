@@ -24,6 +24,11 @@ class Custom(unittest.TestCase):
         self.assertEqual(len(e.project(self.task)['cases']['holdout'][0]['rows']),1603)
         self.assertNotIn('shop29',json.dumps(e.state()))
 
+    def test_name_guidance(self):
+        with self.assertRaisesRegex(ValueError, 'A-Z'):
+            uploads.parse(dict(fixture(), name='Returns – Montréal'))
+        self.assertEqual(uploads.parse(dict(fixture(), name='Returns - Montreal'))['name'], 'Returns - Montreal')
+
     def test_csv(self):
         data=uploads.rows((e.ROOT/'examples/refunds.csv').read_text(),'csv')
         self.assertEqual(data[2],dict(store='A',amount=-125,valid=True))
@@ -37,8 +42,14 @@ class Custom(unittest.TestCase):
 
     def test_docker_required(self):
         with patch.object(e,'ready',return_value={'docker':False,'models':[]}):
-            with self.assertRaises(ValueError): e.launch(dict(task=self.task))
+            with self.assertRaisesRegex(ValueError,'docker build -t bellbotics-evolution:3 worker'):
+                e.launch(dict(task=self.task))
         with self.assertRaises(ValueError):e.evaluate(self.task,fixture()['source'],100,42,1,False)
+
+    def test_unavailable_model(self):
+        with patch.object(e,'ready',return_value=dict(docker=True,models=[])):
+            with self.assertRaisesRegex(ValueError,'ollama list'):
+                e.launch(dict(task=self.task,models=['missing']))
 
     def test_prompt(self):
         resp={'response':json.dumps(dict(code=fixture()['alternative']))}

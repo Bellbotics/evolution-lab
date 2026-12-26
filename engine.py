@@ -206,8 +206,12 @@ def config(x):
         raise ValueError('Modified reference. Use Docker mode or restore the original file.')
     if models or custom:
         status=ready()
-        if not status['docker'] or any(m not in status['models'] for m in models):
-            raise ValueError('Build bellbotics-evolution:3 and start Docker. AI mode also requires installed Ollama models.')
+        if not status['docker']:
+            raise ValueError('Start Docker Desktop. In a second terminal in the folder containing app.py, run '
+                             'docker build -t bellbotics-evolution:3 worker'
+                             ' then click Start experiment again.')
+        if any(m not in status['models'] for m in models):
+            raise ValueError('Start Ollama and run ollama list. Reopen New run and select an installed model.')
     weight=int(x.get('weight',70))
     if not 0<=weight<=100: raise ValueError('Time weight must be between 0 and 100')
     out=dict(task=task,models=models,memory=bool(x.get('memory',True)),weight=weight)

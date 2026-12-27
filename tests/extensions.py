@@ -32,3 +32,36 @@ with tempfile.TemporaryDirectory() as tmp:
     service = r["services"][0]
     assert service.get("winner") == winner, service["decision"]
     print("ZIP adapter, detached tests, OpenAPI and custom holdout passed", service["gain"])
+
+# Offline V5 sidecar integration. Only public synthetic fixtures enter these containers.
+from enterprise import runner
+
+runner.docker("pull", "postgres:16", timeout=150)
+with tempfile.TemporaryDirectory() as tmp:
+    engine.HOME = Path(tmp)
+    original = lab.inspect(dict(zip=base64.b64encode(raw.getvalue()).decode()))
+    key = original["id"]
+    draft = lab.handle("plan", dict(id=key))["draft"]
+    spec = draft["lab.json"]
+    spec.update(database="postgres", mocks={"/flag": {"status": 200, "value": {"ok": True}}})
+    spec["tests"] = [
+        "ruby",
+        "-e",
+        """require 'socket'
+require 'net/http'
+require 'json'
+raise unless ENV['DATABASE_URL'].end_with?('/lab')
+TCPSocket.new('127.0.0.1',5432).close
+raise unless JSON.parse(Net::HTTP.get(URI('http://127.0.0.1:9091/flag'))) == {'ok'=>true}
+require './status_test'
+""",
+    ]
+    assert lab.handle("check", dict(id=key, approve=True, draft=draft))["ok"]
+    configured = lab.handle("prepare", dict(id=key, draft=draft))
+    job = lab.launch(dict(projects=[configured["id"]], approve=True, count=8))
+    while lab.active:
+        time.sleep(1)
+    result = lab.read(job["id"])
+    assert result["status"] == "complete", result["phase"]
+    assert result["services"][0]["reservedBaseline"]["passed"]
+    print("V5 database, mock GET, preflight, baseline and reserved replay passed")

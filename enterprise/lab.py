@@ -9,7 +9,7 @@ import secrets
 import threading
 import time
 import engine
-from . import catalog, recipes, runner, scenarios
+from . import onboard, catalog, recipes, runner, scenarios
 
 lock = threading.Lock()
 active = None
@@ -127,7 +127,9 @@ def health():
     ]
     try:
         result["models"] = [
-            x["name"] for x in engine.local("/api/tags", timeout=2)["models"] if "cloud" not in x["name"]
+            x["name"]
+            for x in engine.local("/api/tags", timeout=2)["models"]
+            if "cloud" not in x["name"]
         ]
     except Exception:
         pass
@@ -140,7 +142,7 @@ def health():
     except Exception:
         images = []
     for key in ("probe", "ruby", "java"):
-        result["images"][key] = "bellbotics-" + key + ":4" in images
+        result["images"][key] = "bellbotics-" + key + (":5" if key == "probe" else ":4") in images
     for key in ("java", "ruby"):
         result["projects"][key] = inspect(dict(id=key))
     return result
@@ -241,6 +243,10 @@ def process(r, key):
     candidates = [("Baseline", before)]
     if spec.get("twin") == "claims" and "BEGIN PLAN" in before:
         candidates += list(recipes.variants(lang, before))
+    if spec.get("twin") != "claims" and cfg.get("automatic", True):
+        edit = onboard.propose(lang, before)
+        if edit != before:
+            candidates.append(("Local rewrite", edit))
     if cfg.get("candidate"):
         candidates.append(("Uploaded alternative", cfg["candidate"]))
     candidates += [(m, None) for _ in range(cfg["rounds"]) for m in cfg["models"]]
@@ -344,7 +350,16 @@ def process(r, key):
         )
         save(r)
     if not item.get("best"):
-        item["decision"] = "Keep baseline"
+        if len(candidates) == 1:
+            if cancel.is_set():
+                raise InterruptedError()
+            r["phase"] = "Baseline · reserved replay"
+            save(r)
+            reserved = measured(files, spec, before, get_plan(True))
+            item["reservedBaseline"] = reserved
+            if not reserved["passed"]:
+                raise ValueError("Baseline failed reserved replay.")
+        item["decision"] = "Baseline verified" if len(candidates) == 1 else "Keep baseline"
         return
     hold = get_plan(True)
     results = []
@@ -434,6 +449,7 @@ def launch(obj):
         threshold=float(obj.get("threshold", 5)),
         rate=float(obj.get("rate") or 0),
         volume=float(obj.get("volume") or 0),
+        automatic=obj.get("automatic", True),
         candidate=obj.get("candidate", ""),
     )
     if (
@@ -447,6 +463,13 @@ def launch(obj):
         or cfg["profile"] not in ("normal", "peak", "burst", "slow")
     ):
         raise ValueError("Check run limits and cost assumptions.")
+    for k in keys:
+        if k not in ("java", "ruby"):
+            qa = file(k, ".qa")
+            if qa.exists() and json.loads(qa.read_text())["failed"]:
+                raise ValueError(
+                    "Attached JUnit failures block replay. Resolve them and attach fresh results."
+                )
     h = health()
     if len(cfg["models"]) > 3 or any(m not in h["models"] for m in cfg["models"]):
         raise ValueError("Choose up to three installed local models.")
@@ -462,15 +485,8 @@ def launch(obj):
         spec = catalog.adapter(source(k))
         if spec.get("twin") != "claims" and cfg["records"]:
             raise ValueError("Use cases.json for a custom API.")
-        if (
-            k not in ("java", "ruby")
-            and spec.get("twin") != "claims"
-            and not cfg["models"]
-            and not cfg["candidate"]
-        ):
-            raise ValueError(
-                "Choose a local model or upload a replacement source in Local models and custom proposal."
-            )
+        if k not in ("java", "ruby"):
+            onboard.validate(spec)
     with lock:
         if active:
             raise ValueError("An API experiment is running.")
@@ -509,6 +525,15 @@ def publish(obj):
     info = api("GET", rootpath)
     if info["full_name"].lower() != repo.lower():
         raise ValueError("Repository changed")
+    key = service.get("project")
+    if key and key not in ("java", "ruby"):
+        if not info.get("private"):
+            raise ValueError("Imported source requires a private destination.")
+        evidence = file(key, ".qa")
+        if evidence.exists() and json.loads(evidence.read_text())["failed"]:
+            raise ValueError("Resolve attached failures first.")
+        if path != service["file"]:
+            raise ValueError("Match the reviewed source path.")
     base = info["default_branch"]
     sha = api("GET", rootpath + "/commits/" + catalog.quote(base, safe=""))["sha"]
     endpoint = rootpath + "/contents/" + path
@@ -536,7 +561,7 @@ def publish(obj):
                 base=base,
                 head=branch,
                 draft=True,
-                body=f"Experiment {r['id']} passed supplied HTTP cases. Reproduce in staging before merging.",
+                body=review_body(r, service),
             ),
         )
         return dict(url=pr["html_url"])
@@ -544,7 +569,79 @@ def publish(obj):
         raise ValueError("Check partial branch " + branch + " before retrying.") from exc
 
 
+def setup_action(action, obj):
+    import zipfile
+
+    key = obj["id"]
+    if key in ("java", "ruby"):
+        raise ValueError("Choose a snapshot.")
+    files = source(key)
+    evidence = file(key, ".qa")
+    if action == "junit":
+        summary = onboard.reports(obj["reports"])
+        evidence.write_text(json.dumps(summary))
+        return summary
+    if action == "plan":
+        result = onboard.plan(files, catalog.inventory(files))
+        if not result:
+            raise ValueError("No supported Java or Ruby target under 50 KB.")
+        result["qa"] = json.loads(evidence.read_text()) if evidence.exists() else None
+        return result
+    draft = obj["draft"]
+    spec = draft["lab.json"]
+    onboard.validate(spec)
+    target = spec["file"]
+    if target not in files or not target.endswith((".java", ".rb")) or len(files[target]) > 50000:
+        raise ValueError("Select an existing source file under 50 KB.")
+    src = files[target].decode()
+    if action == "preview":
+        candidate = onboard.propose(spec["language"], src)
+        return dict(patch=diff(src, candidate, target) if candidate != src else "")
+    if action == "check":
+        names = ["bellbotics-probe:5", spec.get("image", "bellbotics-" + spec["language"] + ":4")]
+        if spec.get("database") == "postgres":
+            names.append("postgres:16")
+        try:
+            images = (
+                runner.docker("image", "ls", "--format", "{{.Repository}}:{{.Tag}}", timeout=6)
+                .decode()
+                .splitlines()
+            )
+        except Exception:
+            raise ValueError("Docker unavailable. Start Docker Desktop, then check again.")
+        missing = [x for x in names if x not in images]
+        if missing:
+            raise ValueError("Missing local images · " + ", ".join(missing))
+        if obj.get("approve") is not True:
+            raise ValueError("Approve the displayed build first.")
+        return runner.bench(
+            {
+                k: v
+                for k, v in files.items()
+                if k not in ("cases.json", "lab.json", "candidate.txt", "records.json")
+            },
+            spec,
+        )
+    if "REPLACE_WITH_EXPECTED_JSON" in json.dumps(draft["cases.json"]):
+        raise ValueError("Replace both example responses with independently verified expected JSON.")
+    for path in ("lab.json", "cases.json", "openapi.json"):
+        files[path] = json.dumps(draft[path], ensure_ascii=False).encode()
+    if sum(map(len, files.values())) > catalog.MAX:
+        raise ValueError("Configured project exceeds 32 MiB.")
+    catalog.adapter(files)
+    uid = secrets.token_hex(6)
+    with zipfile.ZipFile(file(uid, ".zip"), "w", zipfile.ZIP_DEFLATED) as z:
+        for path, content in files.items():
+            z.writestr(path, content)
+    file(uid, ".origin").write_text("Private plan · " + key)
+    if evidence.exists():
+        file(uid, ".qa").write_bytes(evidence.read_bytes())
+    return inspect({"id": uid})
+
+
 def handle(action, obj):
+    if action in ("plan", "prepare", "preview", "check", "junit"):
+        return setup_action(action, obj)
     if action == "health":
         return health()
     if action == "inspect":
@@ -559,3 +656,36 @@ def handle(action, obj):
     if action == "draft":
         return publish(obj)
     raise ValueError("Operation unavailable. Refresh the workspace.")
+
+
+def review_body(report, service):
+    lines = [
+        "Experiment " + report["id"] + " passed supplied HTTP cases.",
+        "Objective: " + report.get("config", {}).get("goal", "comparison"),
+        "Snapshot: " + service.get("fingerprint", "legacy"),
+        "Reproduce in staging before merging. Roll back by reverting this change.",
+    ]
+    if service.get("holdout"):
+        lines += [
+            "",
+            "Reserved replay | p95 ms | Requests/s | CPU ms/request | Memory MiB | Passed checks",
+            "---|---:|---:|---:|---:|---:",
+        ]
+        for label, m in zip(["Candidate", "Baseline"], service["holdout"]):
+            lines.append(
+                " | ".join(
+                    map(
+                        str,
+                        [
+                            label,
+                            m["p95"],
+                            m["rps"],
+                            m["cpu"],
+                            m["memory"],
+                            sum(c["ok"] for c in m["checks"]),
+                        ],
+                    )
+                )
+            )
+        lines.append(f"Objective gain: {service['gain']}%")
+    return "\n".join(lines)

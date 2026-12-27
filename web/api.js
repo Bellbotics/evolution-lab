@@ -128,6 +128,7 @@ function inventory(p) {
   return `<article><div class="bar"><h3>${esc(p.origin)} · ${esc(p.languages.join(" / "))}</h3>${p.ready ? tag("Adapter found") : tag("Discovery only", "neutral")}</div>
  <p>${esc(p.reason || "Review the selected file and launch configuration before execution.")}</p>
  ${stats([card("Files", p.files), card("Source files", p.sources.length), card("Route hints", p.routeCount), card("Test files", p.tests.length)])}
+ ${p === snapshot ? '<button class="dark" data-action="plan">Review V5 plan →</button> ' : ""}
  ${p.ready ? '<button data-action="configure" class="dark">Configure experiment →</button><details><summary>Launch adapter and target source</summary><pre>' + esc(JSON.stringify(p.spec, null, 2)) + "</pre><pre>" + esc(p.target) + "</pre></details>" : ""}
  <p>Static hints from filenames and patterns. Confirm routes and call paths in the source.</p>
  <details open><summary>Explore route declarations</summary>${map || "<p>None detected.</p>"}</details><details><summary>All route hints</summary>${table(
@@ -376,6 +377,7 @@ $("view").onclick = (e) => {
   const { action, i, id } = btn.dataset,
     s = current?.services[i];
   if (action === "visit") return visit(id);
+  if (action === "plan") return setupPlan();
   if (action === "configure") {
     openConfig();
 
@@ -503,6 +505,7 @@ submit("options", async () => {
     ...data,
     projects,
     models,
+    automatic: $("autoEdit").checked,
     approve: $("approve").checked,
     candidate: file ? await file.text() : "",
   });
@@ -546,9 +549,163 @@ submit("upload", async () => {
   pane = "Discovery";
   draw();
   $("tabs").scrollIntoView();
+  if (!snapshot.ready) await setupPlan();
 });
 (async () => {
   await refresh();
   await check();
   draw();
 })().catch(warn);
+
+const pretty = (x) => JSON.stringify(x, null, 2);
+function showQA(q) {
+  $("qaSummary").innerHTML = q
+    ? stats([
+        card("JUnit cases", q.total),
+        card("Passed", q.passed),
+        card("Failed", q.failed),
+        card("Skipped", q.skipped),
+      ]) +
+      (q.failed
+        ? '<p class="error">Replay blocked · resolve failed tests first</p>' +
+          table(
+            ["Failing class", "Failures"],
+            Object.entries(q.failures).map(([n, v]) => [esc(n), v]),
+          )
+        : "<p>No failures reported. Coverage and provenance are unverified.</p>")
+    : "";
+}
+async function setupPlan() {
+  $("planner").showModal();
+  $("planner").scrollTop = 0;
+  $("setupForm").hidden = true;
+  $("error5").textContent = "";
+  $("analysis").textContent = "Reading manifests…";
+  $("reports").value = "";
+  $("trust5").checked = false;
+  $("out5").hidden = true;
+  try {
+    const x = await api("plan", { id: snapshot.id });
+    const absent = x.dependencies.filter((d) => d.state === "Absent locally");
+    $("analysis").innerHTML =
+      stats([
+        card("Build", x.build),
+        card("Modules", x.modules.length),
+        card("GET hints", x.routes.length),
+        card("Local edits", x.edits.length),
+      ]) +
+      "<details " +
+      (absent.length ? "open" : "") +
+      "><summary>Dependency check · " +
+      absent.length +
+      " absent from local Maven cache</summary><p>Host cache hints only. The offline build checks the image. Use an approved preloaded image for missing parents and libraries.</p>" +
+      table(
+        ["Declared package", "Status"],
+        x.dependencies.map((d) => [esc(d.name) + (d.parent ? " · parent" : ""), esc(d.state)]),
+      ) +
+      "</details>" +
+      "<details><summary>Modules and GET routes</summary><pre>" +
+      esc([...x.modules, ...x.routes].join("\n")) +
+      "</pre></details>" +
+      x.notes.map((n) => "<p>" + esc(n) + "</p>").join("");
+    showQA(x.qa);
+    $("setupForm").hidden = false;
+    $("files5").replaceChildren(
+      ...x.targets.map((n) => new Option((x.edits.includes(n) ? "Edit available · " : "") + n, n)),
+    );
+    const s = x.draft["lab.json"];
+    $("files5").value = s.file;
+    $("database").value = s.database || "none";
+    $("spec5").value = pretty(s);
+    $("cases5").value = pretty(x.draft["cases.json"]);
+    $("schema5").value = pretty(x.draft["openapi.json"]);
+  } catch (e) {
+    $("analysis").textContent = e.message;
+  }
+}
+function draft5() {
+  return {
+    "lab.json": JSON.parse(val("spec5")),
+    "cases.json": JSON.parse(val("cases5")),
+    "openapi.json": JSON.parse(val("schema5")),
+  };
+}
+function operation5(id, fn, event = "onclick") {
+  $(id)[event] = async () => {
+    const key = snapshot.id;
+    $(id).disabled = true;
+    $("error5").textContent = "";
+    try {
+      await fn(key);
+    } catch (e) {
+      $("error5").textContent = e.message;
+      $("error5").scrollIntoView({ block: "nearest" });
+    } finally {
+      $(id).disabled = false;
+    }
+  };
+}
+$("spec5").oninput = () => {
+  $("trust5").checked = false;
+  $("out5").hidden = true;
+};
+for (const [id, key] of [
+  ["files5", "file"],
+  ["database", "database"],
+])
+  operation5(
+    id,
+    () => {
+      const s = JSON.parse(val("spec5"));
+      s[key] = val(id);
+      $("spec5").value = pretty(s);
+      $("spec5").oninput();
+    },
+    "onchange",
+  );
+operation5(
+  "reports",
+  async (id) => {
+    const files = Array.from($("reports").files);
+    if (files.reduce((a, f) => a + f.size, 0) > 16000000) throw Error("Limit JUnit reports to 16 MB.");
+    const reports = await Promise.all(files.map((f) => f.text()));
+    showQA(await api("junit", { id, reports }));
+  },
+  "onchange",
+);
+for (const [button, action] of [
+  ["test5", "check"],
+  ["preview5", "preview"],
+])
+  operation5(button, async (id) => {
+    const out = $("out5");
+    out.hidden = false;
+    out.textContent = "Checking…";
+    try {
+      if (action === "check" && !$("trust5").checked)
+        throw Error("Review and approve the test command first.");
+      const r = await api(action, {
+        id,
+        draft: { "lab.json": JSON.parse(val("spec5")) },
+        approve: $("trust5").checked,
+      });
+      out.textContent =
+        action === "check"
+          ? "Test command exited successfully in " + r.seconds + " seconds. Verify test coverage separately."
+          : r.patch || "No matching rewrite. Choose another file, a local model or an uploaded proposal.";
+    } catch (e) {
+      out.textContent = e.message;
+    }
+  });
+operation5("download5", () => download("experiment-plan.json", pretty(draft5())));
+operation5("save5", async (id) => {
+  const s = await api("prepare", { id, draft: draft5() });
+  snapshot = s;
+  $("projects").querySelector("[value=imported]")?.remove();
+  $("projects").add(new Option("Imported · " + s.spec.file, "imported"));
+  $("saved").add(new Option(s.id, s.id));
+  $("planner").close();
+  pane = "Discovery";
+  draw();
+  openConfig();
+});

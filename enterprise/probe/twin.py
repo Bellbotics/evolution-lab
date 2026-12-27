@@ -1,6 +1,7 @@
 """Synthetic downstream. Only the probe container owns the SQLite database."""
 
 import json
+from pathlib import Path
 import sqlite3
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,6 +39,19 @@ def snapshot():
 
 
 def lookup(path):
+    routes = Path("/tmp/routes.json")
+    if routes.exists():
+        mock = json.loads(routes.read_bytes()).get(path)
+        if mock:
+            with sqlite3.connect(DB) as db:
+                db.execute("INSERT INTO calls VALUES(?)", ("mock",))
+                mode = db.execute("SELECT mode FROM scenario").fetchone()[0]
+            if mode in ("outage", "pool-full"):
+                return 503, {}
+            if mode == "slow":
+                time.sleep(0.022)
+            return mock["status"], mock["value"]
+        return 404, {}
     parts = path.strip("/").split("/")
     if len(parts) not in (2, 3):
         return 404, {}

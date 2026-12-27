@@ -168,7 +168,7 @@ def inventory(files):
 
 def adapter(files):
     if "lab.json" not in files:
-        raise ValueError("Discovery only. Supply lab.json at the project root to run.")
+        raise ValueError("Review the generated V5 plan to configure this snapshot.")
     spec = json.loads(files["lab.json"])
     if (
         spec["language"] not in ("java", "ruby")

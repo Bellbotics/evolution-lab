@@ -419,3 +419,40 @@ article + article:not(.grid article, .stats article) {
     letter-spacing: 0.6px;
   }
 }
+#planner {
+  width: min(940px, 96%);
+  overflow-wrap: anywhere;
+}
+#planner h3 {
+  padding-top: 18px;
+  margin: 20px 0 6px;
+  border-top: 1px solid var(--line);
+}
+#planner textarea {
+  font:
+    13px/1.55 ui-monospace,
+    monospace;
+  background: #f4f8f6;
+  resize: vertical;
+}
+#planner :is(label, select, textarea, input) {
+  min-width: 0;
+  max-width: 100%;
+}
+#planner .scroll {
+  max-height: 210px;
+  overflow: auto;
+}
+#planner .row {
+  flex-wrap: wrap;
+}
+#planner pre {
+  max-height: 320px;
+  overflow: auto;
+}
+#planner .stats b {
+  font-size: clamp(18px, 3vw, 28px);
+}
+#planner .stats {
+  margin: 16px 0;
+}

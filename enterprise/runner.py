@@ -47,19 +47,22 @@ def pack(files):
 
 
 def resources(app):
-    out = docker("exec", app, "cat", "/sys/fs/cgroup/cpu.stat", "/sys/fs/cgroup/memory.current").decode()
+    out = docker(
+        "exec", app, "cat", "/sys/fs/cgroup/cpu.stat", "/sys/fs/cgroup/memory.current"
+    ).decode()
     return int(re.search(r"usage_usec (\d+)", out)[1]), int(out.strip().splitlines()[-1])
 
 
-def bench(files, spec, plan):
+def bench(files, spec, plan=None):
     tag = "ev4-" + secrets.token_hex(6)
     app, probe = tag + "-api", tag + "-twin"
     start = time.monotonic()
     process = None
     try:
         docker(
-            "run", "-d", "--pull=never", "--name", probe, *BASE, "--network=none", "bellbotics-probe:4"
+            "run", "-d", "--pull=never", "--name", probe, *BASE, "--network=none", "bellbotics-probe:5"
         )
+        env = provision(probe, spec)
         image = spec.get("image", "bellbotics-" + spec["language"] + ":4")
         if not re.fullmatch(r"[a-z0-9][a-z0-9._/-]*:[a-zA-Z0-9._-]+", image):
             raise ValueError("Use a prebuilt local image name:tag")
@@ -70,6 +73,7 @@ def bench(files, spec, plan):
             "--name",
             app,
             *BASE,
+            *env,
             "--network=container:" + probe,
             "--workdir=/tmp",
             "--entrypoint=sleep",
@@ -83,6 +87,8 @@ def bench(files, spec, plan):
                 raise ValueError("Set tests and start to command arrays in lab.json")
             if name == "tests":
                 docker("exec", app, *cmd, timeout=90)
+                if plan is None:
+                    return {"ok": True, "seconds": round(time.monotonic() - start, 2)}
             else:
                 docker("exec", "-d", app, "sh", "-c", 'exec "$@" >/tmp/start.log 2>&1', "api", *cmd)
         config = dict(
@@ -90,7 +96,8 @@ def bench(files, spec, plan):
         )
         for field in ["checks", "load"]:
             config[field] = [
-                {k: v for k, v in c.items() if k not in ("status", "value", "name")} for c in plan[field]
+                {k: v for k, v in c.items() if k not in ("status", "value", "name")}
+                for c in plan[field]
             ]
         process = subprocess.Popen(
             ["docker", "exec", "-i", probe, "python", "replay.py"],
@@ -129,5 +136,54 @@ def bench(files, spec, plan):
         if process and process.poll() is None:
             process.kill()
             process.wait()
-        for name in [app, probe]:
+        for name in [app, probe + "-pg", probe]:
             subprocess.run(["docker", "rm", "-f", name], capture_output=True, timeout=20)
+
+
+def provision(probe, spec):
+    """Only the shared loopback interface is reachable. No external ports or volumes."""
+    if spec.get("mocks"):
+        docker(
+            "exec",
+            "-i",
+            probe,
+            "python",
+            "-c",
+            "import sys;open('/tmp/routes.json','wb').write(sys.stdin.buffer.read())",
+            data=json.dumps(spec["mocks"]).encode(),
+        )
+    env = dict(spec.get("env", {}))
+    if spec.get("database") == "postgres":
+        db = probe + "-pg"
+        docker(
+            "run",
+            "-d",
+            "--pull=never",
+            "--name",
+            db,
+            *BASE,
+            "--network=container:" + probe,
+            "--tmpfs=/var/run/postgresql:rw,nosuid,size=2m,uid=1000,gid=1000,mode=0770",
+            "--tmpfs=/var/lib/postgresql/data:rw,nosuid,size=256m,uid=1000,gid=1000,mode=0700",
+            "-e",
+            "POSTGRES_HOST_AUTH_METHOD=trust",
+            "-e",
+            "POSTGRES_DB=lab",
+            "postgres:16",
+            "postgres",
+            "-c",
+            "listen_addresses=127.0.0.1"
+        )
+        docker(
+            "exec",
+            db,
+            "sh",
+            "-ec",
+            "until pg_isready -h 127.0.0.1 -U postgres -d lab; do sleep 1; done",
+            timeout=35,
+        )
+        env.setdefault("DATABASE_URL", "postgresql://postgres@127.0.0.1:5432/lab")
+        if spec["language"] == "java":
+            env.setdefault("SPRING_DATASOURCE_URL", "jdbc:postgresql://127.0.0.1:5432/lab")
+            env.setdefault("SPRING_DATASOURCE_USERNAME", "postgres")
+    return [part for key, value in env.items() for part in ("-e", key + "=" + value)]

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="token" content="LAB_TOKEN" />
-    <title>Evolution Lab 4 · API workspace</title>
+    <title>Evolution Lab 5 · API workspace</title>
     <link rel="stylesheet" href="/api.css" />
     <script src="/api.js" defer></script>
   </head>
@@ -12,7 +12,7 @@
     <header>
       <div class="wrap row">
         <a href="/enterprise" class="brand"
-          ><b>↗︎</b> Bellbotics <span>/</span> Evolution Lab <small>V4</small></a
+          ><b>↗︎</b> Bellbotics <span>/</span> Evolution Lab <small>V5</small></a
         >
         <div class="row">
           <a href="/">Python lab ↗</a><button id="import">Import API</button
@@ -154,6 +154,10 @@
             Only run code and commands you trust. This includes AI proposals. Isolated Docker containers share
             the twin network namespace. No host directories are mounted.
           </p>
+          <label class="check"
+            ><input id="autoEdit" type="checkbox" checked />Try a matching local optimization. Clear for
+            baseline only when no other proposals are selected.</label
+          >
           <pre id="commands"></pre>
           <label class="check"
             ><input id="approve" type="checkbox" />I reviewed these commands and approve execution.</label
@@ -194,13 +198,69 @@
           <label>Owner/repository<input id="repo" placeholder="owner/repository" /></label
           ><label>Branch, tag or commit<input id="ref" placeholder="HEAD" /></label>
         </div>
-        <p>
-          To execute a custom API, include lab.json, OpenAPI JSON and cases.json at its root. See the
-          repository guide for templates. Compose files are inventoried only.
-        </p>
+        <p>V5 generates a reviewable plan for Java and Ruby projects. No lab.json needed to begin.</p>
         <div class="error" role="alert"></div>
         <button class="dark" type="submit">Analyze application →</button>
       </form>
+    </dialog>
+    <dialog id="planner">
+      <div class="bar">
+        <div>
+          <small>PRIVATE WORKSPACE / V5</small>
+          <h2>Repository setup</h2>
+        </div>
+        <button data-close>Close</button>
+      </div>
+      <div id="analysis"></div>
+      <div id="setupForm" hidden>
+        <h3>01 · Verify existing tests</h3>
+        <p>
+          Optional. Attach JUnit XML from one run. Only counts and failing class names are saved. Failed tests
+          block experiments until you attach corrected results.
+        </p>
+        <label>Test reports<input id="reports" multiple type="file" accept=".xml" /></label>
+        <div id="qaSummary" aria-live="polite"></div>
+        <h3>02 · Review the generated plan</h3>
+        <p>
+          Check the module, commands and offline image. Use only trusted code and synthetic inputs. No host
+          cache or credentials are mounted.
+        </p>
+        <label>Optimization target<select id="files5"></select></label>
+        <label
+          >Database<select id="database">
+            <option value="none">Application managed</option>
+            <option value="postgres">Disposable PostgreSQL 16</option>
+          </select></label
+        >
+        <p>
+          Define mock GET responses in mocks, keyed by path with status and value. Point your client to
+          http://127.0.0.1:9091 using env.
+        </p>
+        <label>lab.json<textarea id="spec5" rows="12" spellcheck="false"></textarea></label>
+        <div class="row">
+          <button id="preview5">Preview local edit</button
+          ><button id="test5">Run offline build &amp; tests</button>
+        </div>
+        <label class="check"
+          ><input type="checkbox" id="trust5" />I trust this snapshot, image and test command.</label
+        >
+        <pre id="out5" aria-live="polite" hidden></pre>
+        <h3>03 · Define correct behavior</h3>
+        <p>
+          GET routes are inferred. Confirm paths, status and expected JSON for both the initial and reserved
+          replay. Replace example responses before saving.
+        </p>
+        <label>cases.json<textarea id="cases5" rows="10" spellcheck="false"></textarea></label>
+        <details>
+          <summary>OpenAPI contract</summary>
+          <label>openapi.json<textarea id="schema5" rows="10" spellcheck="false"></textarea></label>
+        </details>
+        <div class="row">
+          <button id="download5">Download plan</button
+          ><button id="save5" class="dark">Save as new snapshot →</button>
+        </div>
+      </div>
+      <div role="alert" class="error" id="error5"></div>
     </dialog>
     <dialog id="pr">
       <form id="publish">

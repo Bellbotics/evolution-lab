@@ -1,4 +1,5 @@
 """Launch a pair of disposable containers without published ports or host mounts."""
+
 import io
 import json
 import re
@@ -8,86 +9,125 @@ import tarfile
 import time
 from .scenarios import validate
 
-BASE = ['--read-only','--cap-drop=ALL','--security-opt=no-new-privileges',
-        '--user=1000:1000','--pids-limit=256','--memory=1g','--cpus=2',
-        '--tmpfs=/tmp:rw,exec,nosuid,size=384m,mode=1777','-e','HOME=/tmp',
-        '--log-driver=local','--log-opt','max-size=2m']
+BASE = [
+    "--read-only",
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges",
+    "--user=1000:1000",
+    "--pids-limit=256",
+    "--memory=1g",
+    "--cpus=2",
+    "--tmpfs=/tmp:rw,exec,nosuid,size=384m,mode=1777",
+    "-e",
+    "HOME=/tmp",
+    "--log-driver=local",
+    "--log-opt",
+    "max-size=2m",
+]
 
 
 def docker(*args, data=None, timeout=60):
-    result=subprocess.run(['docker',*args],input=data,timeout=timeout,capture_output=True)
+    result = subprocess.run(["docker", *args], input=data, timeout=timeout, capture_output=True)
     if result.returncode:
-        raise ValueError((result.stderr or result.stdout).decode(errors='replace')[-650:] or 'Docker command failed')
+        raise ValueError(
+            (result.stderr or result.stdout).decode(errors="replace")[-650:] or "Docker command failed"
+        )
     return result.stdout
 
 
 def pack(files):
-    out=io.BytesIO()
-    with tarfile.open(fileobj=out,mode='w') as tar:
-        for path,content in files.items():
-            info=tarfile.TarInfo(path)
-            info.size=len(content)
-            info.mode=0o644
-            tar.addfile(info,io.BytesIO(content))
+    out = io.BytesIO()
+    with tarfile.open(fileobj=out, mode="w") as tar:
+        for path, content in files.items():
+            info = tarfile.TarInfo(path)
+            info.size = len(content)
+            info.mode = 0o644
+            tar.addfile(info, io.BytesIO(content))
     return out.getvalue()
 
 
 def resources(app):
-    out=docker('exec',app,'cat','/sys/fs/cgroup/cpu.stat','/sys/fs/cgroup/memory.current').decode()
-    return int(re.search(r'usage_usec (\d+)',out)[1]), int(out.strip().splitlines()[-1])
+    out = docker("exec", app, "cat", "/sys/fs/cgroup/cpu.stat", "/sys/fs/cgroup/memory.current").decode()
+    return int(re.search(r"usage_usec (\d+)", out)[1]), int(out.strip().splitlines()[-1])
 
 
 def bench(files, spec, plan):
-    tag='ev4-'+secrets.token_hex(6)
-    app,probe=tag+'-api',tag+'-twin'
-    start=time.monotonic()
-    process=None
+    tag = "ev4-" + secrets.token_hex(6)
+    app, probe = tag + "-api", tag + "-twin"
+    start = time.monotonic()
+    process = None
     try:
-        docker('run','-d','--pull=never','--name',probe,*BASE,'--network=none','bellbotics-probe:4')
-        image=spec.get('image','bellbotics-'+spec['language']+':4')
-        if not re.fullmatch(r'[a-z0-9][a-z0-9._/-]*:[a-zA-Z0-9._-]+',image):
-            raise ValueError('Use a prebuilt local image name:tag')
-        docker('run','-d','--pull=never','--name',app,*BASE,'--network=container:'+probe,
-               '--workdir=/tmp','--entrypoint=sleep',image,'360')
-        docker('exec','-i',app,'tar','-xf','-',data=pack(files))
-        for name in ['tests','start']:
-            cmd=spec[name]
-            if not (isinstance(cmd,list) and cmd and all(isinstance(x,str) for x in cmd)):
-                raise ValueError('Set tests and start to command arrays in lab.json')
-            if name=='tests':
-                docker('exec',app,*cmd,timeout=90)
+        docker(
+            "run", "-d", "--pull=never", "--name", probe, *BASE, "--network=none", "bellbotics-probe:4"
+        )
+        image = spec.get("image", "bellbotics-" + spec["language"] + ":4")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9._/-]*:[a-zA-Z0-9._-]+", image):
+            raise ValueError("Use a prebuilt local image name:tag")
+        docker(
+            "run",
+            "-d",
+            "--pull=never",
+            "--name",
+            app,
+            *BASE,
+            "--network=container:" + probe,
+            "--workdir=/tmp",
+            "--entrypoint=sleep",
+            image,
+            "360"
+        )
+        docker("exec", "-i", app, "tar", "-xf", "-", data=pack(files))
+        for name in ["tests", "start"]:
+            cmd = spec[name]
+            if not (isinstance(cmd, list) and cmd and all(isinstance(x, str) for x in cmd)):
+                raise ValueError("Set tests and start to command arrays in lab.json")
+            if name == "tests":
+                docker("exec", app, *cmd, timeout=90)
             else:
-                docker('exec','-d',app,'sh','-c','exec "$@" >/tmp/start.log 2>&1','api',*cmd)
-        config=dict(port=spec.get('port',8080),data=plan['data'],clients=plan['clients'],mode=plan['mode'])
-        for field in ['checks','load']:
-            config[field]=[{k:v for k,v in c.items() if k not in ('status','value','name')} for c in plan[field]]
-        process=subprocess.Popen(['docker','exec','-i',probe,'python','replay.py'],
-                                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+                docker("exec", "-d", app, "sh", "-c", 'exec "$@" >/tmp/start.log 2>&1', "api", *cmd)
+        config = dict(
+            port=spec.get("port", 8080), data=plan["data"], clients=plan["clients"], mode=plan["mode"]
+        )
+        for field in ["checks", "load"]:
+            config[field] = [
+                {k: v for k, v in c.items() if k not in ("status", "value", "name")} for c in plan[field]
+            ]
+        process = subprocess.Popen(
+            ["docker", "exec", "-i", probe, "python", "replay.py"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
         import selectors
+
         with selectors.DefaultSelector() as sel:
-            sel.register(process.stdout,selectors.EVENT_READ)
-            process.stdin.write(json.dumps(config).encode()+b'\n')
+            sel.register(process.stdout, selectors.EVENT_READ)
+            process.stdin.write(json.dumps(config).encode() + b"\n")
             process.stdin.flush()
             if not sel.select(110):
-                raise TimeoutError('API startup or checks exceeded 110s')
-            line=process.stdout.readline()
+                raise TimeoutError("API startup or checks exceeded 110s")
+            line = process.stdout.readline()
         if not line:
-            detail=process.stderr.read().decode(errors='replace')[-280:]
+            detail = process.stderr.read().decode(errors="replace")[-280:]
             try:
-                detail+=' '+docker('exec',app,'tail','-c','480','/tmp/start.log').decode(errors='replace')
+                detail += " " + docker("exec", app, "tail", "-c", "480", "/tmp/start.log").decode(
+                    errors="replace"
+                )
             except Exception:
                 pass
             raise ValueError(detail)
-        observed=json.loads(line)
-        cpu,mem=resources(app)
-        output,err=process.communicate(input=b'go\n',timeout=100)
-        end,mem2=resources(app)
+        observed = json.loads(line)
+        cpu, mem = resources(app)
+        output, err = process.communicate(input=b"go\n", timeout=100)
+        end, mem2 = resources(app)
         if process.returncode:
-            raise ValueError(err.decode(errors='replace')[-320:])
-        return validate(plan,observed,json.loads(output),time.monotonic()-start,max(mem,mem2),end-cpu)
+            raise ValueError(err.decode(errors="replace")[-320:])
+        return validate(
+            plan, observed, json.loads(output), time.monotonic() - start, max(mem, mem2), end - cpu
+        )
     finally:
         if process and process.poll() is None:
             process.kill()
             process.wait()
-        for name in [app,probe]:
-            subprocess.run(['docker','rm','-f',name],capture_output=True,timeout=20)
+        for name in [app, probe]:
+            subprocess.run(["docker", "rm", "-f", name], capture_output=True, timeout=20)

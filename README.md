@@ -1,6 +1,67 @@
-# Bellbotics / Evolution Lab 3.0
+# Bellbotics / Evolution Lab 4
 
-Run a small experiment in automated programming. Give local language models the same Python task, let them propose complete functions, and inspect the code that survived independent tests. Everything stays on one machine when using installed local models. The application uses no subscription API.
+Compare complete running HTTP services, investigate a proposed change and export evidence for human review. The bundled Spring Boot and Rails APIs model a fictional claims workflow. They are independent examples with invented routes and identities. No VA API, production records or credentials are required.
+
+## Start on a Mac
+
+1. Open Terminal. Confirm `git --version` and `python3 --version` work. Use Python 3.10 or later, preferably 3.12. If Git is missing, run `xcode-select --install`. [Python for macOS](https://www.python.org/downloads/macos/).
+2. For a fresh install run the commands below.
+
+```bash
+mkdir -p ~/Documents
+cd ~/Documents
+git clone https://github.com/Bellbotics/evolution-lab.git
+cd evolution-lab
+python3 app.py
+```
+
+Already have V3? Stop the old server with Control-C. From the existing checkout, use the commands below instead. Save any local edits first. Your existing .lab history stays in place.
+
+```bash
+git status --short
+git switch main
+git pull --ff-only origin main
+python3 app.py
+```
+
+3. Open [API lab](http://127.0.0.1:8787/enterprise) if it doesn't open automatically. Keep Terminal running. The first view is an actual [recorded Linux run](https://github.com/Bellbotics/evolution-lab/actions/runs/52162099250). It requires no downloads beyond this repository. Local history takes precedence once you run an experiment. Use [Python lab](http://127.0.0.1:8787/) for the original V3 interface.
+4. For a live run, install and start [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/). Wait for the engine to be ready. In a second Terminal window from your repository folder, run the following. Adjust the directory if you cloned elsewhere.
+
+```bash
+cd ~/Documents/evolution-lab
+docker info
+sh enterprise/build.sh
+```
+
+5. Wait for **Three V4 images ready**. The first build downloads dependencies. Java, Ruby, Rails, Maven and the probe runtime are inside the images. No host JDK or Ruby installation is required. Rebuild after pulling changes. Open the Docker setup panel and click **Check again**, then **Compare both APIs**. Leave the app running while the jobs execute. This uses real HTTP traffic inside Docker. No model is involved.
+6. Watch **Arena**. Each service starts with repeated reads, tries a deliberately incorrect alternative and then tries a batched implementation. A faster wrong result must be rejected. Expand **Compatibility** to inspect case status, latency and calls to the simulated dependency. If a challenger leads, the host retests both builds against reserved data. A noisy run may keep the baseline. **Review** offers a diff and draft only for a qualifying change. **Export evidence** includes source and may contain private information. Keep it local.
+7. Use **New experiment** to change concurrency, select an objective, set a minimum gain or upload synthetic data. The instruction goes to selected local models. It does not convert prose into test assertions. **Portfolio** reopens recent local runs. **Stop after step** is cooperative. Stop the server with Control-C once idle.
+
+### Bring an API
+
+Start with [the small imported example](enterprise/example). Choose **Import API → Local folder**, select `enterprise/example`, then **Analyze application**. Inspect the adapter. Make a separate copy of status.rb outside the project and change `sleep 0.035` to `sleep 0.001`. Under **Configure experiment → Local models and custom proposal**, supply that copy, review the commands and approve. This artificial delay tests the workflow. A real project needs representative cases.
+
+[API adapter guide, measurement definitions and limits](docs/API-LAB.md) · [Shared OpenAPI contract](enterprise/openapi.json) · [Operating boundary](SECURITY.md)
+
+### Optional local AI and QA
+
+Install [Ollama](https://ollama.com/download/mac), start it, and run `ollama pull qwen2.5-coder:1.5b`. Only use installed local models. Click **Check again**, open **New experiment**, expand **Local models and custom proposal**, then select a model. Model proposals may be rejected or duplicate prior work. You don't need a GitHub login for these comparisons.
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 tests/endurance.py
+# After building the API images
+python3 tests/twins.py
+python3 tests/extensions.py
+```
+
+The isolated offline endurance check schedules work for 45 seconds and has a two-minute ceiling. Docker builds, full API replays and AI calls are separate jobs and can take longer. A release push containing `[live-qa]` also runs the opt-in local model checks in GitHub Actions.
+
+---
+
+## Python lab (V3 compatibility)
+
+After starting the server, click **Python lab** or go to [the original dashboard](http://127.0.0.1:8787/). The following instructions apply only to that dashboard. When app.py opens the API workspace, use the Python lab link in the top bar.
 
 ![A measured offline Top ten experiment showing the winning branch, timing, memory and generated source](docs/dashboard.png)
 
@@ -24,7 +85,7 @@ python3 -m unittest discover -s tests -v
 python3 app.py
 ```
 
-Look for `OK` at the end of the tests. The browser opens [127.0.0.1:8787](http://127.0.0.1:8787). Keep that Terminal open. If the port is busy, stop the previous instance before starting another. For a different port run `python3 app.py --port 8788`. Use one instance per folder.
+Look for `OK` at the end of the tests. For Python runs, open [127.0.0.1:8787](http://127.0.0.1:8787). Keep that Terminal open. If the port is busy, stop the previous instance before starting another. For a different port run `python3 app.py --port 8788`. Use one instance per folder.
 
 1. Click **Run the offline experiment**. The baseline and 16 bundled programs process 20,000 synthetic transactions. Wait for **Complete** and **17 / 17 trials**. The default example should show **13 / 17** passed and **4 rejected**. Four programs intentionally get the wrong answer. Your winner and timings may vary.
 2. Click a coral point. Read the failing source and follow **Parent** to see the previous leader. In offline mode the parent marks the incumbent when the fixed program was tested.

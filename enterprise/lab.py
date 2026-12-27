@@ -1,357 +1,506 @@
 """API experiment lifecycle. Host-owned baselines, cases, scoring and publication."""
+
 import base64
 import difflib
 import hashlib
 import json
-import math
-import os
-from pathlib import Path
+
+
 import re
 import secrets
-import shutil
+
 import threading
 import time
 import engine
 from . import catalog, recipes, runner, scenarios
 
-lock=threading.Lock()
-active=None
-cancel=threading.Event()
-root=catalog.ROOT
+lock = threading.Lock()
+active = None
+cancel = threading.Event()
+root = catalog.ROOT
 
 
 def home():
-    p=engine.HOME/'api'
-    p.mkdir(parents=True,exist_ok=True,mode=0o700)
+    p = engine.HOME / "api"
+    p.mkdir(parents=True, exist_ok=True, mode=0o700)
     return p
 
 
-def file(key,ext='.json'):
-    if not re.fullmatch('[0-9a-f]{12}',key or ''):
-        raise ValueError('Unknown ID')
-    return home()/(key+ext)
+def file(key, ext=".json"):
+    if not re.fullmatch("[0-9a-f]{12}", key or ""):
+        raise ValueError("Unknown ID")
+    return home() / (key + ext)
 
 
 def save(report):
-    tmp=file(report['id'],'.tmp')
-    tmp.write_text(json.dumps(report,allow_nan=False))
-    tmp.replace(file(report['id']))
+    tmp = file(report["id"], ".tmp")
+    tmp.write_text(json.dumps(report, allow_nan=False))
+    tmp.replace(file(report["id"]))
 
 
 def read(uid):
-    r=json.loads(file(uid).read_text())
-    if r['status']=='running' and active!=uid:
-        r.update(status='interrupted',phase='Server restarted. Start a new comparison.')
+    r = json.loads(file(uid).read_text())
+    if r["status"] == "running" and active != uid:
+        r.update(status="interrupted", phase="Server restarted. Start a new comparison.")
     return r
 
 
 def status(uid):
-    rows=[]
-    for p in sorted(home().glob('*.json'),key=lambda p:p.stat().st_mtime,reverse=True)[:50]:
-        r=read(p.stem)
-        rows.append({k:r[k] for k in ('id','name','status','created','saved','reviews')})
-    key=uid or (rows[0]['id'] if rows else None)
-    return dict(active=active,runs=rows,run=read(key) if key else None)
+    rows = []
+    for p in sorted(home().glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:50]:
+        r = read(p.stem)
+        row = {k: r[k] for k in ("id", "name", "status", "created", "reviews")}
+        row.update(
+            apis=len(r["services"]),
+            trials=sum(len(s["trials"]) for s in r["services"]),
+            blocked=sum(
+                t["decision"].startswith("Rejected") for s in r["services"] for t in s["trials"]
+            ),
+            objective=r["config"]["goal"],
+        )
+        rows.append(row)
+    key = uid or (rows[0]["id"] if rows else None)
+    return dict(active=active, runs=rows, run=read(key) if key else None)
 
 
 def source(key):
-    if key in ('java','ruby'):
-        return {p.name:p.read_bytes() for p in (root/key).iterdir() if p.is_file()}
+    if key in ("java", "ruby"):
+        files = {
+            p.name: p.read_bytes()
+            for p in (root / key).iterdir()
+            if p.is_file()
+            and (
+                p.suffix in (".rb", ".java", ".json", ".ru", ".xml")
+                or p.name in ("Gemfile", "Dockerfile")
+            )
+        }
+        files["openapi.json"] = (root / "openapi.json").read_bytes()
+        return files
     import zipfile
-    with zipfile.ZipFile(file(key,'.zip')) as z:
-        return {n:z.read(n) for n in z.namelist()}
+
+    with zipfile.ZipFile(file(key, ".zip")) as z:
+        return {n: z.read(n) for n in z.namelist()}
 
 
-def describe(key,files,origin):
-    info=catalog.inventory(files)
+def describe(key, files, origin):
+    info = catalog.inventory(files)
     try:
-        spec=catalog.adapter(files)
-        info.update(spec=spec,ready=True,target=files[spec['file']].decode()[:50000])
+        spec = catalog.adapter(files)
+        info.update(spec=spec, ready=True, target=files[spec["file"]].decode()[:50000])
     except Exception as exc:
-        info.update(ready=False,reason=str(exc))
-    return dict(id=key,origin=origin,**info)
+        info.update(ready=False, reason=str(exc))
+    return dict(id=key, origin=origin, **info)
 
 
 def inspect(obj):
     import zipfile
-    if obj.get('id') in ('java','ruby'):
-        return describe(obj['id'],source(obj['id']),'Bundled synthetic API')
-    if obj.get('id'):
-        return describe(obj['id'],source(obj['id']),'Local snapshot · '+obj['id'])
-    files,origin=catalog.read_input(obj)
-    key=secrets.token_hex(6)
-    info=describe(key,files,origin)
-    with zipfile.ZipFile(file(key,'.zip'),'w',zipfile.ZIP_DEFLATED) as z:
-        for path,content in files.items():
-            z.writestr(path,content)
+
+    if obj.get("id") in ("java", "ruby"):
+        return describe(obj["id"], source(obj["id"]), "Bundled synthetic API")
+    if obj.get("id"):
+        return describe(obj["id"], source(obj["id"]), "Local snapshot · " + obj["id"])
+    files, origin = catalog.read_input(obj)
+    key = secrets.token_hex(6)
+    info = describe(key, files, origin)
+    with zipfile.ZipFile(file(key, ".zip"), "w", zipfile.ZIP_DEFLATED) as z:
+        for path, content in files.items():
+            z.writestr(path, content)
     return info
 
 
 def health():
-    result=dict(host=catalog.HOST,models=[],images={},projects={})
-    result['snapshots']=[p.stem for p in sorted(home().glob('*.zip'),key=lambda x:x.stat().st_mtime,reverse=True)[:25]]
+    result = dict(host=catalog.HOST, models=[], images={}, projects={})
+    result["snapshots"] = [
+        p.stem for p in sorted(home().glob("*.zip"), key=lambda x: x.stat().st_mtime, reverse=True)[:25]
+    ]
     try:
-        result['models']=[x['name'] for x in engine.local('/api/tags',timeout=2)['models'] if 'cloud' not in x['name']]
+        result["models"] = [
+            x["name"] for x in engine.local("/api/tags", timeout=2)["models"] if "cloud" not in x["name"]
+        ]
     except Exception:
         pass
     try:
-        images=runner.docker('image','ls','--format','{{.Repository}}:{{.Tag}}',timeout=5).decode().splitlines()
+        images = (
+            runner.docker("image", "ls", "--format", "{{.Repository}}:{{.Tag}}", timeout=5)
+            .decode()
+            .splitlines()
+        )
     except Exception:
-        images=[]
-    for key in ('probe','ruby','java'):
-        result['images'][key]='bellbotics-'+key+':4' in images
-    for key in ('java','ruby'):
-        result['projects'][key]=inspect(dict(id=key))
+        images = []
+    for key in ("probe", "ruby", "java"):
+        result["images"][key] = "bellbotics-" + key + ":4" in images
+    for key in ("java", "ruby"):
+        result["projects"][key] = inspect(dict(id=key))
     return result
 
 
-def propose(model,goal,src,lang,memory):
-    prompt=f"""Optimize this {lang} HTTP service for {goal}. Return the COMPLETE source file in JSON field source. Preserve auth, errors, ordered data, writes and concurrency behavior. Do not change routes. If this is the bundled claims example, bulk/<owner> returns all ordered claims for that owner in one call. Prior outcomes: {memory[-5:]}. Source follows:\n{src}"""
-    response=engine.local('/api/generate',dict(model=model,prompt=prompt,stream=False,format={"type":"object","properties":{"source":{"type":"string"}},"required":["source"]},
-                                 options=dict(num_ctx=8192,num_predict=3600)),timeout=150)
-    code=json.loads(response['response'])['source']
-    if not isinstance(code,str) or not 10<len(code)<50000:
-        raise ValueError('Model did not return a complete source file')
-    return code.strip()+'\n'
+def propose(model, goal, src, lang, memory):
+    prompt = f"""Optimize this {lang} HTTP service for {goal}. Return the COMPLETE source file in JSON field source. Preserve auth, errors, ordered data, writes and concurrency behavior. Do not change routes. If this is the bundled claims example, bulk/<owner> returns all ordered claims for that owner in one call. Prior outcomes: {memory[-5:]}. Source follows:\n{src}"""
+    response = engine.local(
+        "/api/generate",
+        dict(
+            model=model,
+            prompt=prompt,
+            stream=False,
+            format={
+                "type": "object",
+                "properties": {"source": {"type": "string"}},
+                "required": ["source"],
+            },
+            options=dict(num_ctx=8192, num_predict=3600),
+        ),
+        timeout=150,
+    )
+    code = json.loads(response["response"])["source"]
+    if not isinstance(code, str) or not 10 < len(code) < 50000:
+        raise ValueError("Model did not return a complete source file")
+    return code.strip() + "\n"
 
 
-def diff(a,b,path):
+def diff(a, b, path):
     def lines():
-        for line in difflib.unified_diff(a.splitlines(True),b.splitlines(True),'a/'+path,'b/'+path):
-            yield line if line.endswith('\n') else line+'\n\\ No newline at end of file\n'
-    return ''.join(lines())
+        for line in difflib.unified_diff(
+            a.splitlines(True), b.splitlines(True), "a/" + path, "b/" + path
+        ):
+            yield line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
+
+    return "".join(lines())
 
 
-def measured(files,spec,src,plan):
-    payload={k:v for k,v in files.items() if k not in ('cases.json','candidate.txt','lab.json','records.json')}
-    result=runner.bench({**payload,spec['file']:src.encode()},spec,plan)
-    result['branches']=1+len(re.findall(r'\b(?:if|for|while|case|unless|rescue|catch)\b|&&|\|\|',src))
+def measured(files, spec, src, plan):
+    payload = {
+        k: v
+        for k, v in files.items()
+        if k not in ("cases.json", "candidate.txt", "lab.json", "records.json")
+    }
+    result = runner.bench({**payload, spec["file"]: src.encode()}, spec, plan)
+    result["branches"] = 1 + len(
+        re.findall(r"\b(?:if|for|while|case|unless|rescue|catch)\b|&&|\|\|", src)
+    )
     return result
 
 
-def process(r,key):
-    cfg=r['config']
-    files=source(key)
-    spec=catalog.adapter(files)
-    lang=spec['language']
-    path=spec['file']
-    before=files[path].decode()
-    if not re.fullmatch(r'[\w./-]+',path) or len(before)>50000:
-        raise ValueError('Use a target under 50k characters with a simple path')
+def process(r, key):
+    cfg = r["config"]
+    files = source(key)
+    spec = catalog.adapter(files)
+    lang = spec["language"]
+    path = spec["file"]
+    before = files[path].decode()
+    if not re.fullmatch(r"[\w./-]+", path) or len(before) > 50000:
+        raise ValueError("Use a target under 50k characters with a simple path")
+
     def get_plan(final):
-        if spec.get('twin')=='claims':
-            records=cfg.get('records') or (json.loads(files['records.json']) if 'records.json' in files else None)
+        if spec.get("twin") == "claims":
+            records = cfg.get("records") or (
+                json.loads(files["records.json"]) if "records.json" in files else None
+            )
             if records:
                 scenarios.check_records(records)
-            return scenarios.plan(final,cfg['profile'],cfg['count'],records['holdout' if final else 'search'] if records else None)
-        return catalog.custom(files,'holdout' if final else 'search',cfg['profile'],cfg['count'])
-    suite=get_plan(False)
-    candidates=[('Baseline',before)]
-    if spec.get('twin')=='claims' and 'BEGIN PLAN' in before:
-        candidates+=list(recipes.variants(lang,before))
-    if cfg.get('candidate'):
-        candidates.append(('Uploaded alternative',cfg['candidate']))
-    candidates += [(m,None) for _ in range(cfg['rounds']) for m in cfg['models']]
-    item=dict(language=lang,file=path,trials=[],source=before,project=key,decision='Pending',
-              fingerprint=hashlib.sha256(runner.pack(files)).hexdigest(),impact='One file · '+path)
-    item['runner']=spec.get('image','bellbotics-'+lang+':4')
-    item['reproduce']='Select '+key+', '+cfg['profile']+' profile, '+str(cfg['count'])+' requests and '+cfg['goal']+' objective. Compare the saved winner against this source snapshot.'
-    item['rollback']='Before merge discard the draft. After merge revert the commit and redeploy the last validated image.'
-    item['impact']='Replaces '+path+' only. Compare per-route twin calls, errors and effects before staging.'
-    r['services'].append(item)
-    memory=[]
-    for prior in sorted(home().glob('*.json'),key=lambda p:p.stat().st_mtime)[-10:]:
-        if prior.stem==r['id']:
+            return scenarios.plan(
+                final,
+                cfg["profile"],
+                cfg["count"],
+                records["holdout" if final else "search"] if records else None,
+            )
+        return catalog.custom(files, "holdout" if final else "search", cfg["profile"], cfg["count"])
+
+    suite = get_plan(False)
+    candidates = [("Baseline", before)]
+    if spec.get("twin") == "claims" and "BEGIN PLAN" in before:
+        candidates += list(recipes.variants(lang, before))
+    if cfg.get("candidate"):
+        candidates.append(("Uploaded alternative", cfg["candidate"]))
+    candidates += [(m, None) for _ in range(cfg["rounds"]) for m in cfg["models"]]
+    item = dict(
+        language=lang,
+        file=path,
+        trials=[],
+        source=before,
+        project=key,
+        decision="Pending",
+        fingerprint=hashlib.sha256(runner.pack(files)).hexdigest(),
+        impact="One file · " + path,
+    )
+    item["runner"] = spec.get("image", "bellbotics-" + lang + ":4")
+    item["reproduce"] = (
+        "Select "
+        + key
+        + ", "
+        + cfg["profile"]
+        + " profile, "
+        + str(cfg["count"])
+        + " requests and "
+        + cfg["goal"]
+        + " objective. Compare the saved winner against this source snapshot."
+    )
+    item["rollback"] = (
+        "Before merge discard the draft. After merge revert the commit and redeploy the last validated image."
+    )
+    item["impact"] = (
+        "Replaces " + path + " only. Compare per-route twin calls, errors and effects before staging."
+    )
+    r["services"].append(item)
+    memory = []
+    for prior in sorted(home().glob("*.json"), key=lambda p: p.stat().st_mtime)[-10:]:
+        if prior.stem == r["id"]:
             continue
-        for service in read(prior.stem)['services']:
-            if service['fingerprint']==item['fingerprint']:
-                memory.extend([t['name']+' '+t['decision'] for t in service['trials']])
-    item['priorTrials']=len(memory)
-    seen=set()
-    best=before
-    bestscore=1
-    baseline=None
-    for idx,(name,src) in enumerate(candidates):
+        for service in read(prior.stem)["services"]:
+            if service["fingerprint"] == item["fingerprint"]:
+                memory.extend([t["name"] + " " + t["decision"] for t in service["trials"]])
+    item["priorTrials"] = len(memory)
+    seen = set()
+    best = before
+    bestscore = 1
+    baseline = None
+    for idx, (name, src) in enumerate(candidates):
         if cancel.is_set():
             raise InterruptedError()
-        r['phase']=f'{lang.title()} · {idx+1}/{len(candidates)} · {name}'
-        t=dict(name=name,decision='Running',parent=item.get('best',0))
-        item['trials'].append(t)
+        r["phase"] = f"{lang.title()} · {idx+1}/{len(candidates)} · {name}"
+        t = dict(name=name, decision="Running", parent=item.get("best", 0))
+        item["trials"].append(t)
         save(r)
         try:
             if src is None:
-                src=propose(name,cfg['instruction'],best,lang,memory)
+                src = propose(name, cfg["instruction"], best, lang, memory)
             if src.strip() in seen:
-                raise ValueError('Duplicate proposal')
+                raise ValueError("Duplicate proposal")
             seen.add(src.strip())
-            t['patch']=diff(before,src,path)
-            metric=measured(files,spec,src,suite)
+            t["patch"] = diff(before, src, path)
+            metric = measured(files, spec, src, suite)
             t.update(metrics=metric)
-            if not metric['passed']:
-                t['decision']='Rejected · '+', '.join(c['name'] for c in metric['checks'] if not c['ok'])[:180]
+            if not metric["passed"]:
+                t["decision"] = (
+                    "Rejected · " + ", ".join(c["name"] for c in metric["checks"] if not c["ok"])[:180]
+                )
                 if not idx:
-                    raise ValueError('Baseline failed required checks. Fix the baseline or cases.')
-            elif idx==0:
-                baseline=metric
-                t.update(decision='Baseline',score=1)
+                    raise ValueError("Baseline failed required checks. Fix the baseline or cases.")
+            elif idx == 0:
+                baseline = metric
+                t.update(decision="Baseline", score=1)
             else:
-                value=recipes.score(metric,baseline,cfg['goal'])
-                t.update(score=round(value,4),decision='Passed · no improvement')
-                if value<bestscore*.98 and name!='Negative control · drops records':
-                    bestscore=value
-                    best=src
-                    item['best']=idx
-                    t['decision']='Leading'
+                value = recipes.score(metric, baseline, cfg["goal"])
+                t.update(score=round(value, 4), decision="Passed · no improvement")
+                if value < bestscore * 0.98 and name != "Negative control · drops records":
+                    bestscore = value
+                    best = src
+                    item["best"] = idx
+                    t["decision"] = "Leading"
         except Exception as exc:
-            t['decision']='Rejected · '+str(exc)[:650]
+            t["decision"] = "Rejected · " + str(exc)[:650]
             if not idx:
                 raise
-        memory.append(name+' '+t['decision'])
+        memory.append(name + " " + t["decision"])
         save(r)
-    if not item.get('best'):
-        item['decision']='Keep baseline'
+    if not item.get("best"):
+        item["decision"] = "Keep baseline"
         return
-    hold=get_plan(True)
-    results=[]
-    item['holdout']=results
-    for label,code in [('candidate',best),('baseline',before)]:
+    hold = get_plan(True)
+    results = []
+    item["holdout"] = results
+    for label, code in [("candidate", best), ("baseline", before)]:
         if cancel.is_set():
             raise InterruptedError()
-        r['phase']=f'{lang.title()} · independent replay · {label}'
+        r["phase"] = f"{lang.title()} · independent replay · {label}"
         save(r)
-        results.append(measured(files,spec,code,hold))
-    after,base=results
-    change=100*(1-recipes.score(after,base,cfg['goal']))
-    item['gain']=round(change,2)
-    item['decision']='Keep baseline · improvement not confirmed'
-    if not all(m['passed'] for m in results):
-        item['decision']='Blocked · holdout mismatch'
-    elif change>=cfg['threshold'] and after['p95']<=base['p95']*1.10:
-        item.update(decision='Ready for review',winner=best,patch=diff(before,best,path))
-        r['reviews']+=1
-        if cfg['volume'] and cfg['rate']:
-            item['saved']=round((base['cpu']-after['cpu'])*cfg['volume']*cfg['rate']/3600000,2)
-            r['saved']=round(r['saved']+item['saved'],2)
-    item['trials'][item['best']]['decision']=item['decision']
+        results.append(measured(files, spec, code, hold))
+    after, base = results
+    change = 100 * (1 - recipes.score(after, base, cfg["goal"]))
+    item["gain"] = round(change, 2)
+    item["decision"] = "Keep baseline · improvement not confirmed"
+    if not all(m["passed"] for m in results):
+        item["decision"] = "Blocked · holdout mismatch"
+    elif change >= cfg["threshold"] and after["p95"] <= base["p95"] * 1.10:
+        item.update(decision="Ready for review", winner=best, patch=diff(before, best, path))
+        r["reviews"] += 1
+        if cfg["volume"] and cfg["rate"]:
+            item["saved"] = round(
+                (base["cpu"] - after["cpu"]) * cfg["volume"] * cfg["rate"] / 3600000, 2
+            )
+            # Alternative deployments must never be added together.
+    item["trials"][item["best"]]["decision"] = item["decision"]
 
 
-def run(r,keys):
+def run(r, keys):
     global active
     try:
-        errors=[]
+        errors = []
         for key in keys:
             try:
-                process(r,key)
+                process(r, key)
             except InterruptedError:
                 raise
             except Exception as exc:
-                errors.append(key+' · '+str(exc)[:850])
-                if r['services']:
-                    r['services'][-1]['decision']='Blocked · run error'
+                errors.append(key + " · " + str(exc)[:850])
+                if r["services"]:
+                    r["services"][-1]["decision"] = "Blocked · run error"
             save(r)
         if cancel.is_set():
             raise InterruptedError()
-        r.update(status='error' if errors else 'complete',phase=' | '.join(errors) or 'Finished')
+        r.update(status="error" if errors else "complete", phase=" | ".join(errors) or "Finished")
     except InterruptedError:
-        r.update(status='stopped',phase='Stopped after current step')
+        r.update(status="stopped", phase="Stopped after current step")
     except Exception as exc:
-        r.update(status='error',phase=str(exc)[:600])
+        r.update(status="error", phase=str(exc)[:600])
     finally:
         try:
             save(r)
         finally:
-            active=None
+            active = None
 
 
 def launch(obj):
     global active
-    keys=obj['projects']
-    if keys not in (['java'],['ruby'],['java','ruby']) and not (
-        len(keys)==1 and file(keys[0],'.zip').exists() and obj.get('approve') is True):
-        raise ValueError('Review and approve the imported commands before running.')
-    goal=obj.get('goal','balanced')
-    if goal not in ['balanced','performance','scalability','resilience','cost','maintainability','modernization']:
-        raise ValueError('Select an objective.')
-    if obj.get('records'):
-        scenarios.check_records(obj['records'])
-    cfg=dict(records=obj.get('records'),goal=goal,profile=obj.get('profile','normal'),models=obj.get('models',[]),instruction=goal+' · '+str(obj.get('instruction',''))[:500],
-             count=int(obj.get('count',24)),rounds=int(obj.get('rounds',1)),threshold=float(obj.get('threshold',5)),
-             rate=float(obj.get('rate') or 0),volume=float(obj.get('volume') or 0),candidate=obj.get('candidate',''))
-    if (not 8<=cfg['count']<=150 or not 1<=cfg['rounds']<=4 or not 2<=cfg['threshold']<=95
-        or not 0<=cfg['rate']<=10000 or not 0<=cfg['volume']<=1e15 or len(cfg['candidate'])>50000
-        or cfg['profile'] not in ('normal','peak','burst','slow')):
-        raise ValueError('Check run limits and cost assumptions.')
-    h=health()
-    if len(cfg['models'])>3 or any(m not in h['models'] for m in cfg['models']):
-        raise ValueError('Choose up to three installed local models.')
-    if not h['images']['probe'] or any(k in ('java','ruby') and not h['images'][k] for k in keys):
-        raise ValueError('Start Docker Desktop, then run sh enterprise/build.sh from the repository and retry.')
-    if len(keys)>1 and cfg['candidate']:
-        raise ValueError('Choose one language for an uploaded candidate.')
+    keys = obj["projects"]
+    if keys not in (["java"], ["ruby"], ["java", "ruby"]) and not (
+        len(keys) == 1 and file(keys[0], ".zip").exists() and obj.get("approve") is True
+    ):
+        raise ValueError("Review and approve the imported commands before running.")
+    goal = obj.get("goal", "balanced")
+    if goal not in [
+        "balanced",
+        "performance",
+        "scalability",
+        "resilience",
+        "cost",
+        "maintainability",
+        "modernization",
+    ]:
+        raise ValueError("Select an objective.")
+    if obj.get("records"):
+        scenarios.check_records(obj["records"])
+    cfg = dict(
+        records=obj.get("records"),
+        goal=goal,
+        profile=obj.get("profile", "normal"),
+        models=obj.get("models", []),
+        instruction=goal + " · " + str(obj.get("instruction", ""))[:500],
+        count=int(obj.get("count", 24)),
+        rounds=int(obj.get("rounds", 1)),
+        threshold=float(obj.get("threshold", 5)),
+        rate=float(obj.get("rate") or 0),
+        volume=float(obj.get("volume") or 0),
+        candidate=obj.get("candidate", ""),
+    )
+    if (
+        not 8 <= cfg["count"] <= 150
+        or not 1 <= cfg["rounds"] <= 4
+        or not 2 <= cfg["threshold"] <= 95
+        or not 0 <= cfg["rate"] <= 10000
+        or not 0 <= cfg["volume"] <= 1e15
+        or len(cfg["candidate"]) > 50000
+        or cfg["profile"] not in ("normal", "peak", "burst", "slow")
+    ):
+        raise ValueError("Check run limits and cost assumptions.")
+    h = health()
+    if len(cfg["models"]) > 3 or any(m not in h["models"] for m in cfg["models"]):
+        raise ValueError("Choose up to three installed local models.")
+    if not h["images"]["probe"] or any(k in ("java", "ruby") and not h["images"][k] for k in keys):
+        raise ValueError(
+            "Start Docker Desktop, then run sh enterprise/build.sh from the repository and retry."
+        )
+    if cfg["candidate"] and not isinstance(cfg["candidate"], str):
+        raise ValueError("Select a source file.")
+    if len(keys) > 1 and cfg["candidate"]:
+        raise ValueError("Choose one language for an uploaded candidate.")
     for k in keys:
-        spec=catalog.adapter(source(k))
-        if spec.get('twin')!='claims' and cfg['records']:
-            raise ValueError('Use cases.json for a custom API.')
-        if k not in ('java','ruby') and spec.get('twin')!='claims' and not cfg['models'] and not cfg['candidate']:
-            raise ValueError('Choose a local model or upload a replacement source in Local models and custom proposal.')
+        spec = catalog.adapter(source(k))
+        if spec.get("twin") != "claims" and cfg["records"]:
+            raise ValueError("Use cases.json for a custom API.")
+        if (
+            k not in ("java", "ruby")
+            and spec.get("twin") != "claims"
+            and not cfg["models"]
+            and not cfg["candidate"]
+        ):
+            raise ValueError(
+                "Choose a local model or upload a replacement source in Local models and custom proposal."
+            )
     with lock:
         if active:
-            raise ValueError('An API experiment is running.')
-        uid=secrets.token_hex(6)
-        r=dict(id=uid,created=time.time(),name=obj.get('name','')[:64] or ' + '.join(keys),
-               status='running',phase='Preparing isolated services',services=[],config=cfg,reviews=0,saved=0)
+            raise ValueError("An API experiment is running.")
+        uid = secrets.token_hex(6)
+        r = dict(
+            id=uid,
+            created=time.time(),
+            name=obj.get("name", "")[:64] or " + ".join(keys),
+            status="running",
+            phase="Preparing isolated services",
+            services=[],
+            config=cfg,
+            reviews=0,
+        )
         save(r)
-        active=uid
+        active = uid
         cancel.clear()
-        threading.Thread(target=run,args=(r,keys),daemon=True).start()
+        threading.Thread(target=run, args=(r, keys), daemon=True).start()
         return dict(id=uid)
 
 
 def publish(obj):
-    r=read(obj['id'])
-    service=r['services'][int(obj['index'])]
-    if r['status']!='complete' or not service.get('winner'):
-        raise ValueError('Complete independent validation first.')
-    repo,path=obj['repo'],obj['path']
-    if not re.fullmatch(catalog.REPO,repo) or not re.fullmatch(r'(?:[\w-]+/)*[\w-]+\.(?:java|rb)',path):
-        raise ValueError('Use owner/repository and a relative Java or Ruby path.')
-    if obj.get('confirm')!=catalog.HOST+'/'+repo+'/'+path:
-        raise ValueError('Confirm the exact host, repository and path.')
-    api=catalog.github
-    rootpath='repos/'+repo
-    info=api('GET',rootpath)
-    if info['full_name'].lower()!=repo.lower():
-        raise ValueError('Repository changed')
-    base=info['default_branch']
-    sha=api('GET',rootpath+'/commits/'+catalog.quote(base,safe=''))['sha']
-    endpoint=rootpath+'/contents/'+path
-    old=api('GET',endpoint+'?ref='+sha)
-    if old.get('type')!='file' or base64.b64decode(old['content'])!=service['source'].encode():
-        raise ValueError('Baseline differs. No branch created.')
-    branch='evolution/'+r['id']+'-'+service['language']
-    api('POST',rootpath+'/git/refs',dict(ref='refs/heads/'+branch,sha=sha))
+    r = read(obj["id"])
+    service = r["services"][int(obj["index"])]
+    if r["status"] != "complete" or not service.get("winner"):
+        raise ValueError("Complete independent validation first.")
+    repo, path = obj["repo"], obj["path"]
+    if not re.fullmatch(catalog.REPO, repo) or not re.fullmatch(
+        r"(?:[\w-]+/)*[\w-]+\.(?:java|rb)", path
+    ):
+        raise ValueError("Use owner/repository and a relative Java or Ruby path.")
+    if obj.get("confirm") != catalog.HOST + "/" + repo + "/" + path:
+        raise ValueError("Confirm the exact host, repository and path.")
+    api = catalog.github
+    rootpath = "repos/" + repo
+    info = api("GET", rootpath)
+    if info["full_name"].lower() != repo.lower():
+        raise ValueError("Repository changed")
+    base = info["default_branch"]
+    sha = api("GET", rootpath + "/commits/" + catalog.quote(base, safe=""))["sha"]
+    endpoint = rootpath + "/contents/" + path
+    old = api("GET", endpoint + "?ref=" + sha)
+    if old.get("type") != "file" or base64.b64decode(old["content"]) != service["source"].encode():
+        raise ValueError("Baseline differs. No branch created.")
+    branch = "evolution/" + r["id"] + "-" + service["language"]
+    api("POST", rootpath + "/git/refs", dict(ref="refs/heads/" + branch, sha=sha))
     try:
-        api('PUT',endpoint,dict(branch=branch,sha=old['sha'],message='Review API experiment '+r['id'],
-            content=base64.b64encode(service['winner'].encode()).decode()))
-        pr=api('POST',rootpath+'/pulls',dict(title='Review '+path,base=base,head=branch,draft=True,
-            body=f"Experiment {r['id']} passed supplied HTTP cases. Reproduce in staging before merging."))
-        return dict(url=pr['html_url'])
+        api(
+            "PUT",
+            endpoint,
+            dict(
+                branch=branch,
+                sha=old["sha"],
+                message="Review API experiment " + r["id"],
+                content=base64.b64encode(service["winner"].encode()).decode(),
+            ),
+        )
+        pr = api(
+            "POST",
+            rootpath + "/pulls",
+            dict(
+                title="Review " + path,
+                base=base,
+                head=branch,
+                draft=True,
+                body=f"Experiment {r['id']} passed supplied HTTP cases. Reproduce in staging before merging.",
+            ),
+        )
+        return dict(url=pr["html_url"])
     except Exception as exc:
-        raise ValueError('Check partial branch '+branch+' before retrying.') from exc
+        raise ValueError("Check partial branch " + branch + " before retrying.") from exc
 
 
-def handle(action,obj):
-    if action=='health':
+def handle(action, obj):
+    if action == "health":
         return health()
-    if action=='inspect':
+    if action == "inspect":
         return inspect(obj)
-    if action=='start':
+    if action == "start":
         return launch(obj)
-    if action=='state':
-        return status(obj.get('id'))
-    if action=='stop' and active and active==obj.get('id'):
+    if action == "state":
+        return status(obj.get("id"))
+    if action == "stop" and active and active == obj.get("id"):
         cancel.set()
-        return {'ok':True}
-    if action=='draft':
+        return {"ok": True}
+    if action == "draft":
         return publish(obj)
-    raise ValueError('Operation unavailable. Refresh the workspace.')
+    raise ValueError("Operation unavailable. Refresh the workspace.")

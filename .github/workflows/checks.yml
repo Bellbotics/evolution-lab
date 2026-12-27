@@ -37,8 +37,9 @@ jobs:
           python3 app.py --no-browser &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
-          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8787/ | grep -q 'Run the offline experiment'
+          curl --retry 5 --retry-all-errors -fsS http://127.0.0.1:8787/ | grep -q 'Run the offline experiment'
           kill -0 "$pid"
+          curl -fsS http://127.0.0.1:8787/enterprise | grep -q "Compare both APIs"
           python3 tests/endurance.py
       - if: runner.os == 'Linux'
         run: |

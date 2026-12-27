@@ -4,11 +4,8 @@ import base64
 import difflib
 import hashlib
 import json
-
-
 import re
 import secrets
-
 import threading
 import time
 import engine
@@ -98,9 +95,24 @@ def inspect(obj):
     if obj.get("id") in ("java", "ruby"):
         return describe(obj["id"], source(obj["id"]), "Bundled synthetic API")
     if obj.get("id"):
-        return describe(obj["id"], source(obj["id"]), "Local snapshot · " + obj["id"])
+        meta = file(obj["id"], ".origin")
+        return describe(
+            obj["id"],
+            source(obj["id"]),
+            meta.read_text() if meta.exists() else "Local snapshot · " + obj["id"],
+        )
     files, origin = catalog.read_input(obj)
+    project = obj.get("projectRoot", "").strip().rstrip("/")
+    if project:
+        if not catalog.safe(project):
+            raise ValueError("Use a relative project directory.")
+        sub = project + "/"
+        files = {k[len(sub) :]: v for k, v in files.items() if k.startswith(sub)}
+        if not files:
+            raise ValueError("Project directory not found in the selected snapshot.")
+        origin += " · " + project
     key = secrets.token_hex(6)
+    file(key, ".origin").write_text(origin + " · " + key)
     info = describe(key, files, origin)
     with zipfile.ZipFile(file(key, ".zip"), "w", zipfile.ZIP_DEFLATED) as z:
         for path, content in files.items():
@@ -222,6 +234,8 @@ def process(r, key):
         fingerprint=hashlib.sha256(runner.pack(files)).hexdigest(),
         impact="One file · " + path,
     )
+    origin = file(key, ".origin") if key not in ("java", "ruby") else None
+    item["origin"] = origin.read_text() if origin and origin.exists() else key
     item["runner"] = spec.get("image", "bellbotics-" + lang + ":4")
     item["reproduce"] = (
         "Select "
@@ -326,13 +340,15 @@ def run(r, keys):
     try:
         errors = []
         for key in keys:
+            if cancel.is_set():
+                raise InterruptedError()
             try:
                 process(r, key)
             except InterruptedError:
                 raise
             except Exception as exc:
                 errors.append(key + " · " + str(exc)[:850])
-                if r["services"]:
+                if r["services"] and r["services"][-1]["project"] == key:
                     r["services"][-1]["decision"] = "Blocked · run error"
             save(r)
         if cancel.is_set():
@@ -367,7 +383,7 @@ def launch(obj):
         "modernization",
     ]:
         raise ValueError("Select an objective.")
-    if obj.get("records"):
+    if obj.get("records") is not None:
         scenarios.check_records(obj["records"])
     cfg = dict(
         records=obj.get("records"),

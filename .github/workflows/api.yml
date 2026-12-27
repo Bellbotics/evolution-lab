@@ -13,6 +13,21 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Import a pinned, read-only repository snapshot
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYTHON'
+          from enterprise import lab
+          import os, tempfile
+          from pathlib import Path
+          with tempfile.TemporaryDirectory() as d:
+              lab.engine.HOME=Path(d)
+              info=lab.inspect(dict(repo=os.environ['GITHUB_REPOSITORY'],ref=os.environ['GITHUB_SHA'],projectRoot='enterprise/example'))
+              assert info['ready'] and info['spec']['file']=='status.rb'
+              print(info['origin'])
+          PYTHON
       - run: sh enterprise/build.sh
       - run: |
           python3 -m pip install playwright

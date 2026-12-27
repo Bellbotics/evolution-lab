@@ -35,6 +35,16 @@ class APILab(unittest.TestCase):
             ["main.rb"],
         )
 
+    def test_monorepo(self):
+        archive = base64.b64encode(
+            self.archive(["project/services/a/main.rb", "project/other/file.java"])
+        ).decode()
+        item = lab.inspect(dict(zip=archive, projectRoot="services/a"))
+        self.assertEqual(item["sources"], ["main.rb"])
+        self.assertIn("services/a", lab.inspect(dict(id=item["id"]))["origin"])
+        with self.assertRaises(ValueError):
+            lab.inspect(dict(zip=archive, projectRoot="unknown"))
+
     def test_unconfigured_archive_is_inspection_only(self):
         project = lab.inspect(dict(zip=base64.b64encode(self.archive(["src/file.rb"])).decode()))
         self.assertFalse(project["ready"])

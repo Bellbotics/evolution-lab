@@ -413,6 +413,7 @@ $("refresh").onclick = () =>
     .catch(warn);
 $("import").onclick = () => $("imports").showModal();
 $("kind").onchange = () => {
+  $("projectBox").hidden = val("kind") === "saved";
   for (const id of ["zip", "folder", "git", "saved"]) $(id + "box").hidden = val("kind") !== id;
 };
 $("stop").onclick = () =>
@@ -524,11 +525,14 @@ submit("upload", async () => {
       for (const file of files) input.files.push([file.webkitRelativePath, await encode(file)]);
     }
   }
+  if (k !== "saved") input.projectRoot = val("projectRoot");
   snapshot = await api("inspect", input);
+  $("projectRoot").value = "";
   if (!Array.from($("saved").options).some((o) => o.value === snapshot.id))
     $("saved").add(new Option(snapshot.id, snapshot.id));
   $("projects").querySelector("[value=imported]")?.remove();
   if (snapshot.ready) $("projects").add(new Option("Imported · " + snapshot.spec.file, "imported"));
+  $("notice").textContent = "";
   $("imports").close();
   pane = "Discovery";
   draw();

@@ -9,7 +9,7 @@ import secrets
 import threading
 import time
 import engine
-from . import onboard, catalog, recipes, runner, scenarios
+from . import private_run, onboard, catalog, recipes, runner, scenarios
 
 lock = threading.Lock()
 active = None
@@ -30,13 +30,19 @@ def file(key, ext=".json"):
 
 
 def save(report):
-    tmp = file(report["id"], ".tmp")
+    dest = file(report["id"])
+    if report.get("private"):
+        dest = private_run.directory("runs") / dest.name
+    tmp = dest.with_suffix(".tmp")
     tmp.write_text(json.dumps(report, allow_nan=False))
-    tmp.replace(file(report["id"]))
+    tmp.replace(dest)
 
 
 def read(uid):
-    r = json.loads(file(uid).read_text())
+    path = file(uid)
+    if not path.exists():
+        path = private_run.ROOT / "runs" / path.name
+    r = json.loads(path.read_text())
     if r["status"] == "running" and active != uid:
         r.update(status="interrupted", phase="Server restarted. Start a new comparison.")
     return r
@@ -44,7 +50,11 @@ def read(uid):
 
 def status(uid):
     rows = []
-    for p in sorted(home().glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:50]:
+    for p in sorted(
+        [*home().glob("*.json"), *(private_run.ROOT / "runs").glob("*.json")],
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )[:50]:
         r = read(p.stem)
         row = {k: r[k] for k in ("id", "name", "status", "created", "reviews")}
         row.update(
@@ -222,9 +232,9 @@ def measured(files, spec, src, plan):
     return result
 
 
-def process(r, key):
+def process(r, key, prepared=None):
     cfg = r["config"]
-    files = source(key)
+    files = prepared if prepared is not None else source(key)
     spec = catalog.adapter(files)
     lang = spec["language"]
     path = spec["file"]
@@ -270,6 +280,8 @@ def process(r, key):
     )
     origin = file(key, ".origin") if key not in ("java", "ruby") else None
     item["origin"] = origin.read_text() if origin and origin.exists() else key
+    if prepared is not None:
+        item["origin"] = "Local private ZIP"
     item["runner"] = spec.get("image", "bellbotics-" + lang + ":4")
     item["reproduce"] = (
         "Select "
@@ -288,6 +300,9 @@ def process(r, key):
     item["impact"] = (
         "Replaces " + path + " only. Compare per-route twin calls, errors and effects before staging."
     )
+    if prepared is not None:
+        item["reproduce"] = "Select the same ZIP in Private run and confirm the saved profile."
+        item["rollback"] = "The input ZIP is unchanged. Keep the original implementation."
     r["services"].append(item)
     memory = []
     for prior in sorted(home().glob("*.json"), key=lambda p: p.stat().st_mtime)[-10:]:
@@ -397,15 +412,34 @@ def process(r, key):
     item["trials"][item["best"]]["decision"] = item["decision"]
 
 
-def run(r, keys):
+def run(r, keys, prepared=None):
     global active
     try:
+        if prepared is not None:
+
+            def progress(message):
+                if cancel.is_set():
+                    raise InterruptedError()
+                r["phase"] = message
+                save(r)
+
+            try:
+                private_run.images(progress, cancel)
+            except InterruptedError:
+                raise
+            except Exception as exc:
+                raise ValueError(
+                    r["phase"]
+                    + " · "
+                    + str(exc)[:300]
+                    + " · Check local Docker Desktop and public dependency access. Retry with the same ZIP."
+                ) from exc
         errors = []
         for key in keys:
             if cancel.is_set():
                 raise InterruptedError()
             try:
-                process(r, key)
+                process(r, key, prepared)
             except InterruptedError:
                 raise
             except Exception as exc:
@@ -425,6 +459,64 @@ def run(r, keys):
             save(r)
         finally:
             active = None
+
+
+def private_action(obj, launch_run):
+    global active
+    saved, profile, files, spec, candidate = private_run.parse(obj)
+    fingerprint = hashlib.sha256(profile.encode()).hexdigest()
+    if not launch_run:
+        path = spec["file"]
+        return dict(
+            target=path,
+            files=len(files),
+            cases=sum(len(v) for v in json.loads(files["cases.json"]).values()),
+            spec=spec,
+            patch=diff(files[path].decode(), candidate, path),
+            fingerprint=fingerprint,
+            overlay={
+                k: v
+                for k, v in json.loads(profile)["overlay"].items()
+                if k.endswith((".sh", ".java", ".properties", ".sql"))
+            },
+        )
+    if obj.get("approve") is not True or obj.get("fingerprint") != fingerprint:
+        raise ValueError("Review the current private profile and approve the run.")
+    with lock:
+        if active:
+            raise ValueError("An API experiment is running.")
+        uid = secrets.token_hex(6)
+        tmp = saved.with_suffix("." + uid + ".tmp")
+        tmp.write_text(profile)
+        tmp.replace(saved)
+        cfg = dict(
+            goal="performance",
+            profile="normal",
+            count=100,
+            models=[],
+            automatic=False,
+            rounds=1,
+            threshold=5,
+            volume=0,
+            rate=0,
+            candidate=candidate,
+        )
+        r = dict(
+            id=uid,
+            private=True,
+            created=time.time(),
+            name="Private comparison · " + uid,
+            status="running",
+            phase="Preparing private run",
+            services=[],
+            config=cfg,
+            reviews=0,
+        )
+        save(r)
+        active = uid
+        cancel.clear()
+        threading.Thread(target=run, args=(r, [uid], files), daemon=True).start()
+    return dict(id=uid)
 
 
 def launch(obj):
@@ -520,6 +612,8 @@ def launch(obj):
 
 def publish(obj):
     r = read(obj["id"])
+    if r.get("private"):
+        raise ValueError("Private runs cannot be published.")
     service = r["services"][int(obj["index"])]
     if r["status"] != "complete" or not service.get("winner"):
         raise ValueError("Complete independent validation first.")
@@ -656,6 +750,8 @@ def setup_action(action, obj):
 
 
 def handle(action, obj):
+    if action in ("private-review", "private-start"):
+        return private_action(obj, action == "private-start")
     if action in ("plan", "prepare", "preview", "check", "junit"):
         return setup_action(action, obj)
     if action == "health":

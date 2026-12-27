@@ -456,3 +456,24 @@ article + article:not(.grid article, .stats article) {
 #planner .stats {
   margin: 16px 0;
 }
+#privateDialog {
+  overflow-wrap: anywhere;
+  width: min(720px, 95%);
+}
+#privateDialog :is(input, label) {
+  min-width: 0;
+  max-width: 100%;
+}
+#privateDialog pre {
+  max-height: 300px;
+  overflow: auto;
+}
+#privateInfo {
+  padding: 12px;
+  background: #edf6ea;
+  border-left: 4px solid #267054;
+  margin: 16px 0;
+}
+#privateInfo h3 {
+  margin: 0;
+}

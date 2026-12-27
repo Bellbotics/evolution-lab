@@ -92,6 +92,39 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
             with t.expect_download() as result:
                 click("Git patch ↓")
             assert "@@" in result.value.path().read_text()
+    from test_private import fixture
+    from enterprise import private_run
+
+    private_run.ROOT = Path(tmp) / "private"
+    raw, profile = fixture()
+    click("Private run")
+    t.set_input_files("#privateZip", dict(name="shop.zip", mimeType="application/zip", buffer=raw))
+    t.set_input_files(
+        "#privateProfile", dict(name="shop.json", mimeType="application/json", buffer=profile.encode())
+    )
+    t.click("#privateSubmit")
+    expect(t.locator("#privateInfo")).to_contain_text("Basket.java")
+    t.click("#privateSubmit")
+    expect(t.locator("#privateForm .error")).to_contain_text("approve")
+    if os.getenv("REAL_TWINS"):
+        t.check("#trustPrivate")
+        t.click("#privateSubmit")
+        expect(t.locator("#eyebrow")).to_contain_text("PRIVATE RUN")
+        t.wait_for_function(
+            """()=>/COMPLETE|ERROR/.test(document.querySelector('#phase').textContent)""",
+            timeout=480000,
+        )
+        assert "COMPLETE" in t.locator("#phase").inner_text(), t.locator("#phase").inner_text()
+        click("Review")
+        assert t.locator("[data-action=draft]").count() == 0
+        assert not t.locator("#export").is_visible()
+        report = lab.status(None)["run"]
+        assert report["private"] and report["reviews"] == 1, report["services"][0]["decision"]
+        print(
+            "Private profile Docker build, Java comparison, reserved replay and publication block passed."
+        )
+    else:
+        t.locator("#privateDialog [data-close]").click()
     assert not errors, errors
     print("API dashboard, import, approval, history, mobile layout and review passed.")
     browser.close()

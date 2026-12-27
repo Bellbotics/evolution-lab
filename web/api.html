@@ -32,7 +32,8 @@
           </p>
           <div class="row">
             <button class="dark" id="quick">Compare both APIs →</button
-            ><button id="start5">Try V5 setup</button><button id="example">View recorded run</button>
+            ><button id="privateButton">Private run</button><button id="start5">Try V5 setup</button
+            ><button id="example">View recorded run</button>
           </div>
         </div>
         <div id="diagram"></div>
@@ -167,6 +168,54 @@
         <button class="dark" type="submit">Start experiment →</button>
       </form>
     </dialog>
+    <dialog id="privateDialog">
+      <form id="privateForm">
+        <div class="bar">
+          <div>
+            <small>LOCAL ONLY / V5</small>
+            <h2>Private run</h2>
+          </div>
+          <button type="button" data-close>Close</button>
+        </div>
+        <p>
+          Compare an original Java service and a proposed edit against synthetic data. The ZIP stays on this
+          computer. No GitHub or model calls for this run.
+        </p>
+        <label>Original repository ZIP<input id="privateZip" type="file" accept=".zip" required /></label>
+        <label
+          >Private profile · JSON on first use<input id="privateProfile" type="file" accept=".json"
+        /></label>
+        <p>
+          V5 remembers the approved profile for this exact ZIP. Use the unmodified archive. Profiles and
+          results are stored locally outside the checkout.
+        </p>
+        <div id="privateSummary" hidden>
+          <div id="privateInfo"></div>
+          <details>
+            <summary>Test and start commands</summary>
+            <pre id="privateSpec"></pre>
+          </details>
+          <details>
+            <summary>Candidate edit</summary>
+            <pre id="privatePatch"></pre>
+          </details>
+          <details>
+            <summary>Fixture scripts and configuration</summary>
+            <pre id="privateAssets"></pre>
+          </details>
+          <p>
+            V5 verifies public packages, builds local Docker images and runs the tests before measuring 100
+            requests per trial. A leading edit is checked against reserved cases.
+          </p>
+          <label class="check"
+            ><input type="checkbox" id="trustPrivate" />I trust this archive and profile and approve public
+            dependency downloads and local Docker execution.</label
+          >
+        </div>
+        <p class="error" role="alert"></p>
+        <button type="submit" class="dark" id="privateSubmit">Review private run →</button>
+      </form>
+    </dialog>
     <dialog id="imports">
       <form id="upload">
         <div class="bar">
@@ -198,6 +247,7 @@
           <label>Owner/repository<input id="repo" placeholder="owner/repository" /></label
           ><label>Branch, tag or commit<input id="ref" placeholder="HEAD" /></label>
         </div>
+        <p><button id="toPrivate" type="button">Use a private profile</button></p>
         <p>V5 generates a reviewable plan for Java and Ruby projects. No lab.json needed to begin.</p>
         <div class="error" role="alert"></div>
         <button class="dark" type="submit">Analyze application →</button>

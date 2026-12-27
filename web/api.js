@@ -179,6 +179,16 @@ function comparison(s) {
 function overview() {
   const services = current.services,
     trials = services.flatMap((s) => s.trials);
+  if (current.private && !services.length)
+    return (
+      "<article><small>PRIVATE RUN</small><h3>" +
+      esc(current.phase) +
+      "</h3><p>" +
+      (current.status === "running"
+        ? "Keep this window open or return to Portfolio. No source is sent to the package registry."
+        : "Choose Private run to retry with the same archive. Your approved profile is saved locally.") +
+      "</p></article>"
+    );
   return (
     stats([
       card("APIs", services.length, current.config.goal + " objective"),
@@ -280,7 +290,8 @@ function draw() {
       ' · <a href="https://github.com/Bellbotics/evolution-lab/actions/runs/' +
       Number(current.evidence.run) +
       '">Recorded Linux job ↗</a> · No local execution';
-  $("export").hidden = !current || globalView;
+  $("export").hidden = !current || globalView || current.private === true;
+  if (current?.private && !globalView) $("eyebrow").textContent = "PRIVATE RUN · LOCAL ONLY";
   $("stop").hidden = current?.status !== "running";
   if (globalView) $("eyebrow").textContent = "LOCAL WORKSPACE";
   const tabs = ["Overview", "Discovery", "Arena", "Compatibility", "Review", "Portfolio"];
@@ -333,6 +344,10 @@ function draw() {
       ) +
       "</article>";
   $("view").innerHTML = html || "<p>Waiting for the first completed check.</p>";
+  if (current?.private)
+    $("view")
+      .querySelectorAll("[data-action=draft],[data-action=source],[data-action=patch]")
+      .forEach((b) => b.remove());
 }
 function warn(err) {
   $("notice").textContent = err?.message || String(err);
@@ -716,4 +731,62 @@ operation5("save5", async (id) => {
   pane = "Discovery";
   draw();
   openConfig();
+});
+
+let approvedProfile = null;
+function clearPrivate() {
+  approvedProfile = null;
+  $("trustPrivate").checked = false;
+  $("privateSummary").hidden = true;
+  $("privateSubmit").textContent = "Review private run →";
+  $("privateForm").querySelector(".error").textContent = "";
+  for (const name of ["privateSpec", "privatePatch", "privateAssets", "privateInfo"])
+    $(name).textContent = "";
+}
+$("privateButton").onclick = () => {
+  clearPrivate();
+  $("privateDialog").showModal();
+};
+$("toPrivate").onclick = () => {
+  if (val("kind") === "zip" && $("zip").files.length) $("privateZip").files = $("zip").files;
+  $("imports").close();
+  $("privateButton").click();
+};
+$("privateZip").onchange = $("privateProfile").onchange = clearPrivate;
+$("privateDialog").onclose = () => {
+  $("privateForm").reset();
+  clearPrivate();
+};
+submit("privateForm", async () => {
+  const file = $("privateZip").files[0],
+    profile = $("privateProfile").files[0];
+  if (!file || !file.size || file.size > 33554432) throw Error("Select a nonempty ZIP up to 32 MiB.");
+  if (profile && (!profile.size || profile.size > 1000000)) throw Error("Select a JSON profile under 1 MB.");
+  const request = { zip: await encode(file), profile: profile ? await profile.text() : "" };
+  if (!approvedProfile) {
+    const r = await api("private-review", request);
+    if (file !== $("privateZip").files[0] || profile !== $("privateProfile").files[0]) return;
+    $("privateInfo").innerHTML =
+      "<h3>" +
+      esc(r.target.split("/").pop()) +
+      "</h3><p>" +
+      r.files +
+      " prepared files · " +
+      r.cases +
+      " HTTP checks · Java 21</p>";
+    $("privateSpec").textContent = pretty(r.spec);
+    $("privatePatch").textContent = r.patch;
+    $("privateAssets").textContent = Object.entries(r.overlay)
+      .map(([path, body]) => path + "\n" + body)
+      .join("\n\n");
+    $("privateSummary").hidden = false;
+    approvedProfile = r.fingerprint;
+    $("privateSubmit").textContent = "Run comparison →";
+    $("privateSubmit").scrollIntoView({ block: "nearest" });
+    return;
+  }
+  if (!$("trustPrivate").checked) throw Error("Review the files and approve the run first.");
+  const r = await api("private-start", { ...request, approve: true, fingerprint: approvedProfile });
+  $("privateDialog").close();
+  visit(r.id);
 });

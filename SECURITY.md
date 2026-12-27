@@ -26,3 +26,7 @@ Snapshots and evidence in .lab/api are unencrypted. Reports may include candidat
 
 
 V5 reads Maven artifact presence in the local repository. It never downloads missing enterprise packages during inspection. The optional Maven image builder copies reviewed JAR, POM and module files into local Docker layers. Use a separate project-specific directory, an authorized local Docker builder and a trusted base image. Do not push those images. Database trust authentication is confined to a disposable loopback namespace. Never reuse that configuration on a network. An imported JUnit report is an operator assertion and can be replaced. It is not independently attested. Imported API proposals can only target private GitHub repositories. Confirm the exact organization and review the destination's workflows before publication.
+
+## Private run
+
+Use only reviewed profiles and archives on a trusted, single-user machine. Keep the loopback server, Docker daemon and builder local. Disable remote builders and cloud synchronization of private storage. Docker isolation does not make arbitrary uploads safe. Public dependency and base image downloads require network access. Private source is excluded from image build contexts. The private comparison uses no model, disables report export in the UI and rejects GitHub publication on the server. Local profiles and history under ~/.evolution-lab/private are unencrypted and may contain source. Ordinary imports and previously saved snapshots have separate storage and sharing controls.

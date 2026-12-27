@@ -559,7 +559,13 @@ submit("upload", async () => {
 });
 $("start5").onclick = () => importSnapshot({ sample: "regions" }).catch(warn);
 async function importSnapshot(input) {
-  snapshot = await api("inspect", input);
+  const found = await api("inspect", input);
+  if (found.privateMatch) {
+    $("toPrivate").click();
+    $("privateForm").requestSubmit();
+    return;
+  }
+  snapshot = found;
   $("projectRoot").value = "";
   if (!Array.from($("saved").options).some((o) => o.value === snapshot.id))
     $("saved").add(new Option(snapshot.id, snapshot.id));

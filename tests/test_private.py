@@ -97,6 +97,13 @@ class PrivateRun(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "overlay|Invalid relative file path"):
                 pr.parse(dict(self.obj, profile=json.dumps(p)))
 
+    def test_bad_edits(self):
+        for edits in [None, [], [1], [{"start": -1, "end": 0, "text": "x"}]]:
+            p = json.loads(self.obj["profile"])
+            p["edits"] = edits
+            with self.assertRaisesRegex(ValueError, "edit"):
+                pr.parse(dict(self.obj, profile=json.dumps(p)))
+
     def test_retry(self):
         review = lab.handle("private-review", self.obj)
         args = dict(self.obj, approve=True, fingerprint=review["fingerprint"])
@@ -114,6 +121,7 @@ class PrivateRun(unittest.TestCase):
                 time.sleep(0.02)
             self.assertEqual(lab.read(uid)["status"], "error")
             health.assert_not_called()
+        self.assertEqual(lab.handle("inspect", dict(zip=args["zip"])), {"privateMatch": True})
         self.assertEqual(lab.handle("private-review", dict(zip=args["zip"])), review)
         self.assertEqual(list(lab.home().iterdir()), [])
         with patch.object(catalog, "github") as gh:

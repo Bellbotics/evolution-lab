@@ -7,10 +7,11 @@ from playwright.sync_api import sync_playwright, expect
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import app, engine
-from enterprise import lab
+from enterprise import lab, private_run
 
 with TemporaryDirectory() as tmp, sync_playwright() as pw:
     engine.HOME = Path(tmp)
+    private_run.ROOT = Path(tmp) / "private"
     engine.setup()
     server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
     server.host = "127.0.0.1:" + str(server.server_port)
@@ -93,9 +94,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
                 click("Git patch ↓")
             assert "@@" in result.value.path().read_text()
     from test_private import fixture
-    from enterprise import private_run
 
-    private_run.ROOT = Path(tmp) / "private"
     raw, profile = fixture()
     click("Private run")
     t.set_input_files("#privateZip", dict(name="shop.zip", mimeType="application/zip", buffer=raw))
@@ -120,6 +119,11 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert not t.locator("#export").is_visible()
         report = lab.status(None)["run"]
         assert report["private"] and report["reviews"] == 1, report["services"][0]["decision"]
+        click("Import API")
+        t.set_input_files("#zip", dict(name="shop.zip", mimeType="application/zip", buffer=raw))
+        click("Analyze application →")
+        expect(t.locator("#privateInfo")).to_contain_text("Basket.java")
+        assert not t.locator("#trustPrivate").is_checked()
         print(
             "Private profile Docker build, Java comparison, reserved replay and publication block passed."
         )

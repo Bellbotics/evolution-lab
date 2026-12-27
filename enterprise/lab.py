@@ -119,6 +119,9 @@ def inspect(obj):
         }
         origin = "Synthetic directory"
     else:
+        if obj.get("zip") and not obj.get("repo") and not obj.get("files"):
+            if private_run.profile_path(base64.b64decode(obj["zip"], validate=True)).is_file():
+                return {"privateMatch": True}
         files, origin = catalog.read_input(obj)
     project = obj.get("projectRoot", "").strip().rstrip("/")
     if project:
@@ -486,6 +489,7 @@ def private_action(obj, launch_run):
         if active:
             raise ValueError("An API experiment is running.")
         uid = secrets.token_hex(6)
+        private_run.directory("profiles")
         tmp = saved.with_suffix("." + uid + ".tmp")
         tmp.write_text(profile)
         tmp.replace(saved)

@@ -4,6 +4,8 @@ Compare complete running HTTP services, investigate a proposed change and export
 
 **New in V5** — Import a Java or Ruby repository without writing an adapter first. Review a proposed run plan, check dependencies, attach JUnit results, provision optional mocks and PostgreSQL, and compare one change against a measured baseline. [Private repository walkthrough](docs/PRIVATE-RUN.md)
 
+**Have an original Java ZIP and a private JSON profile?** Start Docker Desktop and the dashboard, then choose [Private run](docs/PRIVATE-RUN.md#private-run-with-a-matching-profile). Select both files once. After approval V5 prepares dependencies, runs the configured tests and compares a specific edit. Subsequent runs need only the unchanged ZIP and your approval.
+
 ## Start on a Mac
 
 1. Open Terminal. Confirm `git --version` and `python3 --version` work. Use Python 3.10 or later, preferably 3.12. If Git is missing, run `xcode-select --install`. [Python for macOS](https://www.python.org/downloads/macos/).

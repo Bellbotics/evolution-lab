@@ -28,7 +28,7 @@ def digest(data):
 
 
 def profile_path(raw):
-    return directory("profiles") / (digest(raw) + ".profile")
+    return ROOT / "profiles" / (digest(raw) + ".profile")
 
 
 def parse(obj):
@@ -58,7 +58,7 @@ def parse(obj):
     archive = catalog.unpack(raw)
     if not isinstance(p.get("include"), list) or not isinstance(p.get("overlay"), dict):
         raise ValueError("Profile needs an include list and overlay.")
-    if any(k not in archive for k in p["include"]):
+    if any(not isinstance(k, str) or k not in archive for k in p["include"]):
         raise ValueError("Profile references missing source files.")
     files = {k: archive[k] for k in p["include"]}
     for path, value in p["overlay"].items():
@@ -78,7 +78,16 @@ def parse(obj):
         raise ValueError("Target exceeds 50k characters.")
     candidate = src
     limit = len(src)
-    for change in reversed(p["edits"]):
+    edits = p.get("edits")
+    if not isinstance(edits, list) or not 1 <= len(edits) <= 256:
+        raise ValueError("Supply 1 to 256 ordered edits.")
+    for change in reversed(edits):
+        if (
+            not isinstance(change, dict)
+            or not isinstance(change.get("text"), str)
+            or any(type(change.get(k)) is not int for k in ("start", "end"))
+        ):
+            raise ValueError("Invalid edit fields.")
         a, b = change["start"], change["end"]
         if not 0 <= a <= b <= limit:
             raise ValueError("Invalid edit ranges.")

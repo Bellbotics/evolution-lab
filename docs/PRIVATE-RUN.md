@@ -1,5 +1,22 @@
 # V5 · Inspect and test an API privately
 
+## Private run with a matching profile
+
+Use this path only with a trusted Java 21 profile and an approved, local Docker engine. Keep both inputs outside the checkout. A profile defines executable commands and can contain sensitive project details.
+
+1. Start Docker Desktop on your Mac. From the checkout run `python3 app.py` and open [the API dashboard](http://127.0.0.1:8787/enterprise).
+2. Select **Private run**. Choose the original ZIP (up to 32 MiB) and its JSON profile (up to 1 MB). Leave the ZIP compressed. Repacking or changing even one file requires a new matching profile.
+3. Click **Review private run**. Check the target, commands, fixture files and diff. If you trust the inputs, check the approval box and click **Run comparison**. Keep the server running. No separate build command, token or model is required.
+4. V5 checks the local Docker context, downloads missing public dependencies from Maven Central, verifies checksums and builds two images from public inputs. Docker may need to pull base images. V5 transfers the prepared files into disposable containers after the builds. The containers share an isolated network for local replay.
+5. Follow **Arena**, **Compatibility** and **Review**. The test command must succeed before replay. Compare the baseline and candidate on the initial workload and check the reserved workload before drawing conclusions. A failed gate or noisy measurement can keep the baseline. Only configured tests and requests are covered.
+6. After approval the profile is saved against the exact ZIP digest, even if Docker setup fails. Retry with **Private run** and the same ZIP alone. **Import API → Analyze application** also recognizes saved matches. An unknown ZIP in ordinary import uses the standard snapshot workflow below.
+
+The local directory `~/.evolution-lab/private/` holds profiles, verified libraries and run history. Reports may include source and diagnostics. To forget a profile or report, stop the app and remove its corresponding file in `profiles/` or `runs/`. Do not share this directory.
+
+### Creating a profile
+
+See the fully synthetic `fixture()` in [tests/test_private.py](../tests/test_private.py). Version 1 uses `sha256` of the original archive bytes, an `include` list after stripping the common outer directory, and an `overlay` map of additional paths to UTF-8 text. Supply lab.json, cases.json and openapi.json. The ordered `edits` array uses zero-based start and exclusive end character offsets in the original target plus replacement text. Use embedded data and the libraries under /opt/fixtures. Commands run in /tmp. Review both the configured tests and the expected responses independently.
+
 ## Start with a safe example
 
 Follow the [Mac setup](../README.md#start-on-a-mac). Use a local Docker context. Start the dashboard with `python3 app.py` and keep Terminal open. Choose **Try V5 setup** at [127.0.0.1:8787/enterprise](http://127.0.0.1:8787/enterprise). This synthetic directory has test cases and no lab.json. V5 supplies its launch commands, local image and a candidate that stops a lookup at the first match.

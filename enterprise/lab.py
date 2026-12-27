@@ -101,7 +101,15 @@ def inspect(obj):
             source(obj["id"]),
             meta.read_text() if meta.exists() else "Local snapshot · " + obj["id"],
         )
-    files, origin = catalog.read_input(obj)
+    if obj.get("sample") == "regions":
+        files = {
+            p.name: p.read_bytes()
+            for p in (root / "regions").iterdir()
+            if p.suffix in (".json", ".rb", ".ru")
+        }
+        origin = "Synthetic directory"
+    else:
+        files, origin = catalog.read_input(obj)
     project = obj.get("projectRoot", "").strip().rstrip("/")
     if project:
         if not catalog.safe(project):
@@ -376,7 +384,9 @@ def process(r, key):
     item["decision"] = "Keep baseline · improvement not confirmed"
     if not all(m["passed"] for m in results):
         item["decision"] = "Blocked · holdout mismatch"
-    elif change >= cfg["threshold"] and after["p95"] <= base["p95"] * 1.10:
+    elif after["p95"] > base["p95"] * 1.10:
+        item["decision"] = "Blocked · p95 regression above 10%"
+    elif change >= cfg["threshold"]:
         item.update(decision="Ready for review", winner=best, patch=diff(before, best, path))
         r["reviews"] += 1
         if cfg["volume"] and cfg["rate"]:
@@ -578,6 +588,8 @@ def setup_action(action, obj):
     files = source(key)
     evidence = file(key, ".qa")
     if action == "junit":
+        if active:
+            raise ValueError("Wait for the current run before replacing evidence.")
         summary = onboard.reports(obj["reports"])
         evidence.write_text(json.dumps(summary))
         return summary
@@ -585,6 +597,10 @@ def setup_action(action, obj):
         result = onboard.plan(files, catalog.inventory(files))
         if not result:
             raise ValueError("No supported Java or Ruby target under 50 KB.")
+        if file(key, ".origin").read_text().startswith("Synthetic directory ·"):
+            result["draft"]["lab.json"].update(
+                image="bellbotics-ruby:4", tests=["ruby", "directory_test.rb"]
+            )
         result["qa"] = json.loads(evidence.read_text()) if evidence.exists() else None
         return result
     draft = obj["draft"]

@@ -1,0 +1,8 @@
+{
+  "openapi":"3.0.3",
+  "info":{"title":"Synthetic regional status","version":"1"},
+  "paths":{"/status/{region}":{"get":{
+    "parameters":[{"in":"path","name":"region","required":true,"schema":{"type":"string"}}],
+    "responses":{"200":{"description":"Region label"}}
+  }}}
+}

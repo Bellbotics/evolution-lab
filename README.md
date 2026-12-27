@@ -1,6 +1,8 @@
-# Bellbotics / Evolution Lab 4
+# Bellbotics / Evolution Lab 5
 
 Compare complete running HTTP services, investigate a proposed change and export evidence for human review. The bundled Spring Boot and Rails APIs model a fictional claims workflow. They are independent examples with invented routes and identities. No VA API, production records or credentials are required.
+
+**New in V5** — Import a Java or Ruby repository without writing an adapter first. Review a proposed run plan, check dependencies, attach JUnit results, provision optional mocks and PostgreSQL, and compare one change against a measured baseline. [Private repository walkthrough](docs/PRIVATE-RUN.md)
 
 ## Start on a Mac
 
@@ -15,7 +17,7 @@ cd evolution-lab
 python3 app.py
 ```
 
-Already have V3? Stop the old server with Control-C. From the existing checkout, use the commands below instead. Save any local edits first. Your existing .lab history stays in place.
+Already have a checkout? Stop the old server with Control-C. From the existing checkout, use the commands below instead. Save any local edits first. Your existing .lab history stays in place.
 
 ```bash
 git status --short
@@ -33,9 +35,13 @@ docker info
 sh enterprise/build.sh
 ```
 
-5. Wait for **Three V4 images ready**. The first build downloads dependencies. Java, Ruby, Rails, Maven and the probe runtime are inside the images. No host JDK or Ruby installation is required. Rebuild after pulling changes. Open the Docker setup panel and click **Check again**, then **Compare both APIs**. Leave the app running while the jobs execute. This uses real HTTP traffic inside Docker. No model is involved.
+5. Wait for **Three V5 images ready**. The first build downloads dependencies. Java, Ruby, Rails, Maven and the probe runtime are inside the images. No host JDK or Ruby installation is required. Rebuild after pulling changes. Open the Docker setup panel and click **Check again**, then **Compare both APIs**. Leave the app running while the jobs execute. This uses real HTTP traffic inside Docker. No model is involved.
 6. Watch **Arena**. Each service starts with repeated reads, tries a deliberately incorrect alternative and then tries a batched implementation. A faster wrong result must be rejected. Expand **Compatibility** to inspect case status, latency and calls to the simulated dependency. If a challenger leads, the host retests both builds against reserved data. A noisy run may keep the baseline. **Review** offers a diff and draft only for a qualifying change. **Export evidence** includes source and may contain private information. Keep it local.
 7. Use **New experiment** to change concurrency, select an objective, set a minimum gain or upload synthetic data. The instruction goes to selected local models. It does not convert prose into test assertions. **Portfolio** reopens recent local runs. **Stop after step** is cooperative. Stop the server with Control-C once idle.
+
+### First V5 experiment
+
+Select **Try V5 setup**. This uses a synthetic Ruby directory and generates its missing adapter. Select **Preview local edit**. The proposed change stops searching when it finds the first match. Review the test command, check the trust box and select **Run offline build & tests**. Choose **Save as new snapshot**, leave the local edit enabled, review the final commands, approve them and select **Start experiment**. Inspect **Arena**, **Compatibility** and **Review**. The initial and reserved lookups use different regions. A draft is offered only after a qualifying measured gain.
 
 ### Bring an API
 

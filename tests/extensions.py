@@ -65,3 +65,18 @@ require './status_test'
     assert result["status"] == "complete", result["phase"]
     assert result["services"][0]["reservedBaseline"]["passed"]
     print("V5 database, mock GET, preflight, baseline and reserved replay passed")
+
+with tempfile.TemporaryDirectory() as tmp:
+    engine.HOME = Path(tmp)
+    key = lab.inspect(dict(sample="regions"))["id"]
+    draft = lab.handle("plan", dict(id=key))["draft"]
+    demo = lab.handle("prepare", dict(id=key, draft=draft))
+    uid = lab.launch(dict(projects=[demo["id"]], approve=True, count=24, goal="performance"))["id"]
+    while lab.active:
+        time.sleep(1)
+    result = lab.read(uid)
+    assert result["status"] == "complete", result["phase"]
+    service = result["services"][0]
+    assert len(service["trials"]) == 2
+    assert all(t["metrics"]["passed"] for t in service["trials"])
+    print("Generated directory plan and optimization", service["decision"])

@@ -105,3 +105,40 @@ class Setup(unittest.TestCase):
         body = lab.review_body(dict(id="abc"), dict(holdout=[m, m], gain=5))
         self.assertIn("Candidate | 10", body)
         self.assertIn("Objective gain: 5%", body)
+
+    def test_dependency_pack(self):
+        import io, tarfile
+        from enterprise.maven_image import context
+
+        root = engine.HOME
+        artifact = root / "example" / "widget" / "1" / "widget-1.jar"
+        artifact.parent.mkdir(parents=True)
+        artifact.write_bytes(b"example")
+        (root / "settings.xml").write_text("ignored")
+        (artifact.parent / "secrets.txt").write_text("ignored")
+        buf = io.BytesIO()
+        self.assertEqual(context(root, buf), 1)
+        buf.seek(0)
+        with tarfile.open(fileobj=buf) as archive:
+            self.assertEqual(
+                archive.getnames(), ["Dockerfile", "repository/example/widget/1/widget-1.jar"]
+            )
+
+    def test_baseline_replays_reserved_cases(self):
+        key = lab.inspect(dict(sample="regions"))["id"]
+        draft = lab.handle("plan", dict(id=key))["draft"]
+        key = lab.handle("prepare", dict(id=key, draft=draft))["id"]
+        r = dict(
+            id="e" * 12,
+            services=[],
+            reviews=0,
+            config=dict(
+                count=8, models=[], rounds=1, goal="performance", profile="normal", automatic=False
+            ),
+        )
+        with patch.object(lab, "measured", return_value=dict(passed=True)) as bench:
+            lab.process(r, key)
+        self.assertEqual(bench.call_count, 2)
+        self.assertNotEqual(*[x.args[-1]["checks"] for x in bench.call_args_list])
+        self.assertEqual(r["services"][0]["decision"], "Baseline verified")
+        self.assertNotIn("winner", r["services"][0])

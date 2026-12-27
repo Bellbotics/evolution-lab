@@ -84,6 +84,7 @@ function openConfig() {
   $("options").querySelector(".error").textContent = "";
   $("approve").checked = false;
   $("candidate").value = "";
+  $("autoEdit").checked = true;
   $("records").value = "";
   $("models")
     .querySelectorAll("input")
@@ -211,6 +212,7 @@ function arena(s) {
 }
 function compatibility(s) {
   let runs = s.trials.map((t, i) => ["Trial " + i, t.metrics]);
+  if (s.reservedBaseline) runs.push(["Reserved baseline", s.reservedBaseline]);
   if (s.holdout) runs.push(["Holdout · candidate", s.holdout[0]], ["Holdout · baseline", s.holdout[1]]);
   return (
     "<article><h3>" +
@@ -538,6 +540,10 @@ submit("upload", async () => {
     }
   }
   if (k !== "saved") input.projectRoot = val("projectRoot");
+  await importSnapshot(input);
+});
+$("start5").onclick = () => importSnapshot({ sample: "regions" }).catch(warn);
+async function importSnapshot(input) {
   snapshot = await api("inspect", input);
   $("projectRoot").value = "";
   if (!Array.from($("saved").options).some((o) => o.value === snapshot.id))
@@ -550,7 +556,7 @@ submit("upload", async () => {
   draw();
   $("tabs").scrollIntoView();
   if (!snapshot.ready) await setupPlan();
-});
+}
 (async () => {
   await refresh();
   await check();
@@ -597,8 +603,10 @@ async function setupPlan() {
       "<details " +
       (absent.length ? "open" : "") +
       "><summary>Dependency check · " +
-      absent.length +
-      " absent from local Maven cache</summary><p>Host cache hints only. The offline build checks the image. Use an approved preloaded image for missing parents and libraries.</p>" +
+      (x.build === "Maven"
+        ? absent.length + " absent from local Maven cache"
+        : "Verify packages in the offline image") +
+      "</summary><p>Host cache hints only. The offline build checks the image. Use an approved preloaded image for missing parents and libraries.</p>" +
       table(
         ["Declared package", "Status"],
         x.dependencies.map((d) => [esc(d.name) + (d.parent ? " · parent" : ""), esc(d.state)]),

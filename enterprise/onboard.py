@@ -251,11 +251,20 @@ def plan(files, info):
         "info": {"title": "Local replay", "version": "1"},
         "paths": {template: {"get": {"responses": {"200": {"description": "Expected JSON"}}}}},
     }
+    params = [
+        dict(name=name, **{"in": "path", "required": True, "schema": {"type": "string"}})
+        for name in re.findall(r"\{([^}]+)\}", template)
+    ]
+    if params:
+        contract["paths"][template]["get"]["parameters"] = params
     draft = {"lab.json": spec, "cases.json": suite, "openapi.json": contract}
     for k in draft:
         if k in files:
             try:
-                draft[k] = json.loads(files[k])
+                parsed = json.loads(files[k])
+                if not isinstance(parsed, dict):
+                    raise ValueError()
+                draft[k] = parsed
             except ValueError:
                 notes.append("Replace invalid " + k)
     return dict(

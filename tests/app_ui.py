@@ -1,0 +1,81 @@
+"""Clean-browser regression for the API workspace. Set REAL_TWINS=1 for a full run."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import io,json,os,sys,threading,zipfile
+from playwright.sync_api import sync_playwright, expect
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import app,engine
+from enterprise import lab
+
+with TemporaryDirectory() as tmp, sync_playwright() as pw:
+    engine.HOME=Path(tmp)
+    engine.setup()
+    server=app.ThreadingHTTPServer(('127.0.0.1',0),app.Handler)
+    server.host='127.0.0.1:'+str(server.server_port)
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    browser=getattr(pw,os.getenv('BROWSER_ENGINE','chromium')).launch(**(
+        dict(executable_path=os.environ['CHROME'],args=['--disable-gpu']) if os.getenv('CHROME') else {}))
+    t=browser.new_page(viewport={'width':1440,'height':1060})
+    errors=[]
+    t.on('pageerror',lambda e:errors.append(str(e)))
+    t.goto('http://'+server.host+'/enterprise')
+    def click(name):
+        t.get_by_role('button',name=name,exact=True).first.click()
+    expect(t.locator('#ready')).not_to_contain_text('Checking',timeout=15000)
+    expect(t.locator('#phase')).to_contain_text('Recorded Linux')
+    if os.getenv('CHROME'):
+        t.screenshot(path='../api4.png',full_page=True)
+    click('Arena')
+    expect(t.locator('#view')).to_contain_text('Negative control')
+    click('Compatibility')
+    expect(t.locator('#view')).to_contain_text('Downstream outage')
+    click('Review')
+    assert t.get_by_text('Draft PR',exact=True).count()==0
+    click('Portfolio')
+    click('Discovery')
+    expect(t.locator('#view')).to_contain_text('Claims.java')
+    click('Import API')
+    raw=io.BytesIO()
+    with zipfile.ZipFile(raw,'w') as z:
+        for path,b in lab.source('ruby').items():
+            z.writestr('rails/'+path,b)
+    t.set_input_files('#zip',dict(name='rails.zip',mimeType='application/zip',buffer=raw.getvalue()))
+    click('Analyze application →')
+    expect(t.locator('#view')).to_contain_text('Local snapshot')
+    click('Configure experiment →')
+    expect(t.locator('#commands')).to_contain_text('puma')
+    click('Start experiment →')
+    expect(t.locator('#options .error')).to_contain_text('approve')
+    t.locator('#config [data-close]').click()
+    click('View recorded run')
+    for size in [390,768,1200]:
+        t.set_viewport_size(dict(width=size,height=850))
+        assert t.evaluate('document.documentElement.scrollWidth')<=size
+    if os.getenv('REAL_TWINS'):
+        click('Compare both APIs →')
+        expect(t.locator('#phase')).to_contain_text('RUNNING',timeout=20000)
+        t.reload()
+        expect(t.locator('#phase')).to_contain_text('COMPLETE',timeout=360000)
+        with t.expect_download() as result:
+            click('Export evidence ↓')
+        r=json.loads(result.value.path().read_text())
+        assert len(r['services'])==2
+        for s in r['services']:
+            print(s['language'],s['decision'],s.get('gain'),flush=True)
+            assert s['trials'][0]['metrics']['passed']
+            assert not s['trials'][1]['metrics']['passed']
+            assert s['trials'][2]['metrics']['passed']
+            assert all(m['passed'] for m in s['holdout'])
+        click('Review')
+        if r['reviews']:
+            click('Draft PR')
+            expect(t.locator('#outgoing')).not_to_be_empty()
+            t.locator('#pr [data-close]').click()
+            with t.expect_download() as result:
+                click('Git patch ↓')
+            assert '@@' in result.value.path().read_text()
+    assert not errors,errors
+    print('API dashboard, import, approval, history, mobile layout and review passed.')
+    browser.close()
+    server.shutdown()
+    server.server_close()

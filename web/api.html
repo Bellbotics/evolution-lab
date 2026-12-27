@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="token" content="LAB_TOKEN"><title>Evolution Lab 4 · API workspace</title>
+<link rel="stylesheet" href="/api.css"><script src="/api.js" defer></script></head>
+<body>
+<header><div class="wrap row"><a href="/enterprise" class="brand"><b>↗︎</b> Bellbotics <span>/</span> Evolution Lab <small>V4</small></a>
+<div class="row"><a href="/">Python lab ↗</a><button id="import">Import API</button><button class="lime" id="start">＋ New experiment</button></div></div></header>
+<main class="wrap">
+<div id="notice" role="alert"></div>
+<section id="intro">
+<div><small>APPLICATION PERFORMANCE  /  API LAB</small><h1>Same contract.<br>Better performance?</h1>
+<p>Compare a Spring Boot service and a Rails service on the same synthetic claims. Test access, pagination, writes and recovery before accepting any speedup.</p>
+<div class="row"><button class="dark" id="quick">Compare both APIs →</button><button id="example">View recorded run</button></div></div>
+<div id="diagram"></div>
+</section>
+<details id="setup"><summary id="ready">Checking local images…</summary>
+<p>Start Docker Desktop. In a second terminal, from the folder containing app.py, run</p><pre>sh enterprise/build.sh</pre>
+<p>Then check again. The first build downloads frameworks. No model or GitHub account is needed for the reference comparison. Optional AI proposals use installed local Ollama models.</p><button id="refresh">Check again</button></details>
+<div class="bar"><div><small id="eyebrow">LOCAL HISTORY</small><h2 id="title">Choose a workspace</h2></div>
+<div class="row"><select id="history" aria-label="Run history"></select><button id="stop" hidden>Stop after step</button><button id="export" hidden>Export evidence ↓</button></div></div>
+<div id="phase" role="status"></div>
+<nav id="tabs"></nav>
+<div id="view"></div>
+<footer>Synthetic demonstration · No VA connection or endorsement · 127.0.0.1 only</footer>
+</main>
+<dialog id="config"><form id="options"><div class="bar"><h2>New experiment</h2><button type="button" data-close>Close</button></div>
+<label>Run name<input id="name" maxlength="64" placeholder="Claims comparison"></label>
+<label>Applications<select id="projects"><option value="both">Java + Ruby · same workload</option><option value="java">Java · Spring Boot</option><option value="ruby">Ruby · Rails</option></select></label>
+<div class="pair"><label>Optimize for<select id="goal"><option value="performance">P95 latency</option><option value="balanced">Balanced</option><option value="cost">CPU and memory</option><option value="scalability">Throughput</option><option value="resilience">Slowest check</option><option value="maintainability">Fewer branches</option><option value="modernization">Branches and P95</option></select></label>
+<label>Load profile<select id="profile"><option value="normal">Normal · 2 clients</option><option value="peak">Peak · 6 clients</option><option value="burst">Burst · 10 clients</option><option value="slow">Slow twin · 2 clients</option></select></label>
+<label>Requests per trial<input type="number" min="8" max="150" id="count" value="36" required></label>
+<label>Minimum gain (%)<input type="number" id="threshold" min="2" max="95" value="5" required></label></div>
+<details><summary>Annual CPU cost assumptions</summary>
+<p>Leave blank to skip estimates. Each service is an alternative for this same annual volume.</p>
+<div class="pair"><label>Requests per year<input type="number" min="0" id="volume"></label><label>USD per CPU hour<input type="number" step="any" min="0" id="rate"></label></div></details>
+<details id="ai"><summary>Local models and custom proposal</summary><p>Selected models receive the target source and feedback locally. Review any sensitive content first. Only choose fully local models.</p>
+<div id="models"></div>
+<label>Optimization instruction<textarea id="instruction" maxlength="500" placeholder="Reduce repeated reads while preserving the API contract"></textarea></label>
+<label>Rounds per model<input id="rounds" type="number" value="1" min="1" max="4" required></label>
+<label>Optional replacement source · choose one API<input type="file" id="candidate" accept=".java,.rb"></label></details>
+<div id="approval" hidden><p>Only run code and commands you trust. This includes AI proposals. Isolated Docker containers share the twin network namespace. No host directories are mounted.</p><pre id="commands"></pre><label class="check"><input id="approve" type="checkbox">I reviewed these commands and approve execution.</label></div>
+<div class="error" role="alert"></div><button class="dark" type="submit">Start experiment →</button></form></dialog>
+<dialog id="imports"><form id="upload"><div class="bar"><h2>Analyze an application</h2><button type="button" data-close>Close</button></div>
+<p>Use authorized, sanitized snapshots only. Source stays under .lab on this computer. Analysis reads files without running them. Up to 6,000 files and 32 MiB expanded.</p>
+<label>Source<select id="kind"><option value="zip">ZIP archive</option><option value="folder">Local folder</option><option value="git">GitHub repository</option></select></label>
+<label id="zipbox">Repository ZIP<input id="zip" type="file" accept=".zip"></label>
+<label id="folderbox" hidden>Source directory<input id="folder" type="file" webkitdirectory multiple></label>
+<div id="gitbox" hidden><p id="gh"></p><label>Owner/repository<input id="repo" placeholder="owner/repository"></label><label>Branch, tag or commit<input id="ref" placeholder="HEAD"></label></div>
+<p>To execute a custom API, include lab.json, OpenAPI JSON and cases.json at its root. See the repository guide for templates. Compose files are inventoried only.</p>
+<div class="error" role="alert"></div><button class="dark" type="submit">Analyze application →</button></form></dialog>
+<dialog id="pr"><form id="publish"><div class="bar"><h2>Review a GitHub draft</h2><button type="button" data-close>Close</button></div>
+<p>Creates a remote branch, commits the entire winning file and opens a draft. This may publish code and trigger CI. Verify the path and source before proceeding.</p>
+<label>Owner/repository<input id="owner" required></label><label>Target path<input id="target" required></label>
+<pre id="outgoing"></pre><label><span id="confirmLabel"></span><input id="confirm" required autocomplete="off"></label>
+<div class="error" role="alert"></div><button class="dark" type="submit">Create draft PR</button></form></dialog>
+</body></html>

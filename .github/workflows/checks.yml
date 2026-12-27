@@ -18,11 +18,13 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: node --check web/ui.js
       - run: node --check web/studio.js
+      - run: node --check web/api.js
       - if: runner.os == 'macOS'
         run: |
           python3 -m pip install playwright
           python3 -m playwright install webkit
           python3 tests/webkit.py
+          BROWSER_ENGINE=webkit python3 tests/app_ui.py
       - name: Verify public Mac install from a clean clone
         if: runner.os == 'macOS' && github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[live-qa]')
         timeout-minutes: 3

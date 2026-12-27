@@ -322,3 +322,20 @@ def publish(obj):
         return dict(url=pr['html_url'])
     except Exception as exc:
         raise ValueError('Check partial branch '+branch+' before retrying.') from exc
+
+
+def handle(action,obj):
+    if action=='health':
+        return health()
+    if action=='inspect':
+        return inspect(obj)
+    if action=='start':
+        return launch(obj)
+    if action=='state':
+        return status(obj.get('id'))
+    if action=='stop' and active and active==obj.get('id'):
+        cancel.set()
+        return {'ok':True}
+    if action=='draft':
+        return publish(obj)
+    raise ValueError('Operation unavailable. Refresh the workspace.')

@@ -3,6 +3,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlsplit,parse_qs
 import engine as e
 import publish
+from enterprise import lab
 
 TOKEN=secrets.token_hex(24)
 class Handler(BaseHTTPRequestHandler):
@@ -27,6 +28,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get('X-Lab')!=TOKEN or self.headers.get('Origin')!='http://'+self.server.host:
                 return self.send({},403)
             n=int(self.headers.get('Content-Length',0))
+            if path.path.startswith('/api4/'):
+                if n<1 or n>48_000_000: raise ValueError('Limit the import to 32 MiB.')
+                return self.send(lab.handle(path.path[6:],json.loads(self.rfile.read(n))))
             if n<0 or n>8_000_000: raise ValueError('Upload exceeds the 8 MB request limit')
             obj=json.loads(self.rfile.read(n))
             if path.path=='/project': return self.send(dict(task=e.save_project(obj)))
@@ -35,7 +39,9 @@ class Handler(BaseHTTPRequestHandler):
             if path.path=='/resume': return self.send(dict(id=e.launch({},uid)))
             if path.path=='/pause' and uid and uid==e.ACTIVE:
                 e.STOP.set(); return self.send({})
-        elif path.path in ['/','/style.css','/ui.js','/studio.js']:
+        elif path.path=='/enterprise':
+            return self.send((e.ROOT/'web'/'api.html').read_bytes().replace(b'LAB_TOKEN',TOKEN.encode()),200,'text/html')
+        elif path.path in ['/','/api.css','/api.js','/example.json','/style.css','/ui.js','/studio.js']:
             p=e.ROOT/'web'/(path.path[1:] or 'index.html')
             return self.send(p.read_bytes().replace(b'LAB_TOKEN',TOKEN.encode()),200,mimetypes.guess_type(p.name)[0])
         elif path.path=='/sample':
@@ -64,7 +70,8 @@ if __name__=='__main__':
     e.setup()
     url='http://'+server.host
     print('Evolution Lab  /  '+url+'  /  Ctrl+C to exit',flush=True)
-    if not args.no_browser: threading.Timer(.4,webbrowser.open,args=(url,)).start()
+    print('API workspace  /  '+url+'/enterprise',flush=True)
+    if not args.no_browser: threading.Timer(.4,webbrowser.open,args=(url+"/enterprise",)).start()
     try: server.serve_forever()
     except KeyboardInterrupt:
         e.STOP.set(); print('Stopping. Resume interrupted trials from the dashboard.')

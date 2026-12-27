@@ -14,4 +14,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: sh enterprise/build.sh
-      - run: python3 tests/reference.py
+      - run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          REAL_TWINS=1 python3 tests/app_ui.py

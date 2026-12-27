@@ -1,0 +1,8 @@
+{
+  "language":"ruby",
+  "file":"status.rb",
+  "image":"bellbotics-ruby:4",
+  "port":8080,
+  "tests":["ruby","status_test.rb"],
+  "start":["bundle","exec","puma","-b","tcp://127.0.0.1:8080","config.ru"]
+}

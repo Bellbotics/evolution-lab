@@ -45,7 +45,10 @@ def replay():
     checks = []
     for case in config['checks']:
         mode(case.get('fault','normal'))
-        checks.append(request(case))
+        before=twin.snapshot()['calls']
+        result=request(case)
+        result['trace']={k:v-before.get(k,0) for k,v in twin.snapshot()['calls'].items() if v>before.get(k,0)}
+        checks.append(result)
     observed = twin.snapshot()
     mode(config['mode'])
     for case in config['load'][:3]:

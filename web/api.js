@@ -31,6 +31,7 @@ async function check(){
  const missing=Object.keys(health.images).filter(k=>!health.images[k]);
  $('ready').textContent=missing.length?'Docker setup · missing '+missing.join(', ')+' · expand for instructions':'All three Docker images found · '+health.models.length+' local models';
  $('models').innerHTML=health.models.map(m=>`<label class="check"><input type="checkbox" value="${esc(m)}">${esc(m)}</label>`).join('')||'No local models detected. Start Ollama and check again.';
+ $('saved').innerHTML=health.snapshots.map(k=>'<option>'+esc(k)+'</option>').join('');
  $('gh').textContent='Using gh on '+health.host+'. Authenticate in Terminal before importing.';
 }
 function openConfig(){
@@ -51,13 +52,18 @@ function download(name,data){
  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function inventory(p){
+ const map=p.endpoints.slice(0,40).map((x,i)=>{
+  const nearby=p.findings.filter(f=>f.file===x.file);
+  return '<details><summary>'+esc(x.text)+' → '+esc(x.file)+':'+x.line+'</summary><p>File-level hints · validate actual calls using Compatibility after replay.</p><pre>'+esc(nearby.map(f=>f.kind+' · line '+f.line).join('\n')||'No local hints')+'</pre></details>'
+ }).join('');
+
  const pathList=(title,rows)=>`<details><summary>${esc(title)} · ${rows.length}</summary><pre>${esc(rows.join('\n')||'None found')}</pre></details>`;
  return `<article><div class="bar"><h3>${esc(p.origin)} · ${esc(p.languages.join(' / '))}</h3>${p.ready?tag('Adapter found'):tag('Discovery only','neutral')}</div>
  <p>${esc(p.reason||'Review the selected file and launch configuration before execution.')}</p>
  ${stats([card('Files',p.files),card('Source files',p.sources.length),card('Route hints',p.routeCount),card('Test files',p.tests.length)])}
  ${p.ready?'<button data-action="configure" class="dark">Configure experiment →</button><details><summary>Launch adapter and target source</summary><pre>'+esc(JSON.stringify(p.spec,null,2))+'</pre><pre>'+esc(p.target)+'</pre></details>':''}
  <p>Static hints from filenames and patterns. Confirm routes and call paths in the source.</p>
- <details open><summary>Endpoint map</summary>${table(['File','Line','Declaration'],p.endpoints.map(x=>[esc(x.file),x.line,esc(x.text)]))}</details>
+ <details open><summary>Explore route declarations</summary>${map||"<p>None detected.</p>"}</details><details><summary>All route hints</summary>${table(['File','Line','Declaration'],p.endpoints.map(x=>[esc(x.file),x.line,esc(x.text)]))}</details>
  ${pathList('Dependency declarations',p.dependencies)}${pathList('Services',p.services)}${pathList('Data models',p.entities)}${pathList('Build, container and contract files',p.configs)}
  ${pathList('Inspection hints · first 200',p.findings.map(x=>x.kind+' · '+x.file+':'+x.line))}${pathList('Test files',p.tests)}${pathList('Source files',p.sources)}
  </article>`;
@@ -84,7 +90,7 @@ function arena(s){
 function compatibility(s){
  let runs=s.trials.map((t,i)=>['Trial '+i,t.metrics]);
  if(s.holdout)runs.push(['Holdout · candidate',s.holdout[0]],['Holdout · baseline',s.holdout[1]]);
- return '<article><h3>'+esc(language(s))+'</h3>'+runs.filter(x=>x[1]).map(([label,m])=>`<details ${!m.passed?'open':''}><summary>${label} · ${m.checks.filter(c=>c.ok).length}/${m.checks.length} checks passed</summary>${table(['Case','Route','HTTP','ms','Decision'],m.checks.map(c=>[esc(c.name),esc(c.path),c.status||'—',fmt(c.ms),c.ok?tag('Pass'):tag('Fail','warn')]))}</details>`).join('')+'</article>';
+ return '<article><h3>'+esc(language(s))+'</h3>'+runs.filter(x=>x[1]).map(([label,m])=>`<details ${!m.passed?'open':''}><summary>${label} · ${m.checks.filter(c=>c.ok).length}/${m.checks.length} checks passed</summary>${table(['Case','Route','HTTP','ms','Twin calls','Decision'],m.checks.map(c=>[esc(c.name),esc(c.path),c.status||'—',fmt(c.ms),esc(Object.entries(c.trace||{}).map(([k,n])=>k+' × '+n).join(', ')||'—'),c.ok?tag('Pass'):tag('Fail','warn')]))}</details>`).join('')+'</article>';
 }
 function review(s,i){
  return `<article><h3>${esc(language(s))} · ${esc(s.file)}</h3><p>${esc(s.decision)}. ${current.evidence?'Read-only recording. Run locally to generate a patch.':'Reproduce against representative traffic. Check changes to dependencies, authorization and writes before adopting.'}</p>
@@ -138,8 +144,8 @@ $('view').onclick=e=>{
  if(action==='visit')return visit(id);
  if(action==='configure'){
   openConfig();
-  const article=btn.closest('article');
-  const position=[...$('view').querySelectorAll('article:has([data-action=configure])')].indexOf(article);
+
+  const position=[...$('view').querySelectorAll('[data-action=configure]')].indexOf(btn);
   $('projects').value=[...(snapshot?.ready?['imported']:[]),'java','ruby'][position];approval();return;
  }
  if(action==='patch')return download('change-'+s.language+'.patch',s.patch);
@@ -157,7 +163,7 @@ $('start').onclick=openConfig;
 $('projects').onchange=approval;
 $('refresh').onclick=()=>check().then(()=>draw()).catch(warn);
 $('import').onclick=()=>$('imports').showModal();
-$('kind').onchange=()=>{for(const id of ['zip','folder','git'])$(id+'box').hidden=val('kind')!==id};
+$('kind').onchange=()=>{for(const id of ['zip','folder','git','saved'])$(id+'box').hidden=val('kind')!==id};
 $('stop').onclick=()=>api('stop',{id:selected}).then(()=>$('phase').textContent='Stopping after current step…').catch(warn);
 $('export').onclick=()=>download('evidence-'+current.id+'.json',JSON.stringify(current,null,2));
 for(const x of document.querySelectorAll('[data-close]'))x.onclick=()=>x.closest('dialog').close();
@@ -191,6 +197,11 @@ submit('options',async()=>{
  const k=val('projects'),projects=k==='both'?['java','ruby']:[k==='imported'?snapshot.id:k];
  const models=Array.from($('models').querySelectorAll(':checked'),x=>x.value);
  const data=Object.fromEntries(['name','goal','profile','count','threshold','volume','rate','rounds','instruction'].map(k=>[k,val(k)]));
+ const records=$('records').files[0];
+ if(records){
+  if(records.size>100000)throw Error('Claims data must be under 100 KB.');
+  data.records=JSON.parse(await records.text());
+ }
  const file=$('candidate').files[0];
  if(file?.size>50000)throw Error('50 KB maximum for a replacement file.');
  await begin({...data,projects,models,approve:$('approve').checked,candidate:file?await file.text():''})
@@ -202,7 +213,10 @@ async function encode(file){
 }
 submit('upload',async()=>{
  const k=val('kind');let input={};
- if(k==='git'){
+ if(k==='saved'){
+  if(!val('saved'))throw Error('No local snapshot. Import a project first.');
+  input.id=val('saved')
+ }else if(k==='git'){
   if(!val('repo'))throw Error('Enter owner/repository.');
   input={repo:val('repo'),ref:val('ref')}
  }else{
@@ -212,6 +226,7 @@ submit('upload',async()=>{
   else{input.files=[];for(const file of files)input.files.push([file.webkitRelativePath,await encode(file)])}
  }
  snapshot=await api('inspect',input);
+ if(!Array.from($('saved').options).some(o=>o.value===snapshot.id))$('saved').add(new Option(snapshot.id,snapshot.id));
  $('projects').querySelector('[value=imported]')?.remove();
  if(snapshot.ready)$('projects').add(new Option('Imported · '+snapshot.spec.file,'imported'));
  $('imports').close();pane='Discovery';draw();$('tabs').scrollIntoView()

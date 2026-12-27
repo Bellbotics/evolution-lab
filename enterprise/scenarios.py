@@ -39,6 +39,10 @@ def plan(final=False, profile='normal', count=24, data=None):
               case('Downstream outage','/v1/claims','a',503,dict(error='unavailable'),'outage'),
               page('a',1)]
     checks[-1]['name']='Recovery'
+    checks += [case('Pool unavailable','/v1/claims','a',503,dict(error='unavailable'),'pool-full'),
+               case('Write during outage','/v1/receipts','b',503,dict(error='unavailable'),'outage','blocked'),
+               page('b')]
+    checks[-1]['name']='Recovered after saturation'
     if final:
         checks.extend([page('a',3),page('b',2)])
     load=[page('b' if i%4==3 else 'a',2 if i%5==1 else 1) for i in range(count)]
@@ -54,7 +58,7 @@ def validate(plan, observed, stats, seconds, memory, cpu):
         return got.get('mime')=='application/json' and want['status']==got['status'] and same(want['value'],got.get('value'))
     checks=[]
     for case,r in zip(plan['checks'],observed['checks'],strict=True):
-        checks.append(dict(name=case['name'],path=case['path'],status=r['status'],ms=r['ms'],ok=match(case,r)))
+        checks.append(dict(name=case['name'],path=case['path'],status=r['status'],ms=r['ms'],trace=r.get('trace',{}),ok=match(case,r)))
     if 'effects' in plan:
         for field in ('audit','writes'):
             checks.append(dict(name=field.title()+' · exactly once',path='/v1/receipts',
@@ -68,3 +72,23 @@ def validate(plan, observed, stats, seconds, memory, cpu):
         p95=times[math.ceil(.95*n)-1],mean=round(statistics.mean(times),3),rps=round(n/stats['elapsed'],2),
         memory=round(memory/1048576,2),cpu=round(cpu/1000/n,4),calls=stats['after']['calls'],
         downstream=sum(stats['after']['calls'].values())/n,samples=times,wall=round(seconds,3))
+
+
+def check_records(data):
+    for key in ('search','holdout'):
+        rows=data.get(key) if isinstance(data,dict) else None
+        if not isinstance(rows,list) or not 2<=len(rows)<=40:
+            raise ValueError('Provide search and holdout with 2–40 rows each.')
+        for row in rows:
+            if not isinstance(row,list) or len(row)!=4:
+                raise ValueError('Use [account, claim ID, status, amount] for each record.')
+            owner,i,s,a=row
+            if (owner not in ['a','b'] or not isinstance(i,str) or not i.startswith('C')
+                or not i[1:].isascii() or not i[1:].isdigit() or len(i)>12 or i=='C99999'
+                or not isinstance(s,str) or not 1<=len(s)<=50 or (a is not None and
+                (type(a)!=int or abs(a)>100000000))):
+                raise ValueError('Check the synthetic row format against the example.')
+        if len({row[1] for row in rows})!=len(rows) or len({row[0] for row in rows})!=2:
+            raise ValueError('Use unique claim IDs and both a and b accounts in each group.')
+    if set(map(tuple,data['search'])) & set(map(tuple,data['holdout'])):
+        raise ValueError('Use separate search and holdout rows.')

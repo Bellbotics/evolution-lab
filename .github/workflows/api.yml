@@ -18,3 +18,11 @@ jobs:
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
           REAL_TWINS=1 python3 tests/app_ui.py
+      - run: python3 tests/extensions.py
+      - name: Generate a real Ruby edit locally and replay it
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-qa]')
+        run: |
+          docker run -d --name model -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 ollama/ollama
+          curl --retry 8 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:11434/api/tags
+          docker exec model ollama pull qwen2.5-coder:1.5b > /tmp/pull.log 2>&1
+          python3 tests/model_api.py

@@ -30,6 +30,7 @@
 <label>Load profile<select id="profile"><option value="normal">Normal · 2 clients</option><option value="peak">Peak · 6 clients</option><option value="burst">Burst · 10 clients</option><option value="slow">Slow twin · 2 clients</option></select></label>
 <label>Requests per trial<input type="number" min="8" max="150" id="count" value="36" required></label>
 <label>Minimum gain (%)<input type="number" id="threshold" min="2" max="95" value="5" required></label></div>
+<details><summary>Optional synthetic claims data</summary><p>Upload separate search and holdout rows. Each record contains account, claim ID, status and amount. <a href="/records.json" download>Download example JSON</a></p><input aria-label="Claims data" type="file" id="records" accept=".json"></details>
 <details><summary>Annual CPU cost assumptions</summary>
 <p>Leave blank to skip estimates. Each service is an alternative for this same annual volume.</p>
 <div class="pair"><label>Requests per year<input type="number" min="0" id="volume"></label><label>USD per CPU hour<input type="number" step="any" min="0" id="rate"></label></div></details>
@@ -42,10 +43,10 @@
 <div class="error" role="alert"></div><button class="dark" type="submit">Start experiment →</button></form></dialog>
 <dialog id="imports"><form id="upload"><div class="bar"><h2>Analyze an application</h2><button type="button" data-close>Close</button></div>
 <p>Use authorized, sanitized snapshots only. Source stays under .lab on this computer. Analysis reads files without running them. Up to 6,000 files and 32 MiB expanded.</p>
-<label>Source<select id="kind"><option value="zip">ZIP archive</option><option value="folder">Local folder</option><option value="git">GitHub repository</option></select></label>
+<label>Source<select id="kind"><option value="zip">ZIP archive</option><option value="folder">Local folder</option><option value="git">GitHub repository</option><option value="saved">Reopen local snapshot</option></select></label>
 <label id="zipbox">Repository ZIP<input id="zip" type="file" accept=".zip"></label>
 <label id="folderbox" hidden>Source directory<input id="folder" type="file" webkitdirectory multiple></label>
-<div id="gitbox" hidden><p id="gh"></p><label>Owner/repository<input id="repo" placeholder="owner/repository"></label><label>Branch, tag or commit<input id="ref" placeholder="HEAD"></label></div>
+<label id="savedbox" hidden>Stored ID<select id="saved"></select></label><div id="gitbox" hidden><p id="gh"></p><label>Owner/repository<input id="repo" placeholder="owner/repository"></label><label>Branch, tag or commit<input id="ref" placeholder="HEAD"></label></div>
 <p>To execute a custom API, include lab.json, OpenAPI JSON and cases.json at its root. See the repository guide for templates. Compose files are inventoried only.</p>
 <div class="error" role="alert"></div><button class="dark" type="submit">Analyze application →</button></form></dialog>
 <dialog id="pr"><form id="publish"><div class="bar"><h2>Review a GitHub draft</h2><button type="button" data-close>Close</button></div>

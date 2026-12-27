@@ -41,7 +41,7 @@ class Handler(BaseHTTPRequestHandler):
                 e.STOP.set(); return self.send({})
         elif path.path=='/enterprise':
             return self.send((e.ROOT/'web'/'api.html').read_bytes().replace(b'LAB_TOKEN',TOKEN.encode()),200,'text/html')
-        elif path.path in ['/','/api.css','/api.js','/example.json','/style.css','/ui.js','/studio.js']:
+        elif path.path in ['/','/api.css','/api.js','/example.json','/records.json','/style.css','/ui.js','/studio.js']:
             p=e.ROOT/'web'/(path.path[1:] or 'index.html')
             return self.send(p.read_bytes().replace(b'LAB_TOKEN',TOKEN.encode()),200,mimetypes.guess_type(p.name)[0])
         elif path.path=='/sample':

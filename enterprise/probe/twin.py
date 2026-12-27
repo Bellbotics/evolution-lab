@@ -41,9 +41,9 @@ def lookup(path):
     kind, owner, *rest = parts
     with sqlite3.connect(DB, timeout=4) as db:
         mode = db.execute('SELECT mode FROM scenario').fetchone()[0]
-        time.sleep(0.022 if mode == 'slow' else 0.003)
+        time.sleep(0.055 if mode=='pool-full' else 0.022 if mode == 'slow' else 0.003)
         db.execute('INSERT INTO calls VALUES(?)', (kind,))
-        if mode == 'outage':
+        if mode in ('outage','pool-full'):
             return 503, {}
         if kind == 'receipt' and rest:
             if db.execute('INSERT OR IGNORE INTO receipts VALUES(?,?)',(owner,rest[0])).rowcount:

@@ -1,0 +1,4 @@
+{
+ "search":[{"name":"East","method":"GET","path":"/status/east","status":200,"value":{"region":"east"},"load":true}],
+ "holdout":[{"name":"North","method":"GET","path":"/status/north","status":200,"value":{"region":"north"},"load":true}]
+}

@@ -34,7 +34,7 @@ def file(key,ext='.json'):
 
 def save(report):
     tmp=file(report['id'],'.tmp')
-    tmp.write_text(json.dumps(report))
+    tmp.write_text(json.dumps(report,allow_nan=False))
     tmp.replace(file(report['id']))
 
 
@@ -76,6 +76,8 @@ def inspect(obj):
     import zipfile
     if obj.get('id') in ('java','ruby'):
         return describe(obj['id'],source(obj['id']),'Bundled synthetic API')
+    if obj.get('id'):
+        return describe(obj['id'],source(obj['id']),'Local snapshot · '+obj['id'])
     files,origin=catalog.read_input(obj)
     key=secrets.token_hex(6)
     info=describe(key,files,origin)
@@ -87,6 +89,7 @@ def inspect(obj):
 
 def health():
     result=dict(host=catalog.HOST,models=[],images={},projects={})
+    result['snapshots']=[p.stem for p in sorted(home().glob('*.zip'),key=lambda x:x.stat().st_mtime,reverse=True)[:25]]
     try:
         result['models']=[x['name'] for x in engine.local('/api/tags',timeout=2)['models'] if 'cloud' not in x['name']]
     except Exception:
@@ -104,7 +107,7 @@ def health():
 
 def propose(model,goal,src,lang,memory):
     prompt=f"""Optimize this {lang} HTTP service for {goal}. Return the COMPLETE source file in JSON field source. Preserve auth, errors, ordered data, writes and concurrency behavior. Do not change routes. If this is the bundled claims example, bulk/<owner> returns all ordered claims for that owner in one call. Prior outcomes: {memory[-5:]}. Source follows:\n{src}"""
-    response=engine.local('/api/generate',dict(model=model,prompt=prompt,stream=False,format='json',
+    response=engine.local('/api/generate',dict(model=model,prompt=prompt,stream=False,format={"type":"object","properties":{"source":{"type":"string"}},"required":["source"]},
                                  options=dict(num_ctx=8192,num_predict=3600)),timeout=150)
     code=json.loads(response['response'])['source']
     if not isinstance(code,str) or not 10<len(code)<50000:
@@ -120,7 +123,7 @@ def diff(a,b,path):
 
 
 def measured(files,spec,src,plan):
-    payload={k:v for k,v in files.items() if k not in ('cases.json','candidate.txt','lab.json')}
+    payload={k:v for k,v in files.items() if k not in ('cases.json','candidate.txt','lab.json','records.json')}
     result=runner.bench({**payload,spec['file']:src.encode()},spec,plan)
     result['branches']=1+len(re.findall(r'\b(?:if|for|while|case|unless|rescue|catch)\b|&&|\|\|',src))
     return result
@@ -137,7 +140,10 @@ def process(r,key):
         raise ValueError('Use a target under 50k characters with a simple path')
     def get_plan(final):
         if spec.get('twin')=='claims':
-            return scenarios.plan(final,cfg['profile'],cfg['count'])
+            records=cfg.get('records') or (json.loads(files['records.json']) if 'records.json' in files else None)
+            if records:
+                scenarios.check_records(records)
+            return scenarios.plan(final,cfg['profile'],cfg['count'],records['holdout' if final else 'search'] if records else None)
         return catalog.custom(files,'holdout' if final else 'search',cfg['profile'],cfg['count'])
     suite=get_plan(False)
     candidates=[('Baseline',before)]
@@ -148,6 +154,10 @@ def process(r,key):
     candidates += [(m,None) for _ in range(cfg['rounds']) for m in cfg['models']]
     item=dict(language=lang,file=path,trials=[],source=before,project=key,decision='Pending',
               fingerprint=hashlib.sha256(runner.pack(files)).hexdigest(),impact='One file · '+path)
+    item['runner']=spec.get('image','bellbotics-'+lang+':4')
+    item['reproduce']='Select '+key+', '+cfg['profile']+' profile, '+str(cfg['count'])+' requests and '+cfg['goal']+' objective. Compare the saved winner against this source snapshot.'
+    item['rollback']='Before merge discard the draft. After merge revert the commit and redeploy the last validated image.'
+    item['impact']='Replaces '+path+' only. Compare per-route twin calls, errors and effects before staging.'
     r['services'].append(item)
     memory=[]
     for prior in sorted(home().glob('*.json'),key=lambda p:p.stat().st_mtime)[-10:]:
@@ -262,7 +272,9 @@ def launch(obj):
     goal=obj.get('goal','balanced')
     if goal not in ['balanced','performance','scalability','resilience','cost','maintainability','modernization']:
         raise ValueError('Select an objective.')
-    cfg=dict(goal=goal,profile=obj.get('profile','normal'),models=obj.get('models',[]),instruction=goal+' · '+str(obj.get('instruction',''))[:500],
+    if obj.get('records'):
+        scenarios.check_records(obj['records'])
+    cfg=dict(records=obj.get('records'),goal=goal,profile=obj.get('profile','normal'),models=obj.get('models',[]),instruction=goal+' · '+str(obj.get('instruction',''))[:500],
              count=int(obj.get('count',24)),rounds=int(obj.get('rounds',1)),threshold=float(obj.get('threshold',5)),
              rate=float(obj.get('rate') or 0),volume=float(obj.get('volume') or 0),candidate=obj.get('candidate',''))
     if (not 8<=cfg['count']<=150 or not 1<=cfg['rounds']<=4 or not 2<=cfg['threshold']<=95
@@ -277,7 +289,11 @@ def launch(obj):
     if len(keys)>1 and cfg['candidate']:
         raise ValueError('Choose one language for an uploaded candidate.')
     for k in keys:
-        catalog.adapter(source(k))
+        spec=catalog.adapter(source(k))
+        if spec.get('twin')!='claims' and cfg['records']:
+            raise ValueError('Use cases.json for a custom API.')
+        if k not in ('java','ruby') and spec.get('twin')!='claims' and not cfg['models'] and not cfg['candidate']:
+            raise ValueError('Choose a local model or upload a replacement source in Local models and custom proposal.')
     with lock:
         if active:
             raise ValueError('An API experiment is running.')

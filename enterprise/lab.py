@@ -146,6 +146,26 @@ def health():
     return result
 
 
+SPECIALTIES = {
+    "java": "Inspect JVM allocations, collections and blocking calls in the Java service.",
+    "ruby": "Inspect Ruby allocations, enumeration, serialization and repeated Rails work.",
+    "database": "Reduce repeated queries or remote reads. Preserve transaction boundaries, ordering and isolation.",
+    "resilience": "Bound waits and preserve failures, idempotency, audit events and recovery. Never suppress an error.",
+}
+
+
+def directive(area, lang, turn, metric, task):
+    role = (
+        (lang, "database", "resilience")[turn % 3]
+        if area == "rotate"
+        else lang if area == "language" else area
+    )
+    evidence = {key: metric.get(key) for key in ("p95", "cpu", "memory", "rps", "downstream", "calls")}
+    return role, task + " " + SPECIALTIES[role] + " Current workload measurements: " + json.dumps(
+        evidence
+    )
+
+
 def propose(model, goal, src, lang, memory):
     prompt = f"""Optimize this {lang} HTTP service for {goal}. Return the COMPLETE source file in JSON field source. Preserve auth, errors, ordered data, writes and concurrency behavior. Do not change routes. If this is the bundled claims example, bulk/<owner> returns all ordered claims for that owner in one call. Prior outcomes: {memory[-5:]}. Source follows:\n{src}"""
     response = engine.local(
@@ -267,6 +287,7 @@ def process(r, key):
     best = before
     bestscore = 1
     baseline = None
+    turn = 0
     for idx, (name, src) in enumerate(candidates):
         if cancel.is_set():
             raise InterruptedError()
@@ -276,7 +297,13 @@ def process(r, key):
         save(r)
         try:
             if src is None:
-                src = propose(name, cfg["instruction"], best, lang, memory)
+                leader = item["trials"][t["parent"]]["metrics"]
+                role, task = directive(
+                    cfg.get("specialty", "rotate"), lang, turn, leader, cfg["instruction"]
+                )
+                t["specialty"] = role
+                turn += 1
+                src = propose(name, task, best, lang, memory)
             if src.strip() in seen:
                 raise ValueError("Duplicate proposal")
             seen.add(src.strip())
@@ -296,6 +323,8 @@ def process(r, key):
                 value = recipes.score(metric, baseline, cfg["goal"])
                 t.update(score=round(value, 4), decision="Passed · no improvement")
                 if value < bestscore * 0.98 and name != "Negative control · drops records":
+                    if "best" in item:
+                        item["trials"][item["best"]]["decision"] = "Superseded"
                     bestscore = value
                     best = src
                     item["best"] = idx
@@ -304,7 +333,15 @@ def process(r, key):
             t["decision"] = "Rejected · " + str(exc)[:650]
             if not idx:
                 raise
-        memory.append(name + " " + t["decision"])
+        memory.append(
+            name
+            + " "
+            + t.get("specialty", "")
+            + " "
+            + t["decision"]
+            + " score "
+            + str(t.get("score", "none"))
+        )
         save(r)
     if not item.get("best"):
         item["decision"] = "Keep baseline"
@@ -331,7 +368,7 @@ def process(r, key):
             item["saved"] = round(
                 (base["cpu"] - after["cpu"]) * cfg["volume"] * cfg["rate"] / 3600000, 2
             )
-            # Alternative deployments must never be added together.
+
     item["trials"][item["best"]]["decision"] = item["decision"]
 
 
@@ -390,6 +427,7 @@ def launch(obj):
         goal=goal,
         profile=obj.get("profile", "normal"),
         models=obj.get("models", []),
+        specialty=obj.get("specialty", "rotate"),
         instruction=goal + " · " + str(obj.get("instruction", ""))[:500],
         count=int(obj.get("count", 24)),
         rounds=int(obj.get("rounds", 1)),
@@ -399,7 +437,8 @@ def launch(obj):
         candidate=obj.get("candidate", ""),
     )
     if (
-        not 8 <= cfg["count"] <= 150
+        cfg["specialty"] not in ("rotate", "language", "database", "resilience")
+        or not 8 <= cfg["count"] <= 150
         or not 1 <= cfg["rounds"] <= 4
         or not 2 <= cfg["threshold"] <= 95
         or not 0 <= cfg["rate"] <= 10000

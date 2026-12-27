@@ -35,6 +35,12 @@ class APILab(unittest.TestCase):
             ["main.rb"],
         )
 
+    def test_model_rotation(self):
+        for lang in ["java", "ruby"]:
+            roles = [lab.directive("rotate", lang, i, {"p95": 123}, "speed") for i in range(3)]
+            self.assertEqual([row[0] for row in roles], [lang, "database", "resilience"])
+            self.assertTrue(all("123" in row[1] for row in roles))
+
     def test_monorepo(self):
         archive = base64.b64encode(
             self.archive(["project/services/a/main.rb", "project/other/file.java"])

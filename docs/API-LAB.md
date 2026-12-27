@@ -18,6 +18,10 @@ The two reference services use the same [OpenAPI document](../enterprise/openapi
 - Custom cases use search and holdout arrays of 1–60 cases. Each includes name, relative path, method, status and expected JSON value. Optional headers are synthetic strings and body is a serialized request string. Mark at least one GET per group with load=true. Use disjoint request inputs. OpenAPI JSON must list the methods, path templates and exact response codes. The lab verifies these declarations plus application/json, status and exact response values, including ordering and types. It does not implement every OpenAPI or JSON Schema feature. Custom services must implement additional database invariants, event and log checks in their own suite. The twin audit gate only applies to the built-in claims protocol.
 - The target code, candidate, support files and tests run in fresh containers. cases.json and records.json are held by the host. When importing bundled reference projects, keep twin set to claims only for compatible implementations. Slow profile delays only the built-in dependency.
 
+## Optional model rounds
+
+The language, database and resilience roles are distinct instructions within the same sequential search. Each model receives the current leading source, aggregate measurements and recent trial decisions. No holdout answer is sent. Choose rotate and three rounds with one model to run all three roles. Each round uses one generation per selected model per service, with at most three models and four rounds. Models propose one replacement file at a time. The deterministic negative control and batched implementation run first on bundled projects. These controls do not require AI.
+
 ## Decisions and evidence
 
 | Objective | Lower is better |

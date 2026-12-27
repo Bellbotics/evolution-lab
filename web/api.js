@@ -200,7 +200,7 @@ function arena(s) {
    s.trials.map((t, i) => [
      i,
      i ? t.parent : "—",
-     esc(t.name),
+     esc(t.name) + (t.specialty ? " · " + esc(t.specialty) : ""),
      fmt(t.metrics?.p95),
      fmt(t.score),
      tag(t.decision, t.decision.startsWith("Rejected") ? "warn" : "neutral"),
@@ -241,6 +241,7 @@ function compatibility(s) {
 }
 function review(s, i) {
   return `<article><h3>${esc(language(s))} · ${esc(s.file)}</h3><p>${esc(s.decision)}. ${current.evidence ? "Read-only recording. Run locally to generate a patch." : "Reproduce against representative traffic. Check changes to dependencies, authorization and writes before adopting."}</p>
+ ${s.reproduce ? "<details><summary>Impact and reproduction</summary><p>" + esc(s.origin) + " · " + esc(s.runner) + "</p><p>" + esc(s.impact) + "</p><p>" + esc(s.reproduce) + "</p><p>" + esc(s.rollback) + "</p></details>" : ""}
  ${
    s.patch
      ? `<div class="row"><button data-action="patch" data-i="${i}">Git patch ↓</button><button data-action="source" data-i="${i}">Save source ↓</button><button data-action="draft" data-i="${i}" class="dark" ${current.status !== "complete" ? "disabled" : ""}>Draft PR</button></div>
@@ -478,10 +479,18 @@ submit("options", async () => {
     projects = k === "both" ? ["java", "ruby"] : [k === "imported" ? snapshot.id : k];
   const models = Array.from($("models").querySelectorAll(":checked"), (x) => x.value);
   const data = Object.fromEntries(
-    ["name", "goal", "profile", "count", "threshold", "volume", "rate", "rounds", "instruction"].map((k) => [
-      k,
-      val(k),
-    ]),
+    [
+      "name",
+      "goal",
+      "profile",
+      "count",
+      "threshold",
+      "volume",
+      "rate",
+      "rounds",
+      "instruction",
+      "specialty",
+    ].map((k) => [k, val(k)]),
   );
   const records = $("records").files[0];
   if (records) {

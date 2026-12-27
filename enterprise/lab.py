@@ -376,15 +376,14 @@ def process(r, key, prepared=None):
         )
         save(r)
     if not item.get("best"):
-        if len(candidates) == 1:
-            if cancel.is_set():
-                raise InterruptedError()
-            r["phase"] = "Baseline · reserved replay"
-            save(r)
-            reserved = measured(files, spec, before, get_plan(True))
-            item["reservedBaseline"] = reserved
-            if not reserved["passed"]:
-                raise ValueError("Baseline failed reserved replay.")
+        if cancel.is_set():
+            raise InterruptedError()
+        r["phase"] = "Baseline · reserved replay"
+        save(r)
+        reserved = measured(files, spec, before, get_plan(True))
+        item["reservedBaseline"] = reserved
+        if not reserved["passed"]:
+            raise ValueError("Baseline failed reserved replay.")
         item["decision"] = "Baseline verified" if len(candidates) == 1 else "Keep baseline"
         return
     hold = get_plan(True)

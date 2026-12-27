@@ -141,6 +141,20 @@ class APILab(unittest.TestCase):
         with self.assertRaises(ValueError):
             lab.read("../x")
 
+    def test_equal_speed_rechecks_retained_baseline(self):
+        r = dict(
+            id="b" * 12, services=[], reviews=0,
+            config=dict(count=12, models=[], rounds=1, goal="performance", profile="normal"),
+        )
+        with patch.object(lab, "measured", return_value=dict(passed=True, checks=[], p95=10)) as measure:
+            lab.process(r, "ruby")
+        item = r["services"][0]
+        self.assertEqual("Keep baseline", item["decision"])
+        self.assertTrue(item["reservedBaseline"]["passed"])
+        self.assertNotIn("winner", item)
+        self.assertEqual(measure.call_args.args[2], item["source"])
+        self.assertNotEqual(measure.call_args.args[3]["checks"], measure.call_args_list[0].args[3]["checks"])
+
     def test_holdout_blocks(self):
         def simulated(files, spec, code, plan):
             baseline = "bulk/" not in code

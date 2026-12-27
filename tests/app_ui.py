@@ -84,7 +84,12 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
             assert s["trials"][0]["metrics"]["passed"]
             assert not s["trials"][1]["metrics"]["passed"]
             assert s["trials"][2]["metrics"]["passed"]
-            assert all(m["passed"] for m in s["holdout"])
+            if s["decision"] == "Keep baseline":
+                assert "best" not in s and "winner" not in s
+                assert s["trials"][2]["decision"] == "Passed · no improvement"
+                assert s["reservedBaseline"]["passed"]
+            else:
+                assert len(s["holdout"]) == 2 and all(m["passed"] for m in s["holdout"])
         click("Review")
         if r["reviews"]:
             click("Draft PR")

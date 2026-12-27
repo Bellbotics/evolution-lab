@@ -1,0 +1,1 @@
+{"language":"java","file":"Claims.java","port":8080,"start":["sh","-ec","javac -cp '/libs/*' -d . Claims.java && exec java -Xmx256m -cp '.:/libs/*' lab.Claims"],"tests":["javac","-cp","/libs/*","-d",".","Claims.java"],"twin":"claims"}

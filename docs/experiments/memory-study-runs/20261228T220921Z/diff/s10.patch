@@ -1,0 +1,58 @@
+diff --git a/src/name/fraser/neil/plaintext/diff_match_patch.java b/src/name/fraser/neil/plaintext/diff_match_patch.java
+index 9d07867..ed1102d 100644
+--- a/src/name/fraser/neil/plaintext/diff_match_patch.java
++++ b/src/name/fraser/neil/plaintext/diff_match_patch.java
+@@ -1831,7 +1831,9 @@ public class diff_match_patch {
+     // text2 (postpatch_text). We recreate the patches one by one to determine
+     // context info.
+     String prepatch_text = text1;
+-    String postpatch_text = text1;
++    // Keep edits local to this call. Snapshot only at patch boundaries, so
++    // context searches still see the text before the current patch.
++    StringBuilder postpatch_text = null;
+     for (Diff aDiff : diffs) {
+       if (patch.diffs.isEmpty() && aDiff.operation != Operation.EQUAL) {
+         // A new patch starts here.
+@@ -1843,14 +1845,29 @@ public class diff_match_patch {
+       case INSERT:
+         patch.diffs.add(aDiff);
+         patch.length2 += aDiff.text.length();
+-        postpatch_text = postpatch_text.substring(0, char_count2)
+-            + aDiff.text + postpatch_text.substring(char_count2);
++        if (postpatch_text == null) {
++          postpatch_text = new StringBuilder(text1);
++        }
++        if (char_count2 < 0 || char_count2 > postpatch_text.length()) {
++          // Preserve substring's exception for malformed diff sequences.
++          postpatch_text.toString().substring(0, char_count2);
++        }
++        postpatch_text.insert(char_count2, aDiff.text);
+         break;
+       case DELETE:
+         patch.length1 += aDiff.text.length();
+         patch.diffs.add(aDiff);
+-        postpatch_text = postpatch_text.substring(0, char_count2)
+-            + postpatch_text.substring(char_count2 + aDiff.text.length());
++        if (postpatch_text == null) {
++          postpatch_text = new StringBuilder(text1);
++        }
++        int end = char_count2 + aDiff.text.length();
++        if (char_count2 < 0 || end < char_count2 || end > postpatch_text.length()) {
++          // StringBuilder.delete would silently truncate an oversized range.
++          String current = postpatch_text.toString();
++          current.substring(0, char_count2);
++          current.substring(end);
++        }
++        postpatch_text.delete(char_count2, end);
+         break;
+       case EQUAL:
+         if (aDiff.text.length() <= 2 * Patch_Margin
+@@ -1871,7 +1888,7 @@ public class diff_match_patch {
+             // https://github.com/google/diff-match-patch/wiki/Unidiff
+             // Update prepatch text & pos to reflect the application of the
+             // just completed patch.
+-            prepatch_text = postpatch_text;
++            prepatch_text = postpatch_text.toString();
+             char_count1 = char_count2;
+           }
+         }

@@ -1,0 +1,186 @@
+[
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 4.8575,
+   "protected": {
+    "/delta-0.bin": 2.9605
+   },
+   "repeats": [
+    3.931,
+    5.784
+   ]
+  },
+  "candidate": {
+   "p95": 5.2255,
+   "protected": {
+    "/delta-0.bin": 1.815
+   },
+   "repeats": [
+    4.01,
+    6.441
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 3.5955,
+   "protected": {
+    "/delta-0.bin": 2.3395
+   },
+   "repeats": [
+    3.127,
+    4.064
+   ]
+  },
+  "candidate": {
+   "p95": 4.934,
+   "protected": {
+    "/delta-0.bin": 4.8165
+   },
+   "repeats": [
+    4.102,
+    5.766
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 4.165,
+   "protected": {
+    "/delta-0.bin": 2.388
+   },
+   "repeats": [
+    4.99,
+    3.34
+   ]
+  },
+  "candidate": {
+   "p95": 4.641,
+   "protected": {
+    "/delta-0.bin": 4.382
+   },
+   "repeats": [
+    6.071,
+    3.211
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 3.498,
+   "protected": {
+    "/delta-0.bin": 1.815
+   },
+   "repeats": [
+    3.778,
+    3.218
+   ]
+  },
+  "candidate": {
+   "p95": 6.3795,
+   "protected": {
+    "/delta-0.bin": 1.2229999999999999
+   },
+   "repeats": [
+    6.533,
+    6.226
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 3.741,
+   "protected": {
+    "/delta-0.bin": 3.1605
+   },
+   "repeats": [
+    3.377,
+    4.105
+   ]
+  },
+  "candidate": {
+   "p95": 6.2025,
+   "protected": {
+    "/delta-0.bin": 2.8440000000000003
+   },
+   "repeats": [
+    4.016,
+    8.389
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 3.2249999999999996,
+   "protected": {
+    "/delta-0.bin": 2.3265000000000002
+   },
+   "repeats": [
+    3.03,
+    3.42
+   ]
+  },
+  "candidate": {
+   "p95": 4.633,
+   "protected": {
+    "/delta-0.bin": 3.4775
+   },
+   "repeats": [
+    4.892,
+    4.374
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 3.3525,
+   "protected": {
+    "/delta-0.bin": 1.8765
+   },
+   "repeats": [
+    3.155,
+    3.55
+   ]
+  },
+  "candidate": {
+   "p95": 3.7880000000000003,
+   "protected": {
+    "/delta-0.bin": 2.2815
+   },
+   "repeats": [
+    3.057,
+    4.519
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 3.3125,
+   "protected": {
+    "/delta-0.bin": 1.967
+   },
+   "repeats": [
+    2.681,
+    3.944
+   ]
+  },
+  "candidate": {
+   "p95": 3.3395,
+   "protected": {
+    "/delta-0.bin": 1.3755000000000002
+   },
+   "repeats": [
+    2.83,
+    3.849
+   ]
+  }
+ }
+]

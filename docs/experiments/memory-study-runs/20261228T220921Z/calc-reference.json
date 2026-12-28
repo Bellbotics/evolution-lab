@@ -1,0 +1,173 @@
+{
+  "machine": "aarch64",
+  "java": "openjdk version \"21.0.7\" 2025-04-15 LTS\nOpenJDK Runtime Environment Temurin-21.0.7+6 (build 21.0.7+6-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.7+6 (build 21.0.7+6-LTS, mixed mode, sharing)\n",
+  "oracle": "33aca69af715f2e3520ad9fb3b68cb72ebb5123c7593d1e8b0dfeae08840f1d8",
+  "fixtures": {
+    "discovery": {
+      "original": {
+        "/linear-0.bin": [
+          770,
+          "d2cfa7b7648c98de9acc5270753b82e9fcdaf3de12daaa3b2baf82bd56be234a"
+        ],
+        "/linear-1.bin": [
+          7440,
+          "361a6dbce8445a9a8b09300c9a97c0e8ffede6050a4528691e69f9f69c726287"
+        ],
+        "/linear-2.bin": [
+          9937,
+          "b26a3d85df4b65e9ed1f0e4ac511f22eed3c800b1c8abb747e3974f74e393bc7"
+        ],
+        "/trig-0.bin": [
+          7702,
+          "db03b5916fe6f18c71ec273a9ae137d4473c0b5ea318507f4ee1c2459f241340"
+        ],
+        "/trig-1.bin": [
+          11515,
+          "81e5979e2759ce69083a2b1773eaa35dc94754b58e44182a1e977074e059ad5e"
+        ],
+        "/trig-2.bin": [
+          15408,
+          "5dafb8ca153b4fd1663da495a202281fb74fd1eae2db80e9708fc9490d17cef2"
+        ],
+        "/powers-0.bin": [
+          7584,
+          "dce78fab7f36fde7cf827bdfc3ebac5410701b27c8416a496b3032be262610cd"
+        ],
+        "/powers-1.bin": [
+          11337,
+          "033dc883c7f5411e2c76da7763014c8a7f527e1bdb00ddb3c1041055728ce4f4"
+        ],
+        "/powers-2.bin": [
+          15204,
+          "dae4dcf6ee2546349348e59e9fcf48fef3fcb08af5d02fce0d22fa4f8d2f662a"
+        ]
+      },
+      "local": {
+        "/linear-0.bin": [
+          770,
+          "d2cfa7b7648c98de9acc5270753b82e9fcdaf3de12daaa3b2baf82bd56be234a"
+        ],
+        "/linear-1.bin": [
+          7440,
+          "361a6dbce8445a9a8b09300c9a97c0e8ffede6050a4528691e69f9f69c726287"
+        ],
+        "/linear-2.bin": [
+          9937,
+          "b26a3d85df4b65e9ed1f0e4ac511f22eed3c800b1c8abb747e3974f74e393bc7"
+        ],
+        "/trig-0.bin": [
+          7706,
+          "2d4a1ca69c293a5595443c2ebcf248e3d5d4c7cba33ad883f718e4a81c0dce7d"
+        ],
+        "/trig-1.bin": [
+          11515,
+          "2e059767597398653295d921c45dadd53b0c40a3075060c1df21bd4a9db94a39"
+        ],
+        "/trig-2.bin": [
+          15403,
+          "f21d28c2b2614d1fb6368fc214ea4eff342ae4d5ca1e0267d94b886c8674ca56"
+        ],
+        "/powers-0.bin": [
+          7584,
+          "dce78fab7f36fde7cf827bdfc3ebac5410701b27c8416a496b3032be262610cd"
+        ],
+        "/powers-1.bin": [
+          11337,
+          "033dc883c7f5411e2c76da7763014c8a7f527e1bdb00ddb3c1041055728ce4f4"
+        ],
+        "/powers-2.bin": [
+          15204,
+          "dae4dcf6ee2546349348e59e9fcf48fef3fcb08af5d02fce0d22fa4f8d2f662a"
+        ]
+      },
+      "changed": [
+        "/trig-0.bin",
+        "/trig-1.bin",
+        "/trig-2.bin"
+      ]
+    },
+    "holdout": {
+      "original": {
+        "/linear-0.bin": [
+          780,
+          "feccbfc0cde689ed35666b30516d84fb5ed289e70ebf31c1e43a5238e1bca8ed"
+        ],
+        "/linear-1.bin": [
+          11327,
+          "a449873745e454930a97facb966c906c1a44064c6dd4720dd745684069e0d187"
+        ],
+        "/linear-2.bin": [
+          15153,
+          "633d1194726dbd3f52b536b5b05e45285c87c5218944ba0edbc7e05e007dfca0"
+        ],
+        "/trig-0.bin": [
+          11749,
+          "776e4f31d03c14096f0319767336c13560c95197b8dc60efeea537f3b9091bbb"
+        ],
+        "/trig-1.bin": [
+          17566,
+          "6e02f47276f23d3e23e3811605ffe30cfc72cd46de941b8c2fc379253f35bebc"
+        ],
+        "/trig-2.bin": [
+          23464,
+          "1a119501e0493f530a32883642ad2a29a86ff284f9b79d4020bc39e3f5bfb0a5"
+        ],
+        "/powers-0.bin": [
+          11608,
+          "485fc8f2aaa552a50632db58afccb041ddbb8cd6414ead212748a667640831e5"
+        ],
+        "/powers-1.bin": [
+          17314,
+          "6b51e17e8416007a547bc1502b62baaf2ae6833adf0d4f5ef3ecea85d6e1d5c0"
+        ],
+        "/powers-2.bin": [
+          23100,
+          "43f43eb3cb5f722de6571250022ce80edc6a3034c4856a5d13d61ee43f8232d7"
+        ]
+      },
+      "local": {
+        "/linear-0.bin": [
+          780,
+          "feccbfc0cde689ed35666b30516d84fb5ed289e70ebf31c1e43a5238e1bca8ed"
+        ],
+        "/linear-1.bin": [
+          11327,
+          "a449873745e454930a97facb966c906c1a44064c6dd4720dd745684069e0d187"
+        ],
+        "/linear-2.bin": [
+          15153,
+          "633d1194726dbd3f52b536b5b05e45285c87c5218944ba0edbc7e05e007dfca0"
+        ],
+        "/trig-0.bin": [
+          11748,
+          "8a6b3ead80b858f950d59e166857ef678b9238871ea8bcd939033be1cf74c528"
+        ],
+        "/trig-1.bin": [
+          17565,
+          "a2327ff96d58c5e9c1951f52976b5547aff29cc63a2746bcb06c2ba78b3ade9d"
+        ],
+        "/trig-2.bin": [
+          23459,
+          "48c6299f2b0bcbb14b0c8322678b59db615496cc147f0d59f336340e21c4659a"
+        ],
+        "/powers-0.bin": [
+          11608,
+          "485fc8f2aaa552a50632db58afccb041ddbb8cd6414ead212748a667640831e5"
+        ],
+        "/powers-1.bin": [
+          17314,
+          "6b51e17e8416007a547bc1502b62baaf2ae6833adf0d4f5ef3ecea85d6e1d5c0"
+        ],
+        "/powers-2.bin": [
+          23100,
+          "43f43eb3cb5f722de6571250022ce80edc6a3034c4856a5d13d61ee43f8232d7"
+        ]
+      },
+      "changed": [
+        "/trig-0.bin",
+        "/trig-1.bin",
+        "/trig-2.bin"
+      ]
+    }
+  }
+}

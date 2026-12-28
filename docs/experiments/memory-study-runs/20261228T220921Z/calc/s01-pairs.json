@@ -1,0 +1,186 @@
+[
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 8.661999999999999,
+   "protected": {
+    "/linear-0.bin": 6.1160000000000005
+   },
+   "repeats": [
+    9.655,
+    7.669
+   ]
+  },
+  "candidate": {
+   "p95": 5.3165,
+   "protected": {
+    "/linear-0.bin": 3.834
+   },
+   "repeats": [
+    5.073,
+    5.56
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 7.198499999999999,
+   "protected": {
+    "/linear-0.bin": 2.964
+   },
+   "repeats": [
+    8.088,
+    6.309
+   ]
+  },
+  "candidate": {
+   "p95": 5.5895,
+   "protected": {
+    "/linear-0.bin": 1.978
+   },
+   "repeats": [
+    5.939,
+    5.24
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 7.4975,
+   "protected": {
+    "/linear-0.bin": 4.9595
+   },
+   "repeats": [
+    6.388,
+    8.607
+   ]
+  },
+  "candidate": {
+   "p95": 5.489000000000001,
+   "protected": {
+    "/linear-0.bin": 2.8565
+   },
+   "repeats": [
+    5.421,
+    5.557
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 8.881,
+   "protected": {
+    "/linear-0.bin": 3.3230000000000004
+   },
+   "repeats": [
+    7.968,
+    9.794
+   ]
+  },
+  "candidate": {
+   "p95": 5.184,
+   "protected": {
+    "/linear-0.bin": 3.075
+   },
+   "repeats": [
+    4.958,
+    5.41
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 7.047499999999999,
+   "protected": {
+    "/linear-0.bin": 3.0855
+   },
+   "repeats": [
+    7.348,
+    6.747
+   ]
+  },
+  "candidate": {
+   "p95": 4.496,
+   "protected": {
+    "/linear-0.bin": 2.4435000000000002
+   },
+   "repeats": [
+    4.141,
+    4.851
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 7.555,
+   "protected": {
+    "/linear-0.bin": 3.0469999999999997
+   },
+   "repeats": [
+    7.203,
+    7.907
+   ]
+  },
+  "candidate": {
+   "p95": 6.2285,
+   "protected": {
+    "/linear-0.bin": 2.4299999999999997
+   },
+   "repeats": [
+    6.243,
+    6.214
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 9.344000000000001,
+   "protected": {
+    "/linear-0.bin": 2.136
+   },
+   "repeats": [
+    9.712,
+    8.976
+   ]
+  },
+  "candidate": {
+   "p95": 5.323499999999999,
+   "protected": {
+    "/linear-0.bin": 3.193
+   },
+   "repeats": [
+    5.568,
+    5.079
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 6.9465,
+   "protected": {
+    "/linear-0.bin": 3.6925
+   },
+   "repeats": [
+    6.746,
+    7.147
+   ]
+  },
+  "candidate": {
+   "p95": 5.013999999999999,
+   "protected": {
+    "/linear-0.bin": 2.6195000000000004
+   },
+   "repeats": [
+    4.694,
+    5.334
+   ]
+  }
+ }
+]

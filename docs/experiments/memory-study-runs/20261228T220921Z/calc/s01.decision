@@ -1,0 +1,7 @@
+{
+ "files": [
+  "src/main/java/net/objecthunter/exp4j/shuntingyard/ShuntingYard.java"
+ ],
+ "decision": "submit",
+ "patch": "18615e936c76b7abcf6887364527e9021fcedd73fb9dcfdb4745873d35628470"
+}

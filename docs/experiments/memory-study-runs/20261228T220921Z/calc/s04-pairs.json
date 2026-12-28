@@ -1,0 +1,186 @@
+[
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 8.991,
+   "protected": {
+    "/linear-0.bin": 3.7995
+   },
+   "repeats": [
+    9.564,
+    8.418
+   ]
+  },
+  "candidate": {
+   "p95": 5.29,
+   "protected": {
+    "/linear-0.bin": 3.7855
+   },
+   "repeats": [
+    5.982,
+    4.598
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 7.232,
+   "protected": {
+    "/linear-0.bin": 3.4894999999999996
+   },
+   "repeats": [
+    7.424,
+    7.04
+   ]
+  },
+  "candidate": {
+   "p95": 6.2995,
+   "protected": {
+    "/linear-0.bin": 2.4665
+   },
+   "repeats": [
+    6.703,
+    5.896
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 9.5655,
+   "protected": {
+    "/linear-0.bin": 2.8965
+   },
+   "repeats": [
+    9.916,
+    9.215
+   ]
+  },
+  "candidate": {
+   "p95": 4.948499999999999,
+   "protected": {
+    "/linear-0.bin": 4.375
+   },
+   "repeats": [
+    5.252,
+    4.645
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 7.804,
+   "protected": {
+    "/linear-0.bin": 3.1105
+   },
+   "repeats": [
+    8.343,
+    7.265
+   ]
+  },
+  "candidate": {
+   "p95": 5.1975,
+   "protected": {
+    "/linear-0.bin": 2.654
+   },
+   "repeats": [
+    4.667,
+    5.728
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 7.6075,
+   "protected": {
+    "/linear-0.bin": 2.901
+   },
+   "repeats": [
+    7.754,
+    7.461
+   ]
+  },
+  "candidate": {
+   "p95": 4.5985,
+   "protected": {
+    "/linear-0.bin": 4.3155
+   },
+   "repeats": [
+    4.465,
+    4.732
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 8.434000000000001,
+   "protected": {
+    "/linear-0.bin": 3.293
+   },
+   "repeats": [
+    8.853,
+    8.015
+   ]
+  },
+  "candidate": {
+   "p95": 5.201499999999999,
+   "protected": {
+    "/linear-0.bin": 1.9489999999999998
+   },
+   "repeats": [
+    5.518,
+    4.885
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 7.9239999999999995,
+   "protected": {
+    "/linear-0.bin": 2.9290000000000003
+   },
+   "repeats": [
+    7.668,
+    8.18
+   ]
+  },
+  "candidate": {
+   "p95": 4.1674999999999995,
+   "protected": {
+    "/linear-0.bin": 1.9895
+   },
+   "repeats": [
+    4.77,
+    3.565
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 7.7785,
+   "protected": {
+    "/linear-0.bin": 3.3754999999999997
+   },
+   "repeats": [
+    7.513,
+    8.044
+   ]
+  },
+  "candidate": {
+   "p95": 4.5775,
+   "protected": {
+    "/linear-0.bin": 2.4459999999999997
+   },
+   "repeats": [
+    4.643,
+    4.512
+   ]
+  }
+ }
+]

@@ -1,0 +1,7 @@
+{
+ "files": [
+  "src/name/fraser/neil/plaintext/diff_match_patch.java"
+ ],
+ "decision": "submit",
+ "patch": "e4d59013ac315e6806d3b86025f74e6a9c205a143195e6456e9943c431f1d1af"
+}

@@ -1,0 +1,36 @@
+diff --git a/src/main/java/com/google/zxing/common/BitMatrix.java b/src/main/java/com/google/zxing/common/BitMatrix.java
+index d3f2175..0e83c71 100644
+--- a/src/main/java/com/google/zxing/common/BitMatrix.java
++++ b/src/main/java/com/google/zxing/common/BitMatrix.java
+@@ -249,10 +249,27 @@ public final class BitMatrix implements Cloneable {
+     if (bottom > this.height || right > this.width) {
+       throw new IllegalArgumentException("The region must fit inside the matrix");
+     }
+-    for (int y = top; y < bottom; y++) {
+-      int offset = y * rowSize;
+-      for (int x = left; x < right; x++) {
+-        bits[offset + (x / 32)] |= 1 << (x & 0x1f);
++    if (right <= left) {
++      // Preserve the empty horizontal range when left + width overflows.
++      return;
++    }
++    int firstWord = left / 32;
++    int lastWord = (right - 1) / 32;
++    int firstMask = -1 << (left & 31);
++    int lastMask = -1 >>> (31 - ((right - 1) & 31));
++    if (firstWord == lastWord) {
++      int mask = firstMask & lastMask;
++      for (int y = top; y < bottom; y++) {
++        bits[y * rowSize + firstWord] |= mask;
++      }
++    } else {
++      for (int y = top; y < bottom; y++) {
++        int offset = y * rowSize;
++        bits[offset + firstWord] |= firstMask;
++        for (int word = firstWord + 1; word < lastWord; word++) {
++          bits[offset + word] = -1;
++        }
++        bits[offset + lastWord] |= lastMask;
+       }
+     }
+   }

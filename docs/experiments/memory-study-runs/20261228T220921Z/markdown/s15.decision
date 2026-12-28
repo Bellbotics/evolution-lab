@@ -1,0 +1,7 @@
+{
+ "files": [
+  "src/main/java/org/commonmark/parser/SourceLines.java"
+ ],
+ "decision": "submit",
+ "patch": "55dbc2d3e70b5ad23b1b711b2537b456e6ada3b1bfaaf48b55b05ba4fd323517"
+}

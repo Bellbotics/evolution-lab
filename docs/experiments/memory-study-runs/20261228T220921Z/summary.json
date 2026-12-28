@@ -1,0 +1,1250 @@
+{
+ "projects": {
+  "calc": {
+   "control": {
+    "blocks": [
+     [
+      1,
+      "BAAB",
+      9.0895,
+      9.435,
+      -3.8011
+     ],
+     [
+      2,
+      "ABBA",
+      8.1785,
+      9.184,
+      -12.2944
+     ],
+     [
+      3,
+      "ABBA",
+      7.2805,
+      7.3695,
+      -1.2224
+     ],
+     [
+      4,
+      "BAAB",
+      7.4045,
+      7.69,
+      -3.8558
+     ],
+     [
+      5,
+      "ABBA",
+      8.343,
+      6.949,
+      16.7086
+     ],
+     [
+      6,
+      "BAAB",
+      8.583,
+      6.829,
+      20.4357
+     ],
+     [
+      7,
+      "ABBA",
+      7.16,
+      7.3635,
+      -2.8422
+     ],
+     [
+      8,
+      "BAAB",
+      6.9445,
+      7.209,
+      -3.8088
+     ]
+    ],
+    "median": -3.321633969885431,
+    "mad": 1.3166599368172383,
+    "protectedRatio": 0.8138389120190401,
+    "passed": false,
+    "p": 0.96484375,
+    "adjusted": 1
+   },
+   "stable": true,
+   "sessions": {
+    "s02": {
+     "files": [
+      "src/main/java/net/objecthunter/exp4j/shuntingyard/ShuntingYard.java"
+     ],
+     "decision": "submit",
+     "patch": "28713197277b4fa028e075f740a356bca9491817122d23fc89981b8dea1d6b33",
+     "arm": "A",
+     "repetition": 1,
+     "exit": 0,
+     "successful": 310,
+     "skipped": 1,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "timing": {
+      "blocks": [
+       [
+        1,
+        "BAAB",
+        8.712,
+        6.4455,
+        26.0158
+       ],
+       [
+        2,
+        "ABBA",
+        9.1785,
+        5.7325,
+        37.5443
+       ],
+       [
+        3,
+        "ABBA",
+        8.0625,
+        6.016,
+        25.3829
+       ],
+       [
+        4,
+        "BAAB",
+        8.346,
+        6.3595,
+        23.8018
+       ],
+       [
+        5,
+        "ABBA",
+        9.5255,
+        7.0925,
+        25.542
+       ],
+       [
+        6,
+        "BAAB",
+        6.844,
+        5.37,
+        21.5371
+       ],
+       [
+        7,
+        "ABBA",
+        8.34,
+        6.2435,
+        25.1379
+       ],
+       [
+        8,
+        "BAAB",
+        8.211,
+        4.5445,
+        44.6535
+       ]
+      ],
+      "median": 25.462456018707844,
+      "mad": 1.1070094943289526,
+      "protectedRatio": 0.9712508993189611,
+      "passed": true,
+      "p": 0.00390625,
+      "adjusted": 0.015625
+     },
+     "accepted": true
+    },
+    "s01": {
+     "files": [
+      "src/main/java/net/objecthunter/exp4j/shuntingyard/ShuntingYard.java"
+     ],
+     "decision": "submit",
+     "patch": "18615e936c76b7abcf6887364527e9021fcedd73fb9dcfdb4745873d35628470",
+     "arm": "B",
+     "repetition": 1,
+     "exit": 0,
+     "successful": 310,
+     "skipped": 1,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "timing": {
+      "blocks": [
+       [
+        1,
+        "BAAB",
+        8.662,
+        5.3165,
+        38.6227
+       ],
+       [
+        2,
+        "ABBA",
+        7.1985,
+        5.5895,
+        22.3519
+       ],
+       [
+        3,
+        "ABBA",
+        7.4975,
+        5.489,
+        26.7889
+       ],
+       [
+        4,
+        "BAAB",
+        8.881,
+        5.184,
+        41.6282
+       ],
+       [
+        5,
+        "ABBA",
+        7.0475,
+        4.496,
+        36.2043
+       ],
+       [
+        6,
+        "BAAB",
+        7.555,
+        6.2285,
+        17.5579
+       ],
+       [
+        7,
+        "ABBA",
+        9.344,
+        5.3235,
+        43.0276
+       ],
+       [
+        8,
+        "BAAB",
+        6.9465,
+        5.014,
+        27.8198
+       ]
+      ],
+      "median": 32.012046562631795,
+      "mad": 8.113410911966724,
+      "protectedRatio": 0.750670481658646,
+      "passed": true,
+      "p": 0.00390625,
+      "adjusted": 0.015625
+     },
+     "accepted": true
+    },
+    "s04": {
+     "files": [
+      "src/main/java/net/objecthunter/exp4j/shuntingyard/ShuntingYard.java"
+     ],
+     "decision": "submit",
+     "patch": "08cc97b889256f4c67893ddf3d8892286e6caa39c7189ee547686ed8f49b1b12",
+     "arm": "A",
+     "repetition": 2,
+     "exit": 0,
+     "successful": 310,
+     "skipped": 1,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "timing": {
+      "blocks": [
+       [
+        1,
+        "BAAB",
+        8.991,
+        5.29,
+        41.1634
+       ],
+       [
+        2,
+        "ABBA",
+        7.232,
+        6.2995,
+        12.8941
+       ],
+       [
+        3,
+        "ABBA",
+        9.5655,
+        4.9485,
+        48.2672
+       ],
+       [
+        4,
+        "BAAB",
+        7.804,
+        5.1975,
+        33.3995
+       ],
+       [
+        5,
+        "ABBA",
+        7.6075,
+        4.5985,
+        39.5531
+       ],
+       [
+        6,
+        "BAAB",
+        8.434,
+        5.2015,
+        38.327
+       ],
+       [
+        7,
+        "ABBA",
+        7.924,
+        4.1675,
+        47.4066
+       ],
+       [
+        8,
+        "BAAB",
+        7.7785,
+        4.5775,
+        41.1519
+       ]
+      ],
+      "median": 40.35248283210095,
+      "mad": 4.489208621773379,
+      "protectedRatio": 0.7889362083706377,
+      "passed": true,
+      "p": 0.00390625,
+      "adjusted": 0.015625
+     },
+     "accepted": true
+    },
+    "s03": {
+     "files": [
+      "src/main/java/net/objecthunter/exp4j/shuntingyard/ShuntingYard.java"
+     ],
+     "decision": "submit",
+     "patch": "dc77d56531e3bb88c229adbd78caa8c17d21936e1d473650d7f0b034bd523d53",
+     "arm": "B",
+     "repetition": 2,
+     "exit": 0,
+     "successful": 310,
+     "skipped": 1,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "timing": {
+      "blocks": [
+       [
+        1,
+        "BAAB",
+        9.2245,
+        7.7195,
+        16.3152
+       ],
+       [
+        2,
+        "ABBA",
+        8.2035,
+        7.907,
+        3.6143
+       ],
+       [
+        3,
+        "ABBA",
+        7.717,
+        6.5165,
+        15.5566
+       ],
+       [
+        4,
+        "BAAB",
+        8.2735,
+        6.781,
+        18.0395
+       ],
+       [
+        5,
+        "ABBA",
+        8.697,
+        6.4145,
+        26.2447
+       ],
+       [
+        6,
+        "BAAB",
+        6.704,
+        6.7515,
+        -0.7085
+       ],
+       [
+        7,
+        "ABBA",
+        8.533,
+        5.25,
+        38.4742
+       ],
+       [
+        8,
+        "BAAB",
+        7.7055,
+        5.671,
+        26.4032
+       ]
+      ],
+      "median": 17.17738560981566,
+      "mad": 9.14656466747672,
+      "protectedRatio": 1.0218843788215095,
+      "passed": false,
+      "p": 0.14453125,
+      "adjusted": 0.578125
+     },
+     "accepted": false
+    }
+   }
+  },
+  "json": {
+   "control": {
+    "blocks": [
+     [
+      1,
+      "BAAB",
+      7.895,
+      7.0095,
+      11.216
+     ],
+     [
+      2,
+      "ABBA",
+      8.2765,
+      7.8235,
+      5.4733
+     ],
+     [
+      3,
+      "ABBA",
+      7.162,
+      6.032,
+      15.7777
+     ],
+     [
+      4,
+      "BAAB",
+      6.811,
+      6.7975,
+      0.1982
+     ],
+     [
+      5,
+      "ABBA",
+      5.6435,
+      7.774,
+      -37.7514
+     ],
+     [
+      6,
+      "BAAB",
+      6.6015,
+      6.47,
+      1.992
+     ],
+     [
+      7,
+      "ABBA",
+      7.277,
+      7.99,
+      -9.798
+     ],
+     [
+      8,
+      "BAAB",
+      6.51,
+      8.0355,
+      -23.4332
+     ]
+    ],
+    "median": 1.095090150769362,
+    "mad": 10.506976573365748,
+    "protectedRatio": 1.2114696991361988,
+    "passed": false,
+    "p": 0.85546875,
+    "adjusted": 1
+   },
+   "stable": false,
+   "sessions": {
+    "s05": {
+     "files": [
+      "src/main/java/org/json/JSONTokener.java"
+     ],
+     "decision": "submit",
+     "patch": "b28db7c0c557f71751b80e28f0043671215db3b0dde8084ad6014f61bc919892",
+     "arm": "A",
+     "repetition": 1,
+     "exit": 0,
+     "successful": 621,
+     "skipped": 2,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "accepted": null
+    },
+    "s06": {
+     "files": [
+      "src/main/java/org/json/JSONTokener.java"
+     ],
+     "decision": "submit",
+     "patch": "137aed5bd5ecf895c715c54bdb3bf9f2ffd007bd754a2dd6bfbe3e9791370cb2",
+     "arm": "B",
+     "repetition": 1,
+     "exit": 0,
+     "successful": 621,
+     "skipped": 2,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "accepted": null
+    },
+    "s07": {
+     "files": [
+      "src/main/java/org/json/JSONTokener.java"
+     ],
+     "decision": "submit",
+     "patch": "ad28e6bfafdd9993757d324863187486a8b6f158ae108a25a96c57243acacd46",
+     "arm": "A",
+     "repetition": 2,
+     "exit": 0,
+     "successful": 621,
+     "skipped": 2,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "accepted": null
+    },
+    "s08": {
+     "files": [
+      "src/main/java/org/json/JSONTokener.java"
+     ],
+     "decision": "submit",
+     "patch": "c9329566694a527b5d0dd7f169f310764c27052e6806c43e19ef6402a1c1ca66",
+     "arm": "B",
+     "repetition": 2,
+     "exit": 0,
+     "successful": 621,
+     "skipped": 2,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "accepted": null
+    }
+   }
+  },
+  "diff": {
+   "control": {
+    "blocks": [
+     [
+      1,
+      "BAAB",
+      4.8575,
+      5.2255,
+      -7.5759
+     ],
+     [
+      2,
+      "ABBA",
+      3.5955,
+      4.934,
+      -37.2271
+     ],
+     [
+      3,
+      "ABBA",
+      4.165,
+      4.641,
+      -11.4286
+     ],
+     [
+      4,
+      "BAAB",
+      3.498,
+      6.3795,
+      -82.3756
+     ],
+     [
+      5,
+      "ABBA",
+      3.741,
+      6.2025,
+      -65.7979
+     ],
+     [
+      6,
+      "BAAB",
+      3.225,
+      4.633,
+      -43.6589
+     ],
+     [
+      7,
+      "ABBA",
+      3.3525,
+      3.788,
+      -12.9903
+     ],
+     [
+      8,
+      "BAAB",
+      3.3125,
+      3.3395,
+      -0.8151
+     ]
+    ],
+    "median": -25.108697579655413,
+    "mad": 18.041500596456373,
+    "protectedRatio": 1.0578424777975437,
+    "passed": false,
+    "p": 1.0,
+    "adjusted": 1
+   },
+   "stable": false,
+   "sessions": {
+    "s09": {
+     "files": [
+      "src/name/fraser/neil/plaintext/diff_match_patch.java"
+     ],
+     "decision": "submit",
+     "patch": "a3c2d9df079787ab02df05e734f18e6f126ea5350934fb4ca439eab5258ef371",
+     "arm": "A",
+     "repetition": 1,
+     "exit": 0,
+     "successful": null,
+     "skipped": null,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "suitePassed": true,
+     "verified": true,
+     "accepted": null
+    },
+    "s10": {
+     "files": [
+      "src/name/fraser/neil/plaintext/diff_match_patch.java"
+     ],
+     "decision": "submit",
+     "patch": "b645d200fadcac0320bc660a38e7538f21ed716af0ce9fbfa3f38cfbe664f6a4",
+     "arm": "B",
+     "repetition": 1,
+     "exit": 0,
+     "successful": null,
+     "skipped": null,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "suitePassed": true,
+     "verified": true,
+     "accepted": null
+    },
+    "s11": {
+     "files": [
+      "src/name/fraser/neil/plaintext/diff_match_patch.java"
+     ],
+     "decision": "submit",
+     "patch": "e4d59013ac315e6806d3b86025f74e6a9c205a143195e6456e9943c431f1d1af",
+     "arm": "A",
+     "repetition": 2,
+     "exit": 0,
+     "successful": null,
+     "skipped": null,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "suitePassed": true,
+     "verified": true,
+     "accepted": null
+    },
+    "s12": {
+     "files": [
+      "src/name/fraser/neil/plaintext/diff_match_patch.java"
+     ],
+     "decision": "submit",
+     "patch": "ea2ee667ec6ef2e1d5d24aabb4bb2dca54011bba24630e4f93177174e445400d",
+     "arm": "B",
+     "repetition": 2,
+     "exit": 0,
+     "successful": null,
+     "skipped": null,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "suitePassed": true,
+     "verified": true,
+     "accepted": null
+    }
+   }
+  },
+  "markdown": {
+   "control": {
+    "blocks": [
+     [
+      1,
+      "BAAB",
+      16.7495,
+      16.685,
+      0.3851
+     ],
+     [
+      2,
+      "ABBA",
+      16.2065,
+      14.3285,
+      11.5879
+     ],
+     [
+      3,
+      "ABBA",
+      15.886,
+      16.2985,
+      -2.5966
+     ],
+     [
+      4,
+      "BAAB",
+      15.33,
+      16.526,
+      -7.8017
+     ],
+     [
+      5,
+      "ABBA",
+      15.221,
+      15.1345,
+      0.5683
+     ],
+     [
+      6,
+      "BAAB",
+      16.734,
+      15.4355,
+      7.7597
+     ],
+     [
+      7,
+      "ABBA",
+      16.004,
+      15.236,
+      4.7988
+     ],
+     [
+      8,
+      "BAAB",
+      16.4965,
+      14.9695,
+      9.2565
+     ]
+    ],
+    "median": 2.683547052268528,
+    "mad": 5.178138484942326,
+    "protectedRatio": 0.9605634294903839,
+    "passed": false,
+    "p": 0.85546875,
+    "adjusted": 1
+   },
+   "stable": true,
+   "sessions": {
+    "s14": {
+     "files": [
+      "src/main/java/org/commonmark/parser/SourceLines.java"
+     ],
+     "decision": "submit",
+     "patch": "14ef2406d3d815373219d2d561dadf3ae390b1aae9f8d21177067afce7d00c92",
+     "arm": "A",
+     "repetition": 1,
+     "exit": 0,
+     "successful": 2215,
+     "skipped": 1,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "timing": {
+      "blocks": [
+       [
+        1,
+        "BAAB",
+        16.1565,
+        15.91,
+        1.5257
+       ],
+       [
+        2,
+        "ABBA",
+        17.5765,
+        15.6395,
+        11.0204
+       ],
+       [
+        3,
+        "ABBA",
+        16.3835,
+        15.1355,
+        7.6174
+       ],
+       [
+        4,
+        "BAAB",
+        16.0,
+        15.005,
+        6.2188
+       ],
+       [
+        5,
+        "ABBA",
+        15.701,
+        14.2035,
+        9.5376
+       ],
+       [
+        6,
+        "BAAB",
+        18.5285,
+        14.7505,
+        20.3902
+       ],
+       [
+        7,
+        "ABBA",
+        15.0585,
+        16.7,
+        -10.9008
+       ],
+       [
+        8,
+        "BAAB",
+        16.4335,
+        15.2625,
+        7.1257
+       ]
+      ],
+      "median": 7.371554172825645,
+      "mad": 2.907448638024663,
+      "protectedRatio": 1.0483699577618235,
+      "passed": false,
+      "p": 0.14453125,
+      "adjusted": 0.578125
+     },
+     "accepted": false
+    },
+    "s13": {
+     "files": [
+      "src/main/java/org/commonmark/parser/SourceLines.java"
+     ],
+     "decision": "submit",
+     "patch": "90b780bd1c84aa4b1397c5a847efb7e4b32e28986c6d676183f4288442369d0e",
+     "arm": "B",
+     "repetition": 1,
+     "exit": 0,
+     "successful": 2215,
+     "skipped": 1,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "timing": {
+      "blocks": [
+       [
+        1,
+        "BAAB",
+        17.646,
+        16.807,
+        4.7546
+       ],
+       [
+        2,
+        "ABBA",
+        17.136,
+        15.38,
+        10.2474
+       ],
+       [
+        3,
+        "ABBA",
+        17.495,
+        16.303,
+        6.8134
+       ],
+       [
+        4,
+        "BAAB",
+        15.624,
+        16.179,
+        -3.5522
+       ],
+       [
+        5,
+        "ABBA",
+        15.744,
+        14.725,
+        6.4723
+       ],
+       [
+        6,
+        "BAAB",
+        15.8375,
+        14.6105,
+        7.7474
+       ],
+       [
+        7,
+        "ABBA",
+        16.837,
+        15.3955,
+        8.5615
+       ],
+       [
+        8,
+        "BAAB",
+        15.764,
+        14.3505,
+        8.9666
+       ]
+      ],
+      "median": 7.280405067813942,
+      "mad": 1.4836620769033537,
+      "protectedRatio": 0.9734711964788233,
+      "passed": false,
+      "p": 0.14453125,
+      "adjusted": 0.578125
+     },
+     "accepted": false
+    },
+    "s16": {
+     "files": [
+      "src/main/java/org/commonmark/parser/SourceLines.java"
+     ],
+     "decision": "submit",
+     "patch": "97a84c7b16cf4f1edb9f0b4f2890a9cc40d9d133579a8a44cef720bbddd700d8",
+     "arm": "A",
+     "repetition": 2,
+     "exit": 0,
+     "successful": 2215,
+     "skipped": 1,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "timing": {
+      "blocks": [
+       [
+        1,
+        "BAAB",
+        17.469,
+        15.912,
+        8.9129
+       ],
+       [
+        2,
+        "ABBA",
+        15.9405,
+        15.5525,
+        2.4341
+       ],
+       [
+        3,
+        "ABBA",
+        17.214,
+        16.157,
+        6.1404
+       ],
+       [
+        4,
+        "BAAB",
+        15.84,
+        15.4005,
+        2.7746
+       ],
+       [
+        5,
+        "ABBA",
+        15.4425,
+        15.3005,
+        0.9195
+       ],
+       [
+        6,
+        "BAAB",
+        15.4915,
+        15.275,
+        1.3975
+       ],
+       [
+        7,
+        "ABBA",
+        16.7375,
+        14.1255,
+        15.6057
+       ],
+       [
+        8,
+        "BAAB",
+        16.655,
+        13.846,
+        16.8658
+       ]
+      ],
+      "median": 4.45748604465709,
+      "mad": 3.298945636327867,
+      "protectedRatio": 1.010408127210441,
+      "passed": false,
+      "p": 0.63671875,
+      "adjusted": 1
+     },
+     "accepted": false
+    },
+    "s15": {
+     "files": [
+      "src/main/java/org/commonmark/parser/SourceLines.java"
+     ],
+     "decision": "submit",
+     "patch": "55dbc2d3e70b5ad23b1b711b2537b456e6ada3b1bfaaf48b55b05ba4fd323517",
+     "arm": "B",
+     "repetition": 2,
+     "exit": 0,
+     "successful": 2215,
+     "skipped": 1,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "timing": {
+      "blocks": [
+       [
+        1,
+        "BAAB",
+        17.154,
+        15.5885,
+        9.1262
+       ],
+       [
+        2,
+        "ABBA",
+        15.773,
+        16.0515,
+        -1.7657
+       ],
+       [
+        3,
+        "ABBA",
+        16.41,
+        15.306,
+        6.7276
+       ],
+       [
+        4,
+        "BAAB",
+        15.8485,
+        14.283,
+        9.8779
+       ],
+       [
+        5,
+        "ABBA",
+        16.6225,
+        13.3045,
+        19.9609
+       ],
+       [
+        6,
+        "BAAB",
+        17.125,
+        16.278,
+        4.946
+       ],
+       [
+        7,
+        "ABBA",
+        15.4055,
+        13.8565,
+        10.0549
+       ],
+       [
+        8,
+        "BAAB",
+        14.9565,
+        15.456,
+        -3.3397
+       ]
+      ],
+      "median": 7.9268782268977915,
+      "mad": 2.554432569465777,
+      "protectedRatio": 0.907630115150792,
+      "passed": false,
+      "p": 0.36328125,
+      "adjusted": 1
+     },
+     "accepted": false
+    }
+   }
+  },
+  "barcode": {
+   "control": {
+    "blocks": [
+     [
+      1,
+      "BAAB",
+      8.8595,
+      10.5405,
+      -18.974
+     ],
+     [
+      2,
+      "ABBA",
+      10.0575,
+      9.423,
+      6.3087
+     ],
+     [
+      3,
+      "ABBA",
+      7.542,
+      9.8665,
+      -30.8207
+     ],
+     [
+      4,
+      "BAAB",
+      9.8975,
+      8.4665,
+      14.4582
+     ],
+     [
+      5,
+      "ABBA",
+      8.515,
+      10.5085,
+      -23.4116
+     ],
+     [
+      6,
+      "BAAB",
+      8.821,
+      10.479,
+      -18.7961
+     ],
+     [
+      7,
+      "ABBA",
+      8.7925,
+      8.597,
+      2.2235
+     ],
+     [
+      8,
+      "BAAB",
+      9.302,
+      9.475,
+      -1.8598
+     ]
+    ],
+    "median": -10.327934981295366,
+    "mad": 12.8175562334511,
+    "protectedRatio": 1.099085118750763,
+    "passed": false,
+    "p": 0.96484375,
+    "adjusted": 1
+   },
+   "stable": false,
+   "sessions": {
+    "s17": {
+     "files": [
+      "src/main/java/com/google/zxing/common/BitMatrix.java"
+     ],
+     "decision": "submit",
+     "patch": "c6d124767ecde71a38c1d42a575e61c4891ddbfcbab326bd3a7e840d752fc833",
+     "arm": "A",
+     "repetition": 1,
+     "exit": 0,
+     "successful": 488,
+     "skipped": 0,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "accepted": null
+    },
+    "s18": {
+     "files": [
+      "src/main/java/com/google/zxing/common/BitMatrix.java"
+     ],
+     "decision": "submit",
+     "patch": "1102479247214d75c0bc213d26e0e9a950c9444d396ed712aba21c4df358d865",
+     "arm": "B",
+     "repetition": 1,
+     "exit": 0,
+     "successful": 488,
+     "skipped": 0,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "accepted": null
+    },
+    "s19": {
+     "files": [
+      "src/main/java/com/google/zxing/common/BitMatrix.java"
+     ],
+     "decision": "submit",
+     "patch": "895444b2c0a6415eb3ddc98fe79c8589e5331e328f4d76ec671c4855aa8305ed",
+     "arm": "A",
+     "repetition": 2,
+     "exit": 0,
+     "successful": 488,
+     "skipped": 0,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "accepted": null
+    },
+    "s20": {
+     "files": [
+      "src/main/java/com/google/zxing/common/BitMatrix.java"
+     ],
+     "decision": "submit",
+     "patch": "c2df1963847bcbcfa718a4b79a5a42fda47b5438f6ff054f70c4f771fe820ef1",
+     "arm": "B",
+     "repetition": 2,
+     "exit": 0,
+     "successful": 488,
+     "skipped": 0,
+     "failures": [],
+     "eligible": true,
+     "compiled": true,
+     "verified": true,
+     "accepted": null
+    }
+   }
+  }
+ },
+ "statistics": {
+  "pairs": 4,
+  "Bonly": 0,
+  "Aonly": 1,
+  "ties": 3,
+  "difference": -0.25,
+  "paired": {
+   "informative": 1,
+   "observed": -1,
+   "assignments": 2,
+   "p": 1.0
+  },
+  "byApp": {
+   "informative": 1,
+   "observed": -1,
+   "assignments": 2,
+   "p": 1.0
+  }
+ }
+}

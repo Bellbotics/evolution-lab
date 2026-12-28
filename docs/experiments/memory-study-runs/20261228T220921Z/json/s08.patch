@@ -1,0 +1,80 @@
+diff --git a/src/main/java/org/json/JSONTokener.java b/src/main/java/org/json/JSONTokener.java
+index 0bc6dfb..70933fb 100644
+--- a/src/main/java/org/json/JSONTokener.java
++++ b/src/main/java/org/json/JSONTokener.java
+@@ -27,6 +27,8 @@ public class JSONTokener {
+     private char previous;
+     /** Reader for the input. */
+     private final Reader reader;
++    /** Available only while index tracks the position in our own StringReader. */
++    private String source;
+     /** flag to indicate that a previous character was requested. */
+     private boolean usePrevious;
+     /** the number of characters read in the previous line. */
+@@ -68,6 +70,10 @@ public class JSONTokener {
+      */
+     public JSONTokener(String s) {
+         this(new StringReader(s));
++        // Subclasses may override next() or back() to customize tokenization.
++        if (getClass() == JSONTokener.class) {
++            this.source = s;
++        }
+     }
+ 
+ 
+@@ -148,6 +154,7 @@ public class JSONTokener {
+         try {
+             // -1 is EOF, but next() can not consume the null character '\0'
+             if(this.reader.read() <= 0) {
++                this.source = null;
+                 this.eof = true;
+                 return false;
+             }
+@@ -178,6 +185,8 @@ public class JSONTokener {
+             }
+         }
+         if (c <= 0) { // End of stream
++            // An embedded null consumes input without advancing index.
++            this.source = null;
+             this.eof = true;
+             return 0;
+         }
+@@ -291,6 +300,30 @@ public class JSONTokener {
+      * @throws JSONException Unterminated string.
+      */
+     public String nextString(char quote) throws JSONException {
++        // Consume an ordinary quoted span in one reader operation. Leave the
++        // cursor untouched for escapes and errors so next() handles them.
++        String input = this.source;
++        if (input != null && !this.usePrevious) {
++            int start = (int) this.index;
++            for (int i = start; i < input.length(); i++) {
++                char ch = input.charAt(i);
++                if (ch == '\\' || ch == '\r' || ch == '\n' || ch == 0) {
++                    break;
++                }
++                if (ch == quote) {
++                    int count = i - start + 1;
++                    try {
++                        this.reader.skip(count);
++                    } catch (IOException e) {
++                        throw new JSONException(e);
++                    }
++                    this.index += count;
++                    this.character += count;
++                    this.previous = quote;
++                    return input.substring(start, i);
++                }
++            }
++        }
+         char c;
+         StringBuilder sb = new StringBuilder();
+         for (;;) {
+@@ -532,6 +565,7 @@ public class JSONTokener {
+      */
+     public void close() throws IOException {
+         if(reader!=null){
++            this.source = null;
+             reader.close();
+         }
+     }

@@ -1,0 +1,95 @@
+diff --git a/src/name/fraser/neil/plaintext/diff_match_patch.java b/src/name/fraser/neil/plaintext/diff_match_patch.java
+index 9d07867..2faca49 100644
+--- a/src/name/fraser/neil/plaintext/diff_match_patch.java
++++ b/src/name/fraser/neil/plaintext/diff_match_patch.java
+@@ -363,12 +363,10 @@ public class diff_match_patch {
+     int v_length = 2 * max_d;
+     int[] v1 = new int[v_length];
+     int[] v2 = new int[v_length];
+-    for (int x = 0; x < v_length; x++) {
+-      v1[x] = -1;
+-      v2[x] = -1;
+-    }
+-    v1[v_offset + 1] = 0;
+-    v2[v_offset + 1] = 0;
++    // Store x + 1 so zero-initialized entries denote unseen diagonals.
++    // The bias preserves comparisons between neighboring entries.
++    v1[v_offset + 1] = 1;
++    v2[v_offset + 1] = 1;
+     int delta = text1_length - text2_length;
+     // If the total number of characters is odd, then the front path will
+     // collide with the reverse path.
+@@ -381,7 +379,7 @@ public class diff_match_patch {
+     int k2end = 0;
+     for (int d = 0; d < max_d; d++) {
+       // Bail out if deadline is reached.
+-      if (System.currentTimeMillis() > deadline) {
++      if (deadline != Long.MAX_VALUE && System.currentTimeMillis() > deadline) {
+         break;
+       }
+ 
+@@ -390,9 +388,9 @@ public class diff_match_patch {
+         int k1_offset = v_offset + k1;
+         int x1;
+         if (k1 == -d || (k1 != d && v1[k1_offset - 1] < v1[k1_offset + 1])) {
+-          x1 = v1[k1_offset + 1];
++          x1 = v1[k1_offset + 1] - 1;
+         } else {
+-          x1 = v1[k1_offset - 1] + 1;
++          x1 = v1[k1_offset - 1];
+         }
+         int y1 = x1 - k1;
+         while (x1 < text1_length && y1 < text2_length
+@@ -400,7 +398,7 @@ public class diff_match_patch {
+           x1++;
+           y1++;
+         }
+-        v1[k1_offset] = x1;
++        v1[k1_offset] = x1 + 1;
+         if (x1 > text1_length) {
+           // Ran off the right of the graph.
+           k1end += 2;
+@@ -409,9 +407,9 @@ public class diff_match_patch {
+           k1start += 2;
+         } else if (front) {
+           int k2_offset = v_offset + delta - k1;
+-          if (k2_offset >= 0 && k2_offset < v_length && v2[k2_offset] != -1) {
++          if (k2_offset >= 0 && k2_offset < v_length && v2[k2_offset] != 0) {
+             // Mirror x2 onto top-left coordinate system.
+-            int x2 = text1_length - v2[k2_offset];
++            int x2 = text1_length - (v2[k2_offset] - 1);
+             if (x1 >= x2) {
+               // Overlap detected.
+               return diff_bisectSplit(text1, text2, x1, y1, deadline);
+@@ -425,9 +423,9 @@ public class diff_match_patch {
+         int k2_offset = v_offset + k2;
+         int x2;
+         if (k2 == -d || (k2 != d && v2[k2_offset - 1] < v2[k2_offset + 1])) {
+-          x2 = v2[k2_offset + 1];
++          x2 = v2[k2_offset + 1] - 1;
+         } else {
+-          x2 = v2[k2_offset - 1] + 1;
++          x2 = v2[k2_offset - 1];
+         }
+         int y2 = x2 - k2;
+         while (x2 < text1_length && y2 < text2_length
+@@ -436,7 +434,7 @@ public class diff_match_patch {
+           x2++;
+           y2++;
+         }
+-        v2[k2_offset] = x2;
++        v2[k2_offset] = x2 + 1;
+         if (x2 > text1_length) {
+           // Ran off the left of the graph.
+           k2end += 2;
+@@ -445,8 +443,8 @@ public class diff_match_patch {
+           k2start += 2;
+         } else if (!front) {
+           int k1_offset = v_offset + delta - k2;
+-          if (k1_offset >= 0 && k1_offset < v_length && v1[k1_offset] != -1) {
+-            int x1 = v1[k1_offset];
++          if (k1_offset >= 0 && k1_offset < v_length && v1[k1_offset] != 0) {
++            int x1 = v1[k1_offset] - 1;
+             int y1 = v_offset + x1 - k1_offset;
+             // Mirror x2 onto top-left coordinate system.
+             x2 = text1_length - x2;

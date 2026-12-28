@@ -1,0 +1,354 @@
+{
+  "owners": {
+    "baseline": [
+      {
+        "hash": "d04fb420693841f6fa6704b1583344ad6cf3f3f81df1fa0c947ebedf30aec950",
+        "pets": [
+          [
+            1,
+            [
+              900,
+              1
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "75ffec7ec281b4c01e6f79ea1df9f9bac7e080971398bbe26e15b5cb9e507162"
+      },
+      {
+        "hash": "d04fb420693841f6fa6704b1583344ad6cf3f3f81df1fa0c947ebedf30aec950",
+        "pets": [
+          [
+            1,
+            [
+              900,
+              1
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "75ffec7ec281b4c01e6f79ea1df9f9bac7e080971398bbe26e15b5cb9e507162"
+      },
+      {
+        "hash": "152faddaa7d913e2c49a89be35b800b6f5405a34343596a010a60e5cf184dac2",
+        "pets": [
+          [
+            800,
+            []
+          ],
+          [
+            1,
+            [
+              1,
+              900
+            ]
+          ]
+        ],
+        "diagnosticSortedHash": "75ffec7ec281b4c01e6f79ea1df9f9bac7e080971398bbe26e15b5cb9e507162"
+      },
+      {
+        "hash": "152faddaa7d913e2c49a89be35b800b6f5405a34343596a010a60e5cf184dac2",
+        "pets": [
+          [
+            800,
+            []
+          ],
+          [
+            1,
+            [
+              1,
+              900
+            ]
+          ]
+        ],
+        "diagnosticSortedHash": "75ffec7ec281b4c01e6f79ea1df9f9bac7e080971398bbe26e15b5cb9e507162"
+      },
+      {
+        "hash": "d04fb420693841f6fa6704b1583344ad6cf3f3f81df1fa0c947ebedf30aec950",
+        "pets": [
+          [
+            1,
+            [
+              900,
+              1
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "75ffec7ec281b4c01e6f79ea1df9f9bac7e080971398bbe26e15b5cb9e507162"
+      }
+    ],
+    "candidate": [
+      {
+        "hash": "d04fb420693841f6fa6704b1583344ad6cf3f3f81df1fa0c947ebedf30aec950",
+        "pets": [
+          [
+            1,
+            [
+              900,
+              1
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "75ffec7ec281b4c01e6f79ea1df9f9bac7e080971398bbe26e15b5cb9e507162"
+      },
+      {
+        "hash": "152faddaa7d913e2c49a89be35b800b6f5405a34343596a010a60e5cf184dac2",
+        "pets": [
+          [
+            800,
+            []
+          ],
+          [
+            1,
+            [
+              1,
+              900
+            ]
+          ]
+        ],
+        "diagnosticSortedHash": "75ffec7ec281b4c01e6f79ea1df9f9bac7e080971398bbe26e15b5cb9e507162"
+      },
+      {
+        "hash": "d04fb420693841f6fa6704b1583344ad6cf3f3f81df1fa0c947ebedf30aec950",
+        "pets": [
+          [
+            1,
+            [
+              900,
+              1
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "75ffec7ec281b4c01e6f79ea1df9f9bac7e080971398bbe26e15b5cb9e507162"
+      },
+      {
+        "hash": "152faddaa7d913e2c49a89be35b800b6f5405a34343596a010a60e5cf184dac2",
+        "pets": [
+          [
+            800,
+            []
+          ],
+          [
+            1,
+            [
+              1,
+              900
+            ]
+          ]
+        ],
+        "diagnosticSortedHash": "75ffec7ec281b4c01e6f79ea1df9f9bac7e080971398bbe26e15b5cb9e507162"
+      },
+      {
+        "hash": "d04fb420693841f6fa6704b1583344ad6cf3f3f81df1fa0c947ebedf30aec950",
+        "pets": [
+          [
+            1,
+            [
+              900,
+              1
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "75ffec7ec281b4c01e6f79ea1df9f9bac7e080971398bbe26e15b5cb9e507162"
+      }
+    ]
+  },
+  "owners/1": {
+    "baseline": [
+      {
+        "hash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4",
+        "pets": [
+          [
+            1,
+            [
+              1,
+              900
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4"
+      },
+      {
+        "hash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4",
+        "pets": [
+          [
+            1,
+            [
+              1,
+              900
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4"
+      },
+      {
+        "hash": "218e18035caf012f8e20e989dde088dba37a967e867d8f1bdffba4a6cced5d59",
+        "pets": [
+          [
+            800,
+            []
+          ],
+          [
+            1,
+            [
+              900,
+              1
+            ]
+          ]
+        ],
+        "diagnosticSortedHash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4"
+      },
+      {
+        "hash": "d4c6d389133da0e424fbaa9307c8db53e8f07f6a9406386e851a01d3a07e4b2d",
+        "pets": [
+          [
+            1,
+            [
+              900,
+              1
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4"
+      },
+      {
+        "hash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4",
+        "pets": [
+          [
+            1,
+            [
+              1,
+              900
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4"
+      }
+    ],
+    "candidate": [
+      {
+        "hash": "d4c6d389133da0e424fbaa9307c8db53e8f07f6a9406386e851a01d3a07e4b2d",
+        "pets": [
+          [
+            1,
+            [
+              900,
+              1
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4"
+      },
+      {
+        "hash": "2f180fe856e1ee141b8c02ab0a71ec7f7e08bff0e49b13c84962ae05ed458f3d",
+        "pets": [
+          [
+            800,
+            []
+          ],
+          [
+            1,
+            [
+              1,
+              900
+            ]
+          ]
+        ],
+        "diagnosticSortedHash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4"
+      },
+      {
+        "hash": "d4c6d389133da0e424fbaa9307c8db53e8f07f6a9406386e851a01d3a07e4b2d",
+        "pets": [
+          [
+            1,
+            [
+              900,
+              1
+            ]
+          ],
+          [
+            800,
+            []
+          ]
+        ],
+        "diagnosticSortedHash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4"
+      },
+      {
+        "hash": "2f180fe856e1ee141b8c02ab0a71ec7f7e08bff0e49b13c84962ae05ed458f3d",
+        "pets": [
+          [
+            800,
+            []
+          ],
+          [
+            1,
+            [
+              1,
+              900
+            ]
+          ]
+        ],
+        "diagnosticSortedHash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4"
+      },
+      {
+        "hash": "2f180fe856e1ee141b8c02ab0a71ec7f7e08bff0e49b13c84962ae05ed458f3d",
+        "pets": [
+          [
+            800,
+            []
+          ],
+          [
+            1,
+            [
+              1,
+              900
+            ]
+          ]
+        ],
+        "diagnosticSortedHash": "41dd548af68d2bda06a7d8fb6353e57743f12669759450b744dbe510ab8af4d4"
+      }
+    ]
+  }
+}

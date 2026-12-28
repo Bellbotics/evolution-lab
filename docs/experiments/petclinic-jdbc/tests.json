@@ -1,0 +1,63 @@
+{
+  "harnessTests": 123,
+  "jsSyntax": [
+    "web/api.js",
+    "web/evolve.js",
+    "web/studio.js",
+    "web/ui.js",
+    "enterprise/qwen32.mjs"
+  ],
+  "ui": [
+    "API dashboard, import, approval, history, mobile layout and review passed.",
+    "301 trials, pagination, filters, export and invalid upload correction passed."
+  ],
+  "endurance": {
+    "event": "passed",
+    "seconds": 45.0,
+    "runs": 5,
+    "trials": 85,
+    "polls": 31,
+    "maxrss": 28160
+  },
+  "baseline": [
+    "[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.OwnerRestControllerTests",
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.PetRestControllerTests",
+    "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.PetTypeRestControllerTests",
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.SpecialtyRestControllerTests",
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.VetRestControllerTests",
+    "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.UserRestControllerTests",
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.VisitRestControllerTests",
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.userService.UserServiceJpaTests",
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.userService.UserServiceJdbcTests",
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.userService.UserServiceSpringDataJpaTests",
+    "[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.clinicService.ClinicServiceJpaTests",
+    "[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.clinicService.ClinicServiceSpringDataJpaTests",
+    "[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.clinicService.ClinicServiceJdbcTests",
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.SpringConfigTests",
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.model.ValidatorTests"
+  ],
+  "candidate": [
+    "[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.OwnerRestControllerTests",
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.PetRestControllerTests",
+    "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.PetTypeRestControllerTests",
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.SpecialtyRestControllerTests",
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.VetRestControllerTests",
+    "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.UserRestControllerTests",
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.rest.controller.VisitRestControllerTests",
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.userService.UserServiceJpaTests",
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.userService.UserServiceJdbcTests",
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.userService.UserServiceSpringDataJpaTests",
+    "[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.clinicService.ClinicServiceJpaTests",
+    "[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.clinicService.ClinicServiceSpringDataJpaTests",
+    "[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.service.clinicService.ClinicServiceJdbcTests",
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.SpringConfigTests",
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, org.springframework.samples.petclinic.model.ValidatorTests"
+  ],
+  "functional": [
+    "baseline 160 16 GETs, 224 concurrent checks and 7 write/read checks passed",
+    "baseline 320 17 GETs, 224 concurrent checks and 7 write/read checks passed",
+    "candidate 160 16 GETs, 224 concurrent checks and 7 write/read checks passed",
+    "candidate 320 17 GETs, 224 concurrent checks and 7 write/read checks passed"
+  ],
+  "edgeMatches": 31
+}

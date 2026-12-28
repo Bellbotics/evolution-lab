@@ -1,0 +1,82 @@
+{
+ "/petclinic/api/owners": [
+  200,
+  "application/json",
+  "8a765e92177ee9061e640f4614423583d9a50a23180aad496ae1e0560bea0bca"
+ ],
+ "/petclinic/api/owners?lastName=Patel": [
+  200,
+  "application/json",
+  "33ab8f2a918f4e5ea08b940c4410a360c9b038c0e0883cc4b20e497ce7e690a1"
+ ],
+ "/petclinic/api/owners?lastName=Jones": [
+  200,
+  "application/json",
+  "e8a6088ce8cfba43dc9abd4e9730420ef3042f2a7c94cdf226b1748c83c84a70"
+ ],
+ "/petclinic/api/owners/1": [
+  200,
+  "application/json",
+  "72e4f648ebafa31051309d2e2720d1dba15a49c8dd8f3aecc98282bcaa153d60"
+ ],
+ "/petclinic/api/owners/17": [
+  200,
+  "application/json",
+  "074c80a6c5900cf1f1b6b31f5ec47d5a4668499bd717f41a2cbd0e1c60234d97"
+ ],
+ "/petclinic/api/owners/160": [
+  200,
+  "application/json",
+  "d9ac1090a8e4f590632e6a37f38f0c264d19bab404a3d610b17f802113bae02d"
+ ],
+ "/petclinic/api/pets": [
+  200,
+  "application/json",
+  "991fdc8465cb856b69d055eb5888402af6731987a00a627cc52fb33bded38c2f"
+ ],
+ "/petclinic/api/visits": [
+  200,
+  "application/json",
+  "4ac52981222df39334c8d15fa30be53fb2d8690ad2724c6810bfd9b72b639738"
+ ],
+ "/petclinic/api/vets": [
+  200,
+  "application/json",
+  "4978138eaa273b641e0159bedb901e6d9d023b14b03c431e36d61bfc2045a6be"
+ ],
+ "/petclinic/api/pettypes": [
+  200,
+  "application/json",
+  "ed99d76da4a36a98c769822101a95eeebc9973c268d7f59b05f006b5af070b12"
+ ],
+ "/petclinic/api/specialties": [
+  200,
+  "application/json",
+  "26c5dcd61a8f2bd58a2449089bd5f2e092560921449b2708c8ff6413e154a0dd"
+ ],
+ "/petclinic/api/pets/1": [
+  200,
+  "application/json",
+  "e61256c56af7db0cda1131e1089c37c4a32d4f5d1f23cdcf3f8146c15e7a3cef"
+ ],
+ "/petclinic/api/visits/1": [
+  200,
+  "application/json",
+  "5e354f40aee48202ae839c6f2602658002c47a3cf234628e7ddf663b7d758397"
+ ],
+ "/petclinic/api/vets/1": [
+  200,
+  "application/json",
+  "9d880c9ed38b95ea9a0d7c21f928dc9901e190638914e95c773407f720e5e955"
+ ],
+ "/petclinic/api/pettypes/1": [
+  200,
+  "application/json",
+  "c545309e9e405863866f3ce825b3f980473ee8adf032b8a59f80d56a9f0e44ba"
+ ],
+ "/petclinic/api/specialties/1": [
+  200,
+  "application/json",
+  "b0cacb2264789464241978375d0d3d101ba75b5aa174f831f3713eb6f7c82125"
+ ]
+}

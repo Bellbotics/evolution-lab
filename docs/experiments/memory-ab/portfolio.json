@@ -1,0 +1,14 @@
+{
+ "repository":"Bellbotics/evolution-lab",
+ "harnessCommit":"0642f84f5590d655aea5a5d83ac4767ac60d3042",
+ "harnessTree":"55ffc8d05da12440d61770ab0af632e4a92f1f37",
+ "snapshots":{
+ "Facilities":"a9dddb6abc79de0e29fffa922d5e619a6d6dbe4a",
+ "WarehouseFlow":"5da84ce44593b7d909657756f9a59f56479a5bbf",
+ "PetClinic":"be5581cf19191298bc4eae8eea16a516b114a261",
+ "Pngtastic":"f5cac47418f8b8e5704328828a06c8296826b984",
+ "Kanzi":"a3744e799812c2fb2a051296707be2837a82e44f"
+ },
+ "heldOutProject":"jhy/jsoup",
+ "revision":"7c56eb26c8cc772c5c3d0e052dc076a128173c85"
+}

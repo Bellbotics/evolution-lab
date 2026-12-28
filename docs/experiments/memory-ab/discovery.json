@@ -1,0 +1,58 @@
+{
+ "/render-cards.bin": [
+  16363,
+  "0356517650836c68d5efd1157b78b68b93213ca3ed9978fe46ac906d607d7cf2"
+ ],
+ "/render-table.bin": [
+  10287,
+  "61eb6ef7f87d99a7870babfbb14723493d157bbb9524332be12b16eeb5aba522"
+ ],
+ "/render-fragment.bin": [
+  7687,
+  "6e79c652cde312d7cc66fa009c9060c4a5b891ad0f5bd44d7b050e30c00864dc"
+ ],
+ "/text-cards.bin": [
+  3457,
+  "78e26aacd3755d9ec733ab38488af64695ff46e62aef2735cb9ce746486bc579"
+ ],
+ "/text-table.bin": [
+  424,
+  "c267ab100bb9fff90fa94f03c645cdca728e097962536a8eb5c4534735143bcf"
+ ],
+ "/text-fragment.bin": [
+  3560,
+  "62f620907ef343860624915348df572a26ae273d2b774091ecb5a0ed01fd820b"
+ ],
+ "/select-cards.bin": [
+  3651,
+  "375b4d1ea5dd55721a281f7de0b9d3f321312517629b6a0d852a1b5e69829ab2"
+ ],
+ "/select-table.bin": [
+  2208,
+  "1f7694b648de55ba552d96c2440fca6d2e7117651b8b8d684144381502cbff69"
+ ],
+ "/select-fragment.bin": [
+  1570,
+  "1833cbe9b6ff62cf1f085fd5b6d066803cdc19efe713d8f7b766e9cb59593f05"
+ ],
+ "/clean-cards.bin": [
+  10383,
+  "c970df7fe5248388c3a2e5c9227221a7cf5432d97b057d5cc0c727047f6195c5"
+ ],
+ "/clean-table.bin": [
+  7966,
+  "22dead0d69944dc57011f5bcdbad8d4df4b27fdfc5d1114cee558c5dc2aaea2c"
+ ],
+ "/clean-fragment.bin": [
+  7003,
+  "7f8b1b918d5eacdc1041aa67253c669338fd12fa2aa40905ac63e9001e77c81a"
+ ],
+ "/xml-feed.bin": [
+  7841,
+  "1abac0e1381f3e326dcb86dfd07803a92040c41bb7cf2bccdd43a784d90d07a1"
+ ],
+ "/xml-cards.bin": [
+  14457,
+  "0dc0175cf4767d9cddb5a9852a8f08a558ab5697d8fe1a1164282e5a405e8719"
+ ]
+}

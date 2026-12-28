@@ -381,6 +381,7 @@ def evolve(r, files):
                                   "source, not the diff. Preserve the hypothesis.\n" + str(exc) + "\n" + patch[:4000])
                     raw = research.generate(source, correction, 10000 + n*3 + retry)
                     changes = research.apply(files, paths, raw)
+                    reason = str(raw.get("hypothesis", reason))[:300]
             if not qualifies(m, t["before"], c):
                 t["note"] = "Initial checks or performance gate failed"
             else:
@@ -398,7 +399,7 @@ def evolve(r, files):
                     if c.get("focused"):
                         # Independent effect against the starting tree, without other retained edits.
                         if r["changes"]:
-                            isolated = dict(original, **{p: changes[p].encode()})
+                            isolated = {**original, p: changes[p].encode()}
                             t["standalone"] = confirm(original, isolated, trial, c)
                         else:
                             t["standalone"] = t["statistics"]

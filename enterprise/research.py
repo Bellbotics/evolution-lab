@@ -207,7 +207,6 @@ def generate(model, prompt, seed):
         replacement=dict(type="string"),
     )
     fields = dict(
-        hypothesis=dict(type="string"),
         edits=dict(
             type="array",
             minItems=1,
@@ -215,6 +214,8 @@ def generate(model, prompt, seed):
             items=dict(type="object", properties=props, required=list(props)),
         ),
     )
+    # Generate executable edits before prose so a long rationale cannot crowd out the edit.
+    fields["hypothesis"] = dict(type="string", maxLength=240)
     schema = dict(type="object", properties=fields, required=list(fields))
     reasoning = model.split("-q")[0] in ("qwen3:14b", "qwen3:32b", "qwen3:30b")
     response = discover.local(

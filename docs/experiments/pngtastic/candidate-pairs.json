@@ -1,0 +1,186 @@
+[
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 173.07,
+   "protected": {
+    "/opt-tiles.png": 138.704
+   },
+   "repeats": [
+    161.881,
+    184.259
+   ]
+  },
+  "candidate": {
+   "p95": 86.66900000000001,
+   "protected": {
+    "/opt-tiles.png": 60.736000000000004
+   },
+   "repeats": [
+    86.709,
+    86.629
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 185.372,
+   "protected": {
+    "/opt-tiles.png": 191.645
+   },
+   "repeats": [
+    185.796,
+    184.948
+   ]
+  },
+  "candidate": {
+   "p95": 95.713,
+   "protected": {
+    "/opt-tiles.png": 61.802
+   },
+   "repeats": [
+    97.198,
+    94.228
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 173.428,
+   "protected": {
+    "/opt-tiles.png": 147.9495
+   },
+   "repeats": [
+    197.8,
+    149.056
+   ]
+  },
+  "candidate": {
+   "p95": 91.75200000000001,
+   "protected": {
+    "/opt-tiles.png": 55.4095
+   },
+   "repeats": [
+    81.007,
+    102.497
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 152.6465,
+   "protected": {
+    "/opt-tiles.png": 143.2945
+   },
+   "repeats": [
+    161.353,
+    143.94
+   ]
+  },
+  "candidate": {
+   "p95": 85.3385,
+   "protected": {
+    "/opt-tiles.png": 58.12650000000001
+   },
+   "repeats": [
+    88.842,
+    81.835
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 158.9915,
+   "protected": {
+    "/opt-tiles.png": 125.7795
+   },
+   "repeats": [
+    159.954,
+    158.029
+   ]
+  },
+  "candidate": {
+   "p95": 91.303,
+   "protected": {
+    "/opt-tiles.png": 52.3035
+   },
+   "repeats": [
+    91.841,
+    90.765
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 165.62650000000002,
+   "protected": {
+    "/opt-tiles.png": 156.751
+   },
+   "repeats": [
+    167.93,
+    163.323
+   ]
+  },
+  "candidate": {
+   "p95": 93.9325,
+   "protected": {
+    "/opt-tiles.png": 62.955
+   },
+   "repeats": [
+    88.555,
+    99.31
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 158.695,
+   "protected": {
+    "/opt-tiles.png": 122.441
+   },
+   "repeats": [
+    159.33,
+    158.06
+   ]
+  },
+  "candidate": {
+   "p95": 94.275,
+   "protected": {
+    "/opt-tiles.png": 58.494
+   },
+   "repeats": [
+    85.541,
+    103.009
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 155.59449999999998,
+   "protected": {
+    "/opt-tiles.png": 144.43200000000002
+   },
+   "repeats": [
+    141.637,
+    169.552
+   ]
+  },
+  "candidate": {
+   "p95": 85.0885,
+   "protected": {
+    "/opt-tiles.png": 52.0225
+   },
+   "repeats": [
+    79.22,
+    90.957
+   ]
+  }
+ }
+]

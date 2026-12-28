@@ -1,0 +1,292 @@
+diff --git a/src/main/java/com/googlecode/pngtastic/core/PngFilterType.java b/src/main/java/com/googlecode/pngtastic/core/PngFilterType.java
+index 2994653..f5c4e0c 100644
+--- a/src/main/java/com/googlecode/pngtastic/core/PngFilterType.java
++++ b/src/main/java/com/googlecode/pngtastic/core/PngFilterType.java
+@@ -15,6 +15,8 @@ public enum PngFilterType {
+ 	PAETH(4);
+ 
+ 	/** */
++	private static final PngFilterType[] ALL = values();
++
+ 	private byte value;
+ 	public byte getValue() { return this.value; }
+ 
+@@ -28,7 +30,7 @@ public enum PngFilterType {
+ 
+ 	/** */
+ 	public static PngFilterType forValue(byte value) {
+-		for (PngFilterType type : PngFilterType.values()) {
++		for (PngFilterType type : ALL) {
+ 			if (type.getValue() == value)
+ 				return type;
+ 		}
+diff --git a/src/main/java/com/googlecode/pngtastic/core/PngOptimizer.java b/src/main/java/com/googlecode/pngtastic/core/PngOptimizer.java
+index fb62023..b58ab2b 100644
+--- a/src/main/java/com/googlecode/pngtastic/core/PngOptimizer.java
++++ b/src/main/java/com/googlecode/pngtastic/core/PngOptimizer.java
+@@ -108,30 +108,25 @@ public class PngOptimizer extends PngProcessor {
+ //		Map<PngPixel, Integer> colors = getColors(image, originalScanlines, 32);
+ 
+ 		// apply each type of filtering
+-		final Map<PngFilterType, List<byte[]>> filteredScanlines = new HashMap<>();
++		final Map<PngFilterType, PngByteArrayOutputStream> filteredScanlines = new HashMap<>();
+ 		for (PngFilterType filterType : PngFilterType.standardValues()) {
+ 			log.debug("Applying filter: %s", filterType);
+-			final List<byte[]> scanlines = copyScanlines(originalScanlines);
+-			pngFilterHandler.applyFiltering(filterType, scanlines, image.getSampleBitCount());
+-
+-			filteredScanlines.put(filterType, scanlines);
++			filteredScanlines.put(filterType, filterRows(originalScanlines, filterType, image.getSampleBitCount()));
+ 		}
+ 
+ 		// pick the filter that compresses best
+ 		PngFilterType bestFilterType = null;
+ 		byte[] deflatedImageData = null;
+-		for (Entry<PngFilterType, List<byte[]>> entry : filteredScanlines.entrySet()) {
+-			final byte[] imageResult = pngCompressionHandler.deflate(serialize(entry.getValue()), compressionLevel, true);
++		for (Entry<PngFilterType, PngByteArrayOutputStream> entry : filteredScanlines.entrySet()) {
++			final byte[] imageResult = pngCompressionHandler.deflate(entry.getValue(), compressionLevel, true);
+ 			if (deflatedImageData == null || imageResult.length < deflatedImageData.length) {
+ 				deflatedImageData = imageResult;
+ 				bestFilterType = entry.getKey();
+ 			}
+ 		}
+ 
+-		// see if adaptive filtering results in even better compression
+-		final List<byte[]> scanlines = copyScanlines(originalScanlines);
+-		pngFilterHandler.applyAdaptiveFiltering(inflatedImageData, scanlines, filteredScanlines, image.getSampleBitCount());
+-
++		// The adaptive handler only modified a discarded copy of the rows.
++		// Preserve the actual sixth candidate: the original inflated byte stream.
+ 		final byte[] adaptiveImageData = pngCompressionHandler.deflate(inflatedImageData, compressionLevel, true);
+ 		log.debug("Original=%d, Adaptive=%d, %s=%d", image.getImageData().length, adaptiveImageData.length,
+ 				bestFilterType, (deflatedImageData == null) ? 0 : deflatedImageData.length);
+@@ -168,27 +163,30 @@ public class PngOptimizer extends PngProcessor {
+ 		return result;
+ 	}
+ 
+-	/* */
+-	private List<byte[]> copyScanlines(List<byte[]> original) {
+-		final List<byte[]> copy = new ArrayList<>(original.size());
+-		for (byte[] scanline : original) {
+-			copy.add(scanline.clone());
+-		}
+-
+-		return copy;
+-	}
+-
+-	/* */
+-	private PngByteArrayOutputStream serialize(List<byte[]> scanlines) {
+-		final int scanlineLength = scanlines.get(0).length;
+-		final byte[] imageData = new byte[scanlineLength * scanlines.size()];
+-		for (int i = 0; i < scanlines.size(); i++) {
+-			final int offset = i * scanlineLength;
+-			final byte[] scanline = scanlines.get(i);
+-			System.arraycopy(scanline, 0, imageData, offset, scanlineLength);
++	/** Serialize as we filter, retaining only one working row per candidate. */
++	private PngByteArrayOutputStream filterRows(List<byte[]> rows, PngFilterType type, int sampleBitCount) {
++		final int length = rows.get(0).length;
++		final byte[] data = new byte[length * rows.size()];
++		byte[] working = new byte[length];
++		byte[] previous = new byte[length];
++		int offset = 0;
++		for (byte[] row : rows) {
++			if (working.length != row.length) {
++				working = new byte[row.length];
++			}
++			System.arraycopy(row, 0, working, 0, row.length);
++			working[0] = type.getValue();
++			try {
++				pngFilterHandler.filter(working, previous, sampleBitCount);
++			} catch (PngException e) {
++				log.error("Error during filtering: %s", e.getMessage());
++			}
++			System.arraycopy(working, 0, data, offset, length);
++			offset += length;
++			// filter restores the previous row's filter byte before returning.
++			previous = row;
+ 		}
+-
+-		return new PngByteArrayOutputStream(imageData);
++		return new PngByteArrayOutputStream(data);
+ 	}
+ 
+ 	/**
+diff --git a/src/main/java/com/googlecode/pngtastic/core/PngProcessor.java b/src/main/java/com/googlecode/pngtastic/core/PngProcessor.java
+index 131b71a..d77fb5a 100644
+--- a/src/main/java/com/googlecode/pngtastic/core/PngProcessor.java
++++ b/src/main/java/com/googlecode/pngtastic/core/PngProcessor.java
+@@ -85,7 +85,7 @@ public abstract class PngProcessor {
+ 			try {
+ 				pngFilterHandler.deFilter(row, previousRow, sampleBitCount);
+ 				rows.add(row);
+-				previousRow = row.clone();
++				previousRow = row;
+ 			} catch (PngException e) {
+ 				log.error("Error: %s", e.getMessage());
+ 			}
+diff --git a/src/main/java/com/googlecode/pngtastic/core/PngReader.java b/src/main/java/com/googlecode/pngtastic/core/PngReader.java
+index d9bf5bd..df223b7 100644
+--- a/src/main/java/com/googlecode/pngtastic/core/PngReader.java
++++ b/src/main/java/com/googlecode/pngtastic/core/PngReader.java
+@@ -72,6 +72,12 @@ public class PngReader extends PngProcessor {
+ 		for (byte[] row : rows) {
+ 			final int sampleCount = ((row.length - 1) * 8) / sampleSize;
+ 
++			if (original.getBitDepth() == 8 && sampleSize == 8 * imageType.channelCount()) {
++				copyRow8(row, sampleCount, original, imageType, result, y * perRow * 4);
++				y++;
++				continue;
++			}
++
+ 			final byte[] normalized = normalize(row, original.getBitDepth());
+ 			final ByteArrayInputStream ins = new ByteArrayInputStream(normalized);
+ 			final DataInputStream dis = new DataInputStream(ins);
+@@ -196,6 +202,46 @@ public class PngReader extends PngProcessor {
+ 		return result;
+ 	}
+ 
++	/** Eight-bit rows already contain byte samples after the filter byte. */
++	private static void copyRow8(byte[] row, int count, PngImage image, PngImageType type,
++			byte[] result, int out) {
++		int in = 1;
++		switch (type) {
++			case TRUECOLOR_ALPHA:
++				System.arraycopy(row, in, result, out, count * 4);
++				break;
++			case TRUECOLOR:
++				for (int x = 0; x < count; x++) {
++					result[out++] = row[in++];
++					result[out++] = row[in++];
++					result[out++] = row[in++];
++					result[out++] = (byte) 255;
++				}
++				break;
++			case GREYSCALE:
++			case GREYSCALE_ALPHA:
++				for (int x = 0; x < count; x++) {
++					byte grey = row[in++];
++					result[out++] = grey;
++					result[out++] = grey;
++					result[out++] = grey;
++					result[out++] = type == PngImageType.GREYSCALE_ALPHA ? row[in++] : (byte) 255;
++				}
++				break;
++			case INDEXED_COLOR:
++				for (int x = 0; x < count; x++) {
++					int offset = (row[in++] & 0xff) * 3;
++					result[out++] = (byte) image.getPalette().getUnsignedByte(offset);
++					result[out++] = (byte) image.getPalette().getUnsignedByte(offset + 1);
++					result[out++] = (byte) image.getPalette().getUnsignedByte(offset + 2);
++					result[out++] = (byte) 255;
++				}
++				break;
++			default:
++				throw new IllegalArgumentException();
++		}
++	}
++
+ 	/**
+ 	 * normalize bit depths less than 8 to all fit into one byte per sample
+ 	 */
+diff --git a/src/main/java/com/googlecode/pngtastic/core/processing/PngtasticCompressionHandler.java b/src/main/java/com/googlecode/pngtastic/core/processing/PngtasticCompressionHandler.java
+index 91ed5bc..0ab0de1 100644
+--- a/src/main/java/com/googlecode/pngtastic/core/processing/PngtasticCompressionHandler.java
++++ b/src/main/java/com/googlecode/pngtastic/core/processing/PngtasticCompressionHandler.java
+@@ -13,6 +13,10 @@ import java.util.concurrent.Callable;
+ import java.util.concurrent.ConcurrentLinkedQueue;
+ import java.util.concurrent.ExecutorService;
+ import java.util.concurrent.Executors;
++import java.util.concurrent.LinkedBlockingQueue;
++import java.util.concurrent.ThreadFactory;
++import java.util.concurrent.ThreadPoolExecutor;
++import java.util.concurrent.TimeUnit;
+ import java.util.zip.Deflater;
+ import java.util.zip.DeflaterOutputStream;
+ 
+@@ -30,6 +34,29 @@ public class PngtasticCompressionHandler implements PngCompressionHandler {
+ 			Deflater.FILTERED,
+ 			Deflater.HUFFMAN_ONLY);
+ 
++	/** Share CPU workers across filters and callers, releasing them after idle periods. */
++	private static class Workers {
++		static final ExecutorService POOL = createPool();
++
++		private static ExecutorService createPool() {
++			int size = Math.max(compressionStrategies.size(), Runtime.getRuntime().availableProcessors());
++			ThreadFactory factory = new ThreadFactory() {
++				private final ThreadFactory delegate = Executors.defaultThreadFactory();
++
++				@Override
++				public Thread newThread(Runnable task) {
++					Thread worker = delegate.newThread(task);
++					worker.setDaemon(true);
++					return worker;
++				}
++			};
++			ThreadPoolExecutor pool = new ThreadPoolExecutor(size, size, 30, TimeUnit.SECONDS,
++					new LinkedBlockingQueue<Runnable>(), factory);
++			pool.allowCoreThreadTimeOut(true);
++			return pool;
++		}
++	}
++
+ 	/** */
+ 	public PngtasticCompressionHandler(Logger log) {
+ 		this.log = log;
+@@ -83,12 +110,9 @@ public class PngtasticCompressionHandler implements PngCompressionHandler {
+ 			}));
+ 		}
+ 
+-		final ExecutorService compressionThreadPool = Executors.newFixedThreadPool(compressionStrategies.size());
+ 		try {
+-			compressionThreadPool.invokeAll(tasks);
++			Workers.POOL.invokeAll(tasks);
+ 		} catch (InterruptedException ex) {
+-		} finally {
+-			compressionThreadPool.shutdown();
+ 		}
+ 
+ 		return new ArrayList<>(results);
+@@ -137,12 +161,12 @@ public class PngtasticCompressionHandler implements PngCompressionHandler {
+ 
+ 	/* */
+ 	private ByteArrayOutputStream deflate(PngByteArrayOutputStream inflatedImageData, int strategy, int compression) throws IOException {
+-		final ByteArrayOutputStream deflatedOut = new ByteArrayOutputStream();
++		final ByteArrayOutputStream deflatedOut = new ByteArrayOutputStream(Math.min(8192, inflatedImageData.len()));
+ 		final Deflater deflater = new Deflater(compression);
+ 		deflater.setStrategy(strategy);
+ 
+ 		try {
+-			final DeflaterOutputStream stream = new DeflaterOutputStream(deflatedOut, deflater);
++			final DeflaterOutputStream stream = new DeflaterOutputStream(deflatedOut, deflater, 8192);
+ 			stream.write(inflatedImageData.get(), 0, inflatedImageData.len());
+ 			stream.close();
+ 		} finally {
+diff --git a/src/main/java/com/googlecode/pngtastic/core/processing/PngtasticFilterHandler.java b/src/main/java/com/googlecode/pngtastic/core/processing/PngtasticFilterHandler.java
+index 6dd5112..879b96d 100644
+--- a/src/main/java/com/googlecode/pngtastic/core/processing/PngtasticFilterHandler.java
++++ b/src/main/java/com/googlecode/pngtastic/core/processing/PngtasticFilterHandler.java
+@@ -183,16 +183,11 @@ public class PngtasticFilterHandler implements PngFilterHandler {
+ 		int a = 0xFF & ((xp < 0) ? 0 : line[xp]);
+ 		int b = 0xFF & previousLine[x];
+ 		int c = 0xFF & ((xp < 0) ? 0 : previousLine[xp]);
+-		int p = a + b - c;
+-
+-		int pa = (p >= a) ? (p - a) : -(p - a);
+-		int pb = (p >= b) ? (p - b) : -(p - b);
+-		int pc = (p >= c) ? (p - c) : -(p - c);
+-
+-		if (pa <= pb && pa <= pc) {
+-			return a;
+-		}
+-
+-		return (pb <= pc) ? b : c;
++		// Distances from p = a + b - c, preserving the PNG a, b, c tie order.
++		int pa = Math.abs(b - c);
++		int pb = Math.abs(a - c);
++		int pc = Math.abs((a - c) + (b - c));
++		int nearest = pa <= pb ? a : b;
++		return Math.min(pa, pb) <= pc ? nearest : c;
+ 	}
+ }

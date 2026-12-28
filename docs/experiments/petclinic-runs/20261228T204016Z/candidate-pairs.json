@@ -1,0 +1,186 @@
+[
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 96.45400000000001,
+   "protected": {
+    "/petclinic/api/owners/1": 12.793500000000002
+   },
+   "repeats": [
+    94.618,
+    98.29
+   ]
+  },
+  "candidate": {
+   "p95": 13.4455,
+   "protected": {
+    "/petclinic/api/owners/1": 4.0325
+   },
+   "repeats": [
+    11.508,
+    15.383
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 100.304,
+   "protected": {
+    "/petclinic/api/owners/1": 3.7649999999999997
+   },
+   "repeats": [
+    99.638,
+    100.97
+   ]
+  },
+  "candidate": {
+   "p95": 11.309999999999999,
+   "protected": {
+    "/petclinic/api/owners/1": 5.3545
+   },
+   "repeats": [
+    11.671,
+    10.949
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 105.601,
+   "protected": {
+    "/petclinic/api/owners/1": 9.302
+   },
+   "repeats": [
+    104.956,
+    106.246
+   ]
+  },
+  "candidate": {
+   "p95": 13.618500000000001,
+   "protected": {
+    "/petclinic/api/owners/1": 9.2835
+   },
+   "repeats": [
+    16.382,
+    10.855
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 100.6375,
+   "protected": {
+    "/petclinic/api/owners/1": 8.9505
+   },
+   "repeats": [
+    99.607,
+    101.668
+   ]
+  },
+  "candidate": {
+   "p95": 10.440000000000001,
+   "protected": {
+    "/petclinic/api/owners/1": 5.484
+   },
+   "repeats": [
+    10.157,
+    10.723
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 104.512,
+   "protected": {
+    "/petclinic/api/owners/1": 2.758
+   },
+   "repeats": [
+    107.728,
+    101.296
+   ]
+  },
+  "candidate": {
+   "p95": 9.6325,
+   "protected": {
+    "/petclinic/api/owners/1": 3.5805
+   },
+   "repeats": [
+    10.272,
+    8.993
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 100.9915,
+   "protected": {
+    "/petclinic/api/owners/1": 6.984999999999999
+   },
+   "repeats": [
+    102.854,
+    99.129
+   ]
+  },
+  "candidate": {
+   "p95": 9.163499999999999,
+   "protected": {
+    "/petclinic/api/owners/1": 6.6195
+   },
+   "repeats": [
+    8.887,
+    9.44
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 97.05799999999999,
+   "protected": {
+    "/petclinic/api/owners/1": 2.734
+   },
+   "repeats": [
+    96.128,
+    97.988
+   ]
+  },
+  "candidate": {
+   "p95": 9.105,
+   "protected": {
+    "/petclinic/api/owners/1": 4.2780000000000005
+   },
+   "repeats": [
+    9.185,
+    9.025
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 97.9,
+   "protected": {
+    "/petclinic/api/owners/1": 6.3469999999999995
+   },
+   "repeats": [
+    94.134,
+    101.666
+   ]
+  },
+  "candidate": {
+   "p95": 8.9245,
+   "protected": {
+    "/petclinic/api/owners/1": 4.441
+   },
+   "repeats": [
+    9.366,
+    8.483
+   ]
+  }
+ }
+]

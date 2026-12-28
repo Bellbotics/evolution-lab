@@ -1,0 +1,87 @@
+{
+  "/petclinic/api/owners": {
+    "sha256": "b27ee3c9645d2a8bb972143ba025764fa8b07ec29d4729be243a60829b9b8a62",
+    "baseline": 641,
+    "candidate": 3
+  },
+  "/petclinic/api/owners?lastName=Green": {
+    "sha256": "4a9017a126017f1703b816de6e038e3193ed311e581a9d474828c6e14cb1f4d1",
+    "baseline": 81,
+    "candidate": 3
+  },
+  "/petclinic/api/owners?lastName=Smith": {
+    "sha256": "600b784c1c9d744510c075e9beda1caf3583c74e6f58295e91fb8320ae35ddc1",
+    "baseline": 81,
+    "candidate": 3
+  },
+  "/petclinic/api/owners?lastName=Martin": {
+    "sha256": "a319bc53a1126417cddfb35e2b52d308165c72edd3b467c8486d49d31e5076c3",
+    "baseline": 81,
+    "candidate": 3
+  },
+  "/petclinic/api/owners/1": {
+    "sha256": "72e4f648ebafa31051309d2e2720d1dba15a49c8dd8f3aecc98282bcaa153d60",
+    "baseline": 3,
+    "candidate": 3
+  },
+  "/petclinic/api/owners/17": {
+    "sha256": "074c80a6c5900cf1f1b6b31f5ec47d5a4668499bd717f41a2cbd0e1c60234d97",
+    "baseline": 3,
+    "candidate": 3
+  },
+  "/petclinic/api/owners/320": {
+    "sha256": "bafea384ef6fe0fd0da9fba6ed8615c61751c9d44abf02a8705613e6e79e3395",
+    "baseline": 3,
+    "candidate": 3
+  },
+  "/petclinic/api/pets": {
+    "sha256": "0b8b8659b04ff73d5f1757e98cd00ec1cb0e9719bb469d1ad8972ab3cdb52279",
+    "baseline": 3,
+    "candidate": 3
+  },
+  "/petclinic/api/visits": {
+    "sha256": "63b38baccfa2f18fd3e76a6c70658fbcb886d9ebbf9df981f28e0eff07c81865",
+    "baseline": 1810,
+    "candidate": 1
+  },
+  "/petclinic/api/vets": {
+    "sha256": "0771c09d02e63fdf36fbe6896582abee8193bd28efbbada72f7f09f17906b7c2",
+    "baseline": 82,
+    "candidate": 3
+  },
+  "/petclinic/api/pettypes": {
+    "sha256": "ed99d76da4a36a98c769822101a95eeebc9973c268d7f59b05f006b5af070b12",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/petclinic/api/specialties": {
+    "sha256": "26c5dcd61a8f2bd58a2449089bd5f2e092560921449b2708c8ff6413e154a0dd",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/petclinic/api/pets/1": {
+    "sha256": "e61256c56af7db0cda1131e1089c37c4a32d4f5d1f23cdcf3f8146c15e7a3cef",
+    "baseline": 4,
+    "candidate": 4
+  },
+  "/petclinic/api/visits/1": {
+    "sha256": "5e354f40aee48202ae839c6f2602658002c47a3cf234628e7ddf663b7d758397",
+    "baseline": 4,
+    "candidate": 1
+  },
+  "/petclinic/api/vets/1": {
+    "sha256": "9d880c9ed38b95ea9a0d7c21f928dc9901e190638914e95c773407f720e5e955",
+    "baseline": 3,
+    "candidate": 3
+  },
+  "/petclinic/api/pettypes/1": {
+    "sha256": "c545309e9e405863866f3ce825b3f980473ee8adf032b8a59f80d56a9f0e44ba",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/petclinic/api/specialties/1": {
+    "sha256": "b0cacb2264789464241978375d0d3d101ba75b5aa174f831f3713eb6f7c82125",
+    "baseline": 1,
+    "candidate": 1
+  }
+}

@@ -1,0 +1,77 @@
+{
+ "/api/inventory-items": [
+  200,
+  "application/json",
+  "b3275f883b2cddf6fc8a8c721554a734531383c680b78626bcb1e59034930fc2"
+ ],
+ "/api/movements": [
+  200,
+  "application/json",
+  "fea4e78b9be2323dcdfb2d1ca50c41d6e34b9da0a00ce962098dcc0e86816d7c"
+ ],
+ "/api/reports/low-stock?threshold=0": [
+  200,
+  "application/json",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ ],
+ "/api/reports/low-stock?threshold=7": [
+  200,
+  "application/json",
+  "27312e49b0e5887c863286849f7235a3d1ed0c870fa80d69117df24bbdf37ef1"
+ ],
+ "/api/reports/low-stock?threshold=18": [
+  200,
+  "application/json",
+  "a331f7c0df7d1847dd2a08aaef36472be985aea6dd7addf2f0459c0e745cfd40"
+ ],
+ "/api/reports/low-stock?threshold=51": [
+  200,
+  "application/json",
+  "b3275f883b2cddf6fc8a8c721554a734531383c680b78626bcb1e59034930fc2"
+ ],
+ "/api/products?page=0&size=20": [
+  200,
+  "application/json",
+  "5590c5cdd238d362c3298efd2690fcd6c13ac30af0342a37fc45ed875c7491f7"
+ ],
+ "/api/products?query=Part&page=2&size=25": [
+  200,
+  "application/json",
+  "f0a791baee54a2a560863b71d4db6f5b178c757893cd4ca3c66bee39aebe0778"
+ ],
+ "/api/products?page=100&size=10": [
+  200,
+  "application/json",
+  "529573a2031e887406479e783f0899f24897ba9ced62ec3db66ec5be8d188bbd"
+ ],
+ "/api/inventory-items/1": [
+  200,
+  "application/json",
+  "05b8998490e5d7f93deda38246f6cf6f9522670fa1ad98394540db11bd1dcb11"
+ ],
+ "/api/inventory-items/160": [
+  200,
+  "application/json",
+  "d2c2b5c5684e4f8c085e1c50c8c5e810f235ac660a040665ba0458828ecdcd49"
+ ],
+ "/api/inventory-items/320": [
+  200,
+  "application/json",
+  "bef168ee1a4c4cd0a9d06ea23a11cb27626a02bef803153cfa424e278d4ccb95"
+ ],
+ "/api/categories": [
+  200,
+  "application/json",
+  "db4e692386f62472bb1c8360455531c4c509bad0270748343b8fef0d44ee1343"
+ ],
+ "/api/suppliers": [
+  200,
+  "application/json",
+  "1ce42b47e67aa47b752e4e70e694836e3682055ad5e9c351ea1c968aa24b65c4"
+ ],
+ "/api/warehouses": [
+  200,
+  "application/json",
+  "dbb43d5f06d08cda3e0efd6c15e9e9c1fb2987bbbbffb6999eac4a8ca11c5def"
+ ]
+}

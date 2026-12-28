@@ -1,0 +1,13 @@
+Baseline GitHub commit ee08188f825a8e9c9aa610fb2b443230c506c0f7
+Upstream https://github.com/marso006/WarehouseFlow
+GitHub HEAD archive SHA256 ea5ccec2956a6d0760620ac717c028225bfedc7a503f60cf641f6c996742d96a
+Harness tree 55ffc8d05da12440d61770ab0af632e4a92f1f37
+Protocol SHA256 3f04112fc7ef8aa601ed620fbcfac2e350375b1c4a2a217bf263fa237bf140c9
+Model Qwen2.5 Coder 7B Instruct GGUF
+Model SHA256 509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c
+Prompt SHA256 a5de828a9155ce73b0a836eff6d661ac548f54e7188726cb9df0324b82ca3521
+Node-llama-cpp 3.22.5 CPU
+Java 21.0.13.1
+Maven 3.9.9
+Spring Boot 3.5.7
+H2 2.3.232

@@ -1,0 +1,72 @@
+{
+ "/api/inventory-items": [
+  200,
+  "application/json",
+  "01be509fef2273bbbfb92a4bd852218e36ed425b7c00ccaab655bf1b392b38da"
+ ],
+ "/api/movements": [
+  200,
+  "application/json",
+  "7844a5e1e25f156b273fe9b021ebed476cac275a19ed6e12c490eceb13c4b136"
+ ],
+ "/api/reports/low-stock?threshold=1": [
+  200,
+  "application/json",
+  "7967b08e9ad08fbb576447df9a69288c8963398b4be8f63cd486cfd0987cbba9"
+ ],
+ "/api/reports/low-stock?threshold=5": [
+  200,
+  "application/json",
+  "63ef6085d30e5efedf1b0e172bb7e1ebc6823be1951c5d2d8b85b24cf1b5ee5d"
+ ],
+ "/api/reports/low-stock?threshold=30": [
+  200,
+  "application/json",
+  "f69577963c0bdb61da0677abc860b3c3d10bc6b4cccc9ca776b25f837e30ea67"
+ ],
+ "/api/products?page=0&size=20": [
+  200,
+  "application/json",
+  "4ee2b8db0e2a6c1e9a0f44e1d07cee15bc11c4fbba91f9cd54de950b06363d76"
+ ],
+ "/api/products?query=Part&page=2&size=25": [
+  200,
+  "application/json",
+  "11d86f2125daf422309f2421b9da8a2f5748c0a6ca207049252f36ab786c5d26"
+ ],
+ "/api/products?page=100&size=10": [
+  200,
+  "application/json",
+  "359eebe2b3c5f591e15187f4768d5a408f37bb9def5032a95fadbd4414261398"
+ ],
+ "/api/inventory-items/1": [
+  200,
+  "application/json",
+  "05b8998490e5d7f93deda38246f6cf6f9522670fa1ad98394540db11bd1dcb11"
+ ],
+ "/api/inventory-items/80": [
+  200,
+  "application/json",
+  "a78d38e1e77b989b06adc768ecc12c74827e39616ba6e22b656c1cc324c1c325"
+ ],
+ "/api/inventory-items/160": [
+  200,
+  "application/json",
+  "d2c2b5c5684e4f8c085e1c50c8c5e810f235ac660a040665ba0458828ecdcd49"
+ ],
+ "/api/categories": [
+  200,
+  "application/json",
+  "db4e692386f62472bb1c8360455531c4c509bad0270748343b8fef0d44ee1343"
+ ],
+ "/api/suppliers": [
+  200,
+  "application/json",
+  "1ce42b47e67aa47b752e4e70e694836e3682055ad5e9c351ea1c968aa24b65c4"
+ ],
+ "/api/warehouses": [
+  200,
+  "application/json",
+  "dbb43d5f06d08cda3e0efd6c15e9e9c1fb2987bbbbffb6999eac4a8ca11c5def"
+ ]
+}

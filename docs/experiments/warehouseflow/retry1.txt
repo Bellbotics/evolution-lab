@@ -1,0 +1,2 @@
+Rejected. Diagnostics: Expecting value: line 88 column 11 (char 5720) Incomplete JSON at token budget. Reduce output to under 650 tokens. Repeated identical before and after strings are not changes. Do not repeat them. Return only real changes or abstain.
+Return a complete corrected change set relative to the original files. Preserve the original goal and exact edit format.

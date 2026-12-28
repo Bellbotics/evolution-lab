@@ -1,0 +1,2 @@
+Rejected. Diagnostics: ('InventoryItemRepository.java', 'required exactly one literal match, got', 1, 'List<InventoryItem> findByQuantityOnHandLessThan(int quantity);')
+Return a complete corrected change set relative to the original files. Preserve the original goal and exact edit format.

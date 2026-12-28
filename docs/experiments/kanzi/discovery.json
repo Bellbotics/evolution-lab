@@ -1,0 +1,98 @@
+{
+ "/encode-1-events.bin": [
+  5218,
+  "eafd9f538dc031c8f7ef0374420908ce8805ca52cc619dc1de43352d8f054f1b"
+ ],
+ "/decode-1-events.bin": [
+  24576,
+  "67824ce3d9ba07785e419ee333b9be4d53379b6a9c8dc819f9957c96a5e9cf82"
+ ],
+ "/encode-1-samples.bin": [
+  105521,
+  "c9931f43eb17c0a07fd55e32067c79d31ddfaffa69ee75837e70f47f0046524c"
+ ],
+ "/decode-1-samples.bin": [
+  105472,
+  "e43b35176546d01580b2c6ebaf13528b7d971865abdbd197d8415ca032c0663a"
+ ],
+ "/encode-1-mixed.bin": [
+  59962,
+  "40d30e57cbde5ad3d80c87895cafe43985ea08cc61c04f3dcf13df1c3b59a9dd"
+ ],
+ "/decode-1-mixed.bin": [
+  105472,
+  "644dd61522afc17cec2bc7c81ca701dd2ccb8f9b727adf8ff1c6040b57c5f614"
+ ],
+ "/encode-1-random.bin": [
+  105521,
+  "6125fd43347b62fe43345950857b410fc40e60fa09222a20e63cd6176f4b5288"
+ ],
+ "/decode-1-random.bin": [
+  105472,
+  "9f513986c9bcd656878afa8c83ccabad88646c5ecdc962365a954b9956346a79"
+ ],
+ "/encode-3-events.bin": [
+  21089,
+  "bf67484d7c59ee4cc180127c24786106de2b25561342aa9c2c4e372429d2382f"
+ ],
+ "/decode-3-events.bin": [
+  105472,
+  "0f3cdee0a307f30a6ab68d921c9d67bbe6b0e19cc4499ab739cf9f8c737e5802"
+ ],
+ "/encode-3-samples.bin": [
+  57079,
+  "cf5cd7f314a11c37b643895246e7249ec39761f26f5c82cf2a4962ad68bbafe5"
+ ],
+ "/decode-3-samples.bin": [
+  105472,
+  "e43b35176546d01580b2c6ebaf13528b7d971865abdbd197d8415ca032c0663a"
+ ],
+ "/encode-3-mixed.bin": [
+  59812,
+  "df70b96467bad6404181b0538432c4cae477e91c55a8ebe7d9b35175213d36b9"
+ ],
+ "/decode-3-mixed.bin": [
+  105472,
+  "644dd61522afc17cec2bc7c81ca701dd2ccb8f9b727adf8ff1c6040b57c5f614"
+ ],
+ "/encode-3-random.bin": [
+  105523,
+  "1a0db453bdf56a552ff0a628144024ac21b0d9d9ae3879d86b05175da442432c"
+ ],
+ "/decode-3-random.bin": [
+  105472,
+  "9f513986c9bcd656878afa8c83ccabad88646c5ecdc962365a954b9956346a79"
+ ],
+ "/encode-5-events.bin": [
+  10185,
+  "1fae68ed75824fbdbc39dd988364d853670cf2de1a07ba1d3d7251cfd18ca350"
+ ],
+ "/decode-5-events.bin": [
+  105472,
+  "0f3cdee0a307f30a6ab68d921c9d67bbe6b0e19cc4499ab739cf9f8c737e5802"
+ ],
+ "/encode-5-samples.bin": [
+  55729,
+  "0727e78616e092704ce3eddd825f57bf2a3e6bfd0f5d78e1487fee8d32aae28b"
+ ],
+ "/decode-5-samples.bin": [
+  105472,
+  "e43b35176546d01580b2c6ebaf13528b7d971865abdbd197d8415ca032c0663a"
+ ],
+ "/encode-5-mixed.bin": [
+  59961,
+  "65aad790cfe0d6d5ec46ca3bb17e8cf9b6655ecf88486188cbe779a28003e87a"
+ ],
+ "/decode-5-mixed.bin": [
+  105472,
+  "644dd61522afc17cec2bc7c81ca701dd2ccb8f9b727adf8ff1c6040b57c5f614"
+ ],
+ "/encode-5-random.bin": [
+  105557,
+  "47d349bbb0eae4df4592ae21ee5ee37da0d59683d5d29beb01d08ff408466f9d"
+ ],
+ "/decode-5-random.bin": [
+  105472,
+  "9f513986c9bcd656878afa8c83ccabad88646c5ecdc962365a954b9956346a79"
+ ]
+}

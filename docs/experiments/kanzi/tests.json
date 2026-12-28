@@ -1,0 +1,66 @@
+{
+  "harnessTests": 123,
+  "syntax": [
+    "web/api.js",
+    "web/evolve.js",
+    "web/studio.js",
+    "web/ui.js",
+    "enterprise/qwen32.mjs"
+  ],
+  "browser": [
+    "API dashboard, import, approval, history, mobile layout and review passed.",
+    "301 trials, pagination, filters, export and invalid upload correction passed."
+  ],
+  "endurance": {
+    "event": "passed",
+    "seconds": 45.02,
+    "runs": 5,
+    "trials": 85,
+    "polls": 28,
+    "maxrss": 28020
+  },
+  "baseline": {
+    "verification": [
+      "baseline 103 24 {'decode1': 6.505, 'decode3': 6.697, 'decode5': 9.196, 'encode5': 52.593, 'encode3': 19.478, 'encode1': 6.183} cores 1.74",
+      "baseline 157 24 {'decode1': 8.12, 'decode3': 8.145, 'decode5': 14.093, 'encode5': 76.014, 'encode3': 25.22, 'encode1': 8.936} cores 1.72"
+    ],
+    "junit": [
+      "after 21786 ms",
+      "[        17 containers found      ]",
+      "[         0 containers skipped    ]",
+      "[        17 containers started    ]",
+      "[         0 containers aborted    ]",
+      "[        17 containers successful ]",
+      "[         0 containers failed     ]",
+      "[        76 tests found           ]",
+      "[         0 tests skipped         ]",
+      "[        76 tests started         ]",
+      "[         0 tests aborted         ]",
+      "[        76 tests successful      ]",
+      "[         0 tests failed          ]"
+    ],
+    "boundary": "76440 JJW1+MdyGqWeUtlDOussJF0MuGkMw4BSCM6sv6AZmcM="
+  },
+  "candidate": {
+    "verification": [
+      "candidate 103 24 {'decode1': 8.25, 'decode3': 8.575, 'decode5': 16.878, 'encode5': 50.339, 'encode3': 26.54, 'encode1': 7.969} cores 1.72",
+      "candidate 157 24 {'decode1': 7.61, 'decode3': 8.642, 'decode5': 9.305, 'encode5': 84.789, 'encode3': 22.628, 'encode1': 11.98} cores 1.69"
+    ],
+    "junit": [
+      "after 21516 ms",
+      "[        17 containers found      ]",
+      "[         0 containers skipped    ]",
+      "[        17 containers started    ]",
+      "[         0 containers aborted    ]",
+      "[        17 containers successful ]",
+      "[         0 containers failed     ]",
+      "[        76 tests found           ]",
+      "[         0 tests skipped         ]",
+      "[        76 tests started         ]",
+      "[         0 tests aborted         ]",
+      "[        76 tests successful      ]",
+      "[         0 tests failed          ]"
+    ],
+    "boundary": "76440 JJW1+MdyGqWeUtlDOussJF0MuGkMw4BSCM6sv6AZmcM="
+  }
+}

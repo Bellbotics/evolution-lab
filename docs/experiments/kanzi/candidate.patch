@@ -1,0 +1,163 @@
+diff --git a/java/src/main/java/io/github/flanglet/kanzi/Memory.java b/java/src/main/java/io/github/flanglet/kanzi/Memory.java
+index 7435bf6..2083ebd 100644
+--- a/java/src/main/java/io/github/flanglet/kanzi/Memory.java
++++ b/java/src/main/java/io/github/flanglet/kanzi/Memory.java
+@@ -18,6 +18,8 @@
+ 
+ package io.github.flanglet.kanzi;
+ 
++import java.lang.invoke.MethodHandles;
++import java.lang.invoke.VarHandle;
+ import java.nio.ByteOrder;
+ 
+ 
+@@ -32,6 +34,13 @@ public class Memory {
+    */
+   private Memory() {}
+ 
++  // Match the original shifts on both host orders. LittleEndian uses native order
++  // and BigEndian uses the opposite. Plain view accesses allow unaligned offsets.
++  // Keep the bytewise paths for invalid ranges to preserve the failing index
++  // and any partial writes before an exception.
++  private static final ByteOrder REVERSED_ORDER = (ByteOrder.nativeOrder() == ByteOrder.BIG_ENDIAN)
++      ? ByteOrder.LITTLE_ENDIAN : ByteOrder.BIG_ENDIAN;
++
+   // Constants for shifting bits based on endianness
+   private static final int SHIFT64_7 = (ByteOrder.nativeOrder() == ByteOrder.BIG_ENDIAN) ? 56 : 0;
+   private static final int SHIFT64_6 = (ByteOrder.nativeOrder() == ByteOrder.BIG_ENDIAN) ? 48 : 8;
+@@ -55,6 +64,11 @@ public class Memory {
+    */
+   public static class BigEndian {
+ 
++    private static final VarHandle LONGS =
++        MethodHandles.byteArrayViewVarHandle(long[].class, REVERSED_ORDER);
++    private static final VarHandle INTS =
++        MethodHandles.byteArrayViewVarHandle(int[].class, REVERSED_ORDER);
++
+     private BigEndian() {}
+ 
+     /**
+@@ -65,6 +79,13 @@ public class Memory {
+      * @return the 64-bit long value
+      */
+     public static long readLong64(byte[] buf, int offset) {
++      if ((buf != null) && (offset >= 0) && (offset <= buf.length - 8))
++        return (long) LONGS.get(buf, offset);
++
++      return readLong64Bytes(buf, offset);
++    }
++
++    private static long readLong64Bytes(byte[] buf, int offset) {
+       return ((((long) buf[offset + 7]) & 0xFF) << SHIFT64_7)
+           | ((((long) buf[offset + 6]) & 0xFF) << SHIFT64_6)
+           | ((((long) buf[offset + 5]) & 0xFF) << SHIFT64_5)
+@@ -83,6 +104,13 @@ public class Memory {
+      * @return the 32-bit int value
+      */
+     public static int readInt32(byte[] buf, int offset) {
++      if ((buf != null) && (offset >= 0) && (offset <= buf.length - 4))
++        return (int) INTS.get(buf, offset);
++
++      return readInt32Bytes(buf, offset);
++    }
++
++    private static int readInt32Bytes(byte[] buf, int offset) {
+       return ((buf[offset + 3] & 0xFF) << SHIFT32_3) | ((buf[offset + 2] & 0xFF) << SHIFT32_2)
+           | ((buf[offset + 1] & 0xFF) << SHIFT32_1) | ((buf[offset] & 0xFF) << SHIFT32_0);
+     }
+@@ -106,6 +134,13 @@ public class Memory {
+      * @param val the 64-bit long value
+      */
+     public static void writeLong64(byte[] buf, int offset, long val) {
++      if ((buf != null) && (offset >= 0) && (offset <= buf.length - 8))
++        LONGS.set(buf, offset, val);
++      else
++        writeLong64Bytes(buf, offset, val);
++    }
++
++    private static void writeLong64Bytes(byte[] buf, int offset, long val) {
+       buf[offset] = (byte) (val >> SHIFT64_0);
+       buf[offset + 1] = (byte) (val >> SHIFT64_1);
+       buf[offset + 2] = (byte) (val >> SHIFT64_2);
+@@ -124,6 +159,13 @@ public class Memory {
+      * @param val the 32-bit int value
+      */
+     public static void writeInt32(byte[] buf, int offset, int val) {
++      if ((buf != null) && (offset >= 0) && (offset <= buf.length - 4))
++        INTS.set(buf, offset, val);
++      else
++        writeInt32Bytes(buf, offset, val);
++    }
++
++    private static void writeInt32Bytes(byte[] buf, int offset, int val) {
+       buf[offset] = (byte) (val >> SHIFT32_0);
+       buf[offset + 1] = (byte) (val >> SHIFT32_1);
+       buf[offset + 2] = (byte) (val >> SHIFT32_2);
+@@ -149,6 +191,11 @@ public class Memory {
+    */
+   public static class LittleEndian {
+ 
++    private static final VarHandle LONGS =
++        MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.nativeOrder());
++    private static final VarHandle INTS =
++        MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.nativeOrder());
++
+     private LittleEndian() {}
+ 
+     /**
+@@ -159,6 +206,13 @@ public class Memory {
+      * @return the 64-bit long value
+      */
+     public static long readLong64(byte[] buf, int offset) {
++      if ((buf != null) && (offset >= 0) && (offset <= buf.length - 8))
++        return (long) LONGS.get(buf, offset);
++
++      return readLong64Bytes(buf, offset);
++    }
++
++    private static long readLong64Bytes(byte[] buf, int offset) {
+       return ((((long) buf[offset + 7]) & 0xFF) << SHIFT64_0)
+           | ((((long) buf[offset + 6]) & 0xFF) << SHIFT64_1)
+           | ((((long) buf[offset + 5]) & 0xFF) << SHIFT64_2)
+@@ -177,6 +231,13 @@ public class Memory {
+      * @return the 32-bit int value
+      */
+     public static int readInt32(byte[] buf, int offset) {
++      if ((buf != null) && (offset >= 0) && (offset <= buf.length - 4))
++        return (int) INTS.get(buf, offset);
++
++      return readInt32Bytes(buf, offset);
++    }
++
++    private static int readInt32Bytes(byte[] buf, int offset) {
+       return ((buf[offset + 3] & 0xFF) << SHIFT32_0) | ((buf[offset + 2] & 0xFF) << SHIFT32_1)
+           | ((buf[offset + 1] & 0xFF) << SHIFT32_2) | ((buf[offset] & 0xFF) << SHIFT32_3);
+     }
+@@ -200,6 +261,13 @@ public class Memory {
+      * @param val the 64-bit long value
+      */
+     public static void writeLong64(byte[] buf, int offset, long val) {
++      if ((buf != null) && (offset >= 0) && (offset <= buf.length - 8))
++        LONGS.set(buf, offset, val);
++      else
++        writeLong64Bytes(buf, offset, val);
++    }
++
++    private static void writeLong64Bytes(byte[] buf, int offset, long val) {
+       buf[offset] = (byte) (val >> SHIFT64_7);
+       buf[offset + 1] = (byte) (val >> SHIFT64_6);
+       buf[offset + 2] = (byte) (val >> SHIFT64_5);
+@@ -218,6 +286,13 @@ public class Memory {
+      * @param val the 32-bit int value
+      */
+     public static void writeInt32(byte[] buf, int offset, int val) {
++      if ((buf != null) && (offset >= 0) && (offset <= buf.length - 4))
++        INTS.set(buf, offset, val);
++      else
++        writeInt32Bytes(buf, offset, val);
++    }
++
++    private static void writeInt32Bytes(byte[] buf, int offset, int val) {
+       buf[offset] = (byte) (val >> SHIFT32_3);
+       buf[offset + 1] = (byte) (val >> SHIFT32_2);
+       buf[offset + 2] = (byte) (val >> SHIFT32_1);

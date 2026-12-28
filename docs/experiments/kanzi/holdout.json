@@ -1,0 +1,98 @@
+{
+ "/encode-1-events.bin": [
+  5259,
+  "f77c2ceaea06510ddd314800e94ff3abdfb0ac12f7d1c3ed39231c08af6cbd51"
+ ],
+ "/decode-1-events.bin": [
+  24576,
+  "ef4a720674e8635e3fcb87a52cac18ab4847fd2666d8a7b4172847737ae78e0d"
+ ],
+ "/encode-1-samples.bin": [
+  160829,
+  "0c0de9d90ad96f617cd52ec1c69d8d05d7687f826e2da5a14b9c5f3a521d897e"
+ ],
+ "/decode-1-samples.bin": [
+  160768,
+  "a8c12f3aafe2e3b9e99f9080214f597865d5a82a6ef89bbb71d6c20075b37033"
+ ],
+ "/encode-1-mixed.bin": [
+  105095,
+  "4a00d04eb85c3da83fc4df57a965de0b3660f8889409daab3bd37c51df8a483c"
+ ],
+ "/decode-1-mixed.bin": [
+  160768,
+  "a9c6bbc7d0c17d26dfc3dc77f5993fcb296b8b1a831a26a77767935b9d3b05bd"
+ ],
+ "/encode-1-random.bin": [
+  160829,
+  "1a6fb6f58929f8a48d41689008af19e4c8ebcbfcfbc3f856134caf3131e9a92a"
+ ],
+ "/decode-1-random.bin": [
+  160768,
+  "91b643d3f1d57adf415c817c6021fd2b4d40852fe6c961b07c2825be3e23d62d"
+ ],
+ "/encode-3-events.bin": [
+  28412,
+  "3d7427c8f7eb7549ac33452f67ed78a87ecc890f61b8d85ddfc689970fade2b4"
+ ],
+ "/decode-3-events.bin": [
+  160768,
+  "656535ced7f2cfe21fa775f8a7ca1cdce24b605b9a9cbeac9d7c69f2223468f6"
+ ],
+ "/encode-3-samples.bin": [
+  85814,
+  "3c18398da21193b957a65b91c9c079573c0d19640bbf3db7bdd36e6b87a7c67e"
+ ],
+ "/decode-3-samples.bin": [
+  160768,
+  "a8c12f3aafe2e3b9e99f9080214f597865d5a82a6ef89bbb71d6c20075b37033"
+ ],
+ "/encode-3-mixed.bin": [
+  104978,
+  "515c50c87114bd02d843dd6d3cf689bf79ce8393cc6ca441f21e86ca972646dd"
+ ],
+ "/decode-3-mixed.bin": [
+  160768,
+  "a9c6bbc7d0c17d26dfc3dc77f5993fcb296b8b1a831a26a77767935b9d3b05bd"
+ ],
+ "/encode-3-random.bin": [
+  160832,
+  "86b3ef4f0ac0d7ad33e0c09eaf2711609ae050578df2280ffa360a30e9db4463"
+ ],
+ "/decode-3-random.bin": [
+  160768,
+  "91b643d3f1d57adf415c817c6021fd2b4d40852fe6c961b07c2825be3e23d62d"
+ ],
+ "/encode-5-events.bin": [
+  15451,
+  "856df91eafb3e4116fa7416bd410fc92b6480ed250bc5128fc008ec06814b16e"
+ ],
+ "/decode-5-events.bin": [
+  160768,
+  "656535ced7f2cfe21fa775f8a7ca1cdce24b605b9a9cbeac9d7c69f2223468f6"
+ ],
+ "/encode-5-samples.bin": [
+  84902,
+  "fc150e3afa03fb6a1f120b07af25d4c773b79e3e53b08db2575c20f6ab3698ba"
+ ],
+ "/decode-5-samples.bin": [
+  160768,
+  "a8c12f3aafe2e3b9e99f9080214f597865d5a82a6ef89bbb71d6c20075b37033"
+ ],
+ "/encode-5-mixed.bin": [
+  105243,
+  "b8827b9d9d481bf8c29e61c064397f8f96137ac0917de0b3fbc830fccf3be08f"
+ ],
+ "/decode-5-mixed.bin": [
+  160768,
+  "a9c6bbc7d0c17d26dfc3dc77f5993fcb296b8b1a831a26a77767935b9d3b05bd"
+ ],
+ "/encode-5-random.bin": [
+  160883,
+  "3d56da1f1ed414c8ec2e318ea1e8417ededa7d0014fd6fbe5d8786a6fe35bb19"
+ ],
+ "/decode-5-random.bin": [
+  160768,
+  "91b643d3f1d57adf415c817c6021fd2b4d40852fe6c961b07c2825be3e23d62d"
+ ]
+}

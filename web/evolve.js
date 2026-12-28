@@ -42,6 +42,7 @@ function table(headers, rows) {
   );
 }
 function inspect(v) {
+  twin(v);
   $("inspection").hidden = false;
   $("inspection").innerHTML =
     "<h2>" +
@@ -78,6 +79,7 @@ function inspect(v) {
       : "");
 }
 function clear() {
+  $("map").hidden = true;
   preview = null;
   $("approve").checked = false;
   $("settings").hidden = $("inspection").hidden = true;
@@ -135,7 +137,14 @@ click("start", async () => {
   );
   if (c.mode !== "rules" && (!$("model").value || !$("consent").checked))
     throw Error("Choose an installed model and approve local AI access.");
-  const data = { ...c, approve: true, consent: $("consent").checked, model: $("model").value };
+  const data = {
+    ...c,
+    research: $("research").checked,
+    traffic: $("traffic").value,
+    approve: true,
+    consent: $("consent").checked,
+    model: $("model").value,
+  };
   const r = await api(
     id ? "continue" : "start",
     id ? { id, ...data } : { ...input, token: preview.token, ...data },
@@ -189,11 +198,13 @@ function draw(r) {
         " ms p95</span></div>",
     )
     .join("");
+  profilePanel(r);
   const key = [r.status, r.trials.length, !!r.baseline, ...wins.map((w) => w.approval)].join();
   if (key === last) return;
   last = key;
   $("results").hidden = false;
   $("results").innerHTML =
+    scorecard(r, wins) +
     "<h2>Reserved workload</h2>" +
     (series.length
       ? table(
@@ -231,6 +242,11 @@ function draw(r) {
           esc(t.reason) +
           " " +
           esc(t.note) +
+          (t.paths ? "<p>Changed files · " + esc(t.paths.join(", ")) + "</p>" : "") +
+          (t.review ? "<p>Review · " + esc(t.review.join(" · ")) + "</p>" : "") +
+          (t.evidence
+            ? "<pre>" + pretty({ role: t.role, evidence: t.evidence, context: t.context }) + "</pre>"
+            : "") +
           "</p>" +
           table(
             headers,
@@ -281,6 +297,10 @@ async function state() {
   if (!run) {
     $("setup").hidden = true;
     inspect(s.run);
+    $("research").checked = !!s.run.config.research;
+    $("research").disabled = true;
+    $("traffic").value = s.run.config.traffic || "original";
+    $("traffic").disabled = true;
     $("step").textContent = "Continue from checkpoint";
     $("start").textContent = "Continue evolution →";
     for (let k of fields) {
@@ -291,8 +311,8 @@ async function state() {
       await models();
       $("model").value = s.run.config.model;
     }
-    $("results").before($("controls"));
-    $("results").after($("inspection"), $("settings"));
+    $("results").before($("controls"), $("instrument"));
+    $("results").after($("map"), $("inspection"), $("settings"));
   }
   run = s.run;
   draw(run);
@@ -306,3 +326,151 @@ $("history").onchange = () => {
   location.reload();
 };
 state().catch(show);
+function twin(v) {
+  const graph = v.graph;
+  if (!graph) return;
+  const nodes = graph.nodes,
+    box = $("map");
+  const paths = Object.keys(nodes);
+  const entry = v.rank.find((row) => nodes[row.path]?.roles.includes("Controller"))?.path || paths[0];
+  box.hidden = false;
+  box.innerHTML =
+    '<div class="row"><h2>Architecture twin</h2><small>INFERRED FROM SOURCE</small></div><p>' +
+    paths.length +
+    " files · " +
+    graph.links +
+    " references · " +
+    graph.contract.length +
+    " declared paths · " +
+    graph.exercised.length +
+    ' example URLs</p><label>Inspect a component<select id="node"></select></label><div id="neighbors"></div><details><summary>Declared API and example coverage</summary>' +
+    table(
+      ["OpenAPI path", "Matched example URLs"],
+      graph.contract.map((path) => [
+        path,
+        graph.exercised.filter((x) => {
+          const a = x.split("/"),
+            b = path.split("/");
+          return a.length === b.length && b.every((s, i) => s === a[i] || s.startsWith("{"));
+        }).length,
+      ]),
+    ) +
+    "<p>Route hints and test references are textual matches. Request results appear in the trial checks.</p></details>";
+  $("node").replaceChildren(...paths.map((p) => new Option(p, p)));
+  function showNode(p) {
+    const node = nodes[p];
+    $("node").value = p;
+    const side = (title, keys) =>
+      '<div class="rail"><b>' +
+      title +
+      "</b>" +
+      (keys
+        .map((k) => '<button class="link" data-path="' + esc(k) + '">' + esc(nodes[k].name) + "</button>")
+        .join("") || "<p>None inferred</p>") +
+      "</div>";
+    $("neighbors").innerHTML =
+      '<div class="network">' +
+      side(
+        "Referenced by",
+        paths.filter((k) => nodes[k].refs.includes(p)),
+      ) +
+      '<div class="core"><small>' +
+      esc(node.roles.join(" · ")) +
+      "</small><h3>" +
+      esc(node.name) +
+      "</h3>" +
+      node.queries +
+      " query hints · " +
+      node.tests +
+      " test references<p>" +
+      esc(node.routes.join(" · ")) +
+      "</p></div>" +
+      side("References", node.refs) +
+      "</div>";
+    box.querySelectorAll("[data-path]").forEach((el) => (el.onclick = () => showNode(el.dataset.path)));
+  }
+  $("node").onchange = () => showNode($("node").value);
+  showNode(entry);
+}
+function profilePanel(r) {
+  const list = r.profiles || [],
+    area = $("instrument");
+  if (!r.config.research || !list.length || area.dataset.n === String(list.length)) return;
+  area.dataset.n = list.length;
+  area.hidden = false;
+  area.innerHTML =
+    '<div class="row"><h2>Runtime evidence</h2><select aria-label="Diagnostic generation" id="gen"></select></div><div id="evidence"></div>';
+  $("gen").replaceChildren(
+    ...list.map((m, i) => new Option("Generation " + m.generation + " · pass " + (i + 1), i)),
+  );
+  function render(i) {
+    const m = list[i],
+      f = m.trace,
+      top = m.rank.slice(0, 10);
+    $("evidence").innerHTML =
+      '<div class="tiles">' +
+      [
+        ["CPU samples", f.samples],
+        ["GC time (ms)", f.gcMs],
+        ["JDBC executions", f.jdbc],
+        ["JDBC time (ms)", f.jdbcMs],
+      ]
+        .map(([k, v]) => "<div>" + k + "<strong>" + esc(v ?? "—") + "</strong></div>")
+        .join("") +
+      "</div><p>Separate diagnostic pass · " +
+      m.requests +
+      " requests · " +
+      m.checks +
+      " checks · " +
+      m.cpu +
+      " CPU ms/request · " +
+      m.memory +
+      " MiB sampled · " +
+      m.calls +
+      " mock calls/request</p><small>Missing data is marked with a dash. Sample counts include callers. They are not percentages. Timing here is excluded from acceptance decisions.</small><h3>Investigation order</h3>" +
+      table(
+        ["Component", "Line", "CPU frames", "Allocation frames", "Signals"],
+        top.map((x) => [x.path.split("/").pop(), x.line, x.cpu, x.allocation, x.signals.join(" · ")]),
+      ) +
+      "<details><summary>Request measurements, SQL activity and sampled call paths</summary>" +
+      table(
+        ["Request", "Count", "Mean ms", "p95 ms"],
+        Object.entries(m.routes).map(([p, k]) => [p, k.count, k.mean, k.p95]),
+      ) +
+      "<pre>" +
+      pretty({ sql: f.sql, stacks: f.traces }) +
+      "</pre></details>";
+  }
+  $("gen").value = list.length - 1;
+  $("gen").onchange = () => render(+$("gen").value);
+  render(list.length - 1);
+  twin(r);
+}
+function scorecard(r, wins) {
+  const ai = r.trials.filter((t) => t.source !== "Rule"),
+    accepted = ai.filter((t) => t.status === "Retained");
+  const paths = new Set(accepted.flatMap((t) => t.paths || [t.path]));
+  const qualified =
+    r.config.mode === "model" &&
+    r.trials.every((t) => t.source !== "Rule") &&
+    new Set(ai.filter((t) => t.patch).map((t) => t.fingerprint)).size >= 20 &&
+    accepted.length >= 3 &&
+    paths.size >= 3;
+  return (
+    "<h2>AI experiment record</h2><p>" +
+    ai.length +
+    " model attempts · " +
+    new Set(ai.filter((t) => t.patch).map((t) => t.fingerprint)).size +
+    " distinct model patches · " +
+    accepted.length +
+    " retained AI generations across " +
+    paths.size +
+    " files · " +
+    (wins.length - accepted.length) +
+    " retained rules</p><p><b>" +
+    (qualified
+      ? "AI-only numerical target reached · verify independence manually"
+      : "Independent three-change demonstration pending") +
+    "</b></p><small>Target: AI only, 20 distinct patches and three retained generations spanning at least three files. Failed responses do not count as patches.</small>"
+  );
+}

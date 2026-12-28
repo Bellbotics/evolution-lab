@@ -10,7 +10,7 @@ import threading
 import time
 import zipfile
 
-from . import catalog, discover, lab, private_run as pr, recipes, runner
+from . import catalog, discover, lab, private_run as pr, recipes, runner, research
 
 GOALS = ("performance", "scalability", "cpu", "memory", "downstream", "balanced")
 STOP = threading.Event()
@@ -99,6 +99,7 @@ def prepare(obj):
         raise ValueError("No eligible application sources.")
     token = pr.digest(raw) + pr.digest(profile.encode())
     view = dict(
+        graph=research.architecture(files),
         token=token,
         rank=rank,
         files=len(files),
@@ -135,7 +136,7 @@ def public(r):
 
 
 def measure(files, spec, group, config):
-    plan = catalog.custom(files, group, config["load"], config["requests"])
+    plan = research.workload(files, config, group)
     result = runner.bench(
         {
             k: v
@@ -198,7 +199,8 @@ def evolve(r, files):
         for name in [spec["image"], pr.PROBE]:
             runner.docker("image", "inspect", name, "--format", "{{.Id}}")
     for change in r["changes"]:
-        files[change["path"]] = change["text"].encode()
+        for path, code in bundle(change).items():
+            files[path] = code.encode()
     current = {}
     for group in ["search", "holdout"]:
         m = trial(files, "Verifying current version · " + group, group)
@@ -212,24 +214,39 @@ def evolve(r, files):
     r["current"] = current
     if c["goal"] == "downstream" and not current["search"]["downstream"]:
         raise ValueError("No measured downstream calls. Choose a different objective.")
+
+    def profile():
+        progress("Profiling generation " + str(len(r["changes"])))
+        report = research.diagnose(files, spec, c, len(r["changes"]))
+        r.setdefault("profiles", []).append(report)
+        r["graph"] = research.architecture(files)
+        r["rank"] = report["rank"]
+        save(r)
+
+    if c.get("research"):
+        profile()
     for i in range(c["attempts"]):
         progress("Scanning current generation")
-        rank = discover.scan(files)
+        rank = r["rank"] if c.get("research") else discover.scan(files)
         used = {t.get("fingerprint") for t in r["trials"]}
         source = "Rule"
         proposal = None
         if c["mode"] != "model":
             for p, reason, new in discover.rewrites(files, rank):
-                key = pr.digest(p.encode() + b"\0" + new.encode())
+                key = research.fingerprint({p: new})
                 if key not in used:
                     proposal = (p, reason, new)
                     break
         t = dict(number=len(r["trials"]) + 1, parent=len(r["changes"]), status="Rejected")
+        changes = None
         try:
             if c["mode"] != "rules" and (proposal is None or len(r["trials"]) % 2 == 1):
                 source = c["model"]
                 n = sum(x.get("source") == source for x in r["trials"])
                 row = min(rank, key=lambda row: sum(x.get("path") == row["path"] for x in r["trials"]))
+                if c.get("research"):
+                    report = r["profiles"][-1]
+                    row = research.target(report, r["trials"])
                 p = row["path"]
                 t.update(path=p, source=source)
                 progress("Local model · " + p)
@@ -237,10 +254,30 @@ def evolve(r, files):
                     {k: x.get(k) for k in ("path", "status", "reason", "gain", "note")}
                     for x in r["trials"][-6:]
                 ]
-                reason, new = discover.generate(
-                    source, files[p].decode(), row, c["goal"], history, n + 1
-                )
-                proposal = (p, reason, new)
+                if c.get("research"):
+                    paths, prompt = research.context(files, row, report, history, c["goal"])
+                    t["context"] = paths
+                    t["role"] = report["focus"]
+                    t["evidence"] = {k: row[k] for k in ("cpu", "allocation", "signals", "line")}
+                    prior = next(
+                        (x for x in reversed(r["trials"]) if x.get("path") == p and x.get("note")), None
+                    )
+                    if prior:
+                        prompt += (
+                            "\nRevise after failure: "
+                            + str(prior.get("note"))[:350]
+                            + "\nPrevious diff: "
+                            + prior.get("patch", "")[:500]
+                        )
+                    raw = research.generate(source, prompt, n + 1)
+                    t["reason"] = str(raw["hypothesis"])[:300]
+                    changes = research.apply(files, paths, raw)
+                    proposal = p, t["reason"], changes[p]
+                else:
+                    reason, new = discover.generate(
+                        source, files[p].decode(), row, c["goal"], history, n + 1
+                    )
+                    proposal = p, reason, new
             if proposal is None:
                 r.update(
                     status="complete",
@@ -248,15 +285,18 @@ def evolve(r, files):
                 )
                 return
             p, reason, new = proposal
-            key = pr.digest(p.encode() + b"\0" + new.encode())
+            changes = changes or {p: new}
+            key = research.fingerprint(changes)
             t.update(path=p, source=source, reason=reason, fingerprint=key)
             if key in used:
                 raise ValueError("Duplicate proposal")
-            patch = lab.diff(files[p].decode(), new, p)
+            patch = "".join(lab.diff(files[k].decode(), v, k) for k, v in changes.items())
             if not patch or len(patch.encode()) > 48000:
                 raise ValueError("Empty or oversized edit")
             t["patch"] = patch
-            candidate = {**files, p: new.encode()}
+            t["paths"] = list(changes)
+            t["review"] = research.review(patch)
+            candidate = {**files, **{k: v.encode() for k, v in changes.items()}}
             # Fresh paired measurements. The selected candidate must beat both comparisons.
             if i or r["changes"]:
                 current["search"] = trial(files, "Parent · initial workload", "search")
@@ -275,7 +315,7 @@ def evolve(r, files):
                 t["gain"] = min(improvement(a, control, c["goal"]) for control in (b, t["prior"]))
                 if all(qualifies(a, control, c) for control in (b, t["prior"])):
                     t.update(status="Retained", generation=len(r["changes"]) + 1, approval="Pending")
-                    r["changes"].append(dict(path=p, text=new))
+                    r["changes"].append(dict(updates=changes))
                     files = candidate
                     current = r["current"] = dict(search=m, holdout=a)
                 else:
@@ -288,6 +328,8 @@ def evolve(r, files):
             t["note"] = str(exc)[:500]
         r["trials"].append(t)
         save(r)
+        if c.get("research") and t["status"] == "Retained":
+            profile()
     r.update(status="complete", phase="Attempt budget reached")
 
 
@@ -309,6 +351,12 @@ def worker(r, files):
                 lab.active = None
 
 
+def bundle(change):
+    if "updates" in change:
+        return change["updates"]
+    return {change["path"]: change["text"]}
+
+
 def config(obj):
     c = {k: obj[k] for k in ("goal", "load", "mode", "attempts", "minutes", "requests", "minimum")}
     if (
@@ -325,6 +373,8 @@ def config(obj):
     ]:
         if type(c[k]) != int or not low <= c[k] <= high:
             raise ValueError(f"{k} must be {low}–{high}.")
+    c["research"] = obj.get("research") is True
+    c["traffic"] = "mixed" if c["research"] and obj.get("traffic") == "mixed" else "original"
     c["model"] = ""
     if c["mode"] != "rules":
         if not obj.get("consent") or obj.get("model") not in discover.models():
@@ -373,7 +423,7 @@ def handle(action, obj):
                 if trial["approval"] != "Approve":
                     break
                 item = r["changes"][trial["generation"] - 1]
-                changes[item["path"]] = item["text"]
+                changes.update(bundle(item))
             if not changes:
                 raise ValueError("Approve the first generation before exporting.")
             return dict(patch="".join(lab.diff(files[k].decode(), v, k) for k, v in changes.items()))
@@ -404,6 +454,11 @@ def handle(action, obj):
             del r["assets"]
         else:
             r = read(uid)
+            if (
+                r["config"].get("research", False) != c["research"]
+                or r["config"].get("traffic", "original") != c["traffic"]
+            ):
+                raise ValueError("Keep the same profile and traffic policy.")
             if any(r["config"][k] != c[k] for k in ("goal", "load", "requests", "minimum")):
                 raise ValueError("Continue with the same workload and thresholds.")
             if any(t.get("approval") == "Reject" for t in r["trials"]):

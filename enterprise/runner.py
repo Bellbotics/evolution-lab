@@ -1,5 +1,6 @@
 """Launch a pair of disposable containers without published ports or host mounts."""
 
+from . import telemetry
 import io
 import json
 import re
@@ -54,6 +55,7 @@ def resources(app):
 
 
 def bench(files, spec, plan=None):
+    flight = bool(plan and plan.get("flight"))
     tag = "ev4-" + secrets.token_hex(6)
     app, probe = tag + "-api", tag + "-twin"
     start = time.monotonic()
@@ -78,7 +80,7 @@ def bench(files, spec, plan=None):
             "--workdir=/tmp",
             "--entrypoint=sleep",
             image,
-            "360"
+            "360",
         )
         docker("exec", "-i", app, "tar", "-xf", "-", data=pack(files))
         for name in ["tests", "start"]:
@@ -90,7 +92,10 @@ def bench(files, spec, plan=None):
                 if plan is None:
                     return {"ok": True, "seconds": round(time.monotonic() - start, 2)}
             else:
-                docker("exec", "-d", app, "sh", "-c", 'exec "$@" >/tmp/start.log 2>&1', "api", *cmd)
+                extra = telemetry.install(docker, app, pack) if flight else []
+                docker(
+                    "exec", "-d", *extra, app, "sh", "-c", 'exec "$@" >/tmp/start.log 2>&1', "api", *cmd
+                )
         config = dict(
             port=spec.get("port", 8080), data=plan["data"], clients=plan["clients"], mode=plan["mode"]
         )
@@ -124,14 +129,27 @@ def bench(files, spec, plan=None):
                 pass
             raise ValueError(detail)
         observed = json.loads(line)
+        if flight:
+            telemetry.signal(docker, app, True)
+            offset = int(docker("exec", app, "stat", "-c", "%s", "/tmp/start.log"))
         cpu, mem = resources(app)
         output, err = process.communicate(input=b"go\n", timeout=100)
         end, mem2 = resources(app)
         if process.returncode:
             raise ValueError(err.decode(errors="replace")[-320:])
-        return validate(
+        result = validate(
             plan, observed, json.loads(output), time.monotonic() - start, max(mem, mem2), end - cpu
         )
+        if flight:
+            telemetry.signal(docker, app, False)
+            events = docker("exec", app, "head", "-c", "16777216", ".flight/events").decode(
+                errors="replace"
+            )
+            log = docker(
+                "exec", app, "sh", "-c", f"tail -c +{offset+1} /tmp/start.log | head -c 4000000"
+            ).decode(errors="replace")
+            result["telemetry"] = telemetry.summary(events, log)
+        return result
     finally:
         if process and process.poll() is None:
             process.kill()
@@ -172,7 +190,7 @@ def provision(probe, spec):
             "postgres:16",
             "postgres",
             "-c",
-            "listen_addresses=127.0.0.1"
+            "listen_addresses=127.0.0.1",
         )
         docker(
             "exec",

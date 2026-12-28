@@ -194,3 +194,79 @@ small {
 [hidden] {
   display: none !important;
 }
+.network,
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 14px;
+  margin: 20px 0;
+}
+.rail,
+.tiles > div {
+  background: #edf5f1;
+  border-radius: 13px;
+  padding: 16px;
+  min-width: 0;
+}
+.rail {
+  max-height: 265px;
+  overflow: auto;
+}
+.link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: white;
+  color: #103833;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.core {
+  align-self: center;
+  background: #123d38;
+  color: #fff;
+  padding: 25px;
+  border-radius: 14px;
+  min-width: 0;
+}
+.core small {
+  color: #cafa7b;
+}
+.core h3 {
+  font-size: 23px;
+  line-height: 1.15;
+}
+.tiles {
+  grid-template-columns: repeat(4, 1fr);
+}
+.tiles strong {
+  display: block;
+  font-size: 25px;
+}
+h2:not(:first-child) {
+  margin-top: 28px;
+}
+#evidence td {
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+#gen {
+  font-size: 14px;
+}
+@media (max-width: 750px) {
+  .network {
+    grid-template-columns: 1fr;
+  }
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .core {
+    grid-row: 1;
+  }
+  .tiles strong {
+    font-size: 21px;
+  }
+  .rail {
+    max-height: 155px;
+  }
+}

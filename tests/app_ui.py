@@ -138,6 +138,10 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     t.locator(".v6link").click()
     t.locator("#demo").click()
     expect(t.locator("#inspection")).to_contain_text("2 rule targets")
+    expect(t.locator("#map")).to_contain_text("Architecture twin")
+    t.locator("#node").select_option("Store.java")
+    t.locator("[data-path='Items.java']").click()
+    expect(t.locator("#node")).to_have_value("Items.java")
     t.click("#start")
     expect(t.locator("#error")).to_contain_text("approve")
     t.set_viewport_size(dict(width=390, height=850))
@@ -155,7 +159,11 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         record = evolve.read(t.url.split("#")[-1])
         assert len(record["trials"]) == 2
         assert all(x["search"]["passed"] for x in record["trials"])
-        print("V6 two-file Docker experiment passed. Retained", len(record["changes"]))
+        assert len(record["profiles"]) == 1 + len(record["changes"])
+        assert "samples" in record["profiles"][0]["trace"]
+        expect(t.locator("#instrument")).to_contain_text("Runtime evidence")
+        print("V7 profiles", len(record["profiles"]))
+        print("V7 two-file Docker experiment passed. Retained", len(record["changes"]))
     assert not errors, errors
     print("API dashboard, import, approval, history, mobile layout and review passed.")
     browser.close()

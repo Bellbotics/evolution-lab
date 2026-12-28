@@ -63,6 +63,14 @@ def resources(app):
     return int(re.search(r"usage_usec (\d+)", out)[1]), int(out.strip().splitlines()[-1])
 
 
+def probe_case(case):
+    # The isolated driver receives only request data and the desired result format.
+    data = {k: case[k] for k in ("method", "path", "headers", "body", "fault") if k in case}
+    if "valueSha256" in case:
+        data["compact"] = True
+    return data
+
+
 def bench(files, spec, plan=None):
     flight = bool(plan and plan.get("flight"))
     tag = "ev4-" + secrets.token_hex(6)
@@ -110,7 +118,7 @@ def bench(files, spec, plan=None):
         )
         for field in ["checks", "load"]:
             config[field] = [
-                {k: v for k, v in c.items() if k not in ("status", "value", "name")}
+                probe_case(c)
                 for c in plan[field]
             ]
         process = subprocess.Popen(

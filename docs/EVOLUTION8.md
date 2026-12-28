@@ -22,3 +22,17 @@ Repeated validation excludes initial screening measurements. Eight fresh reserve
 In a new session select **Independent discovery** to rotate through response serialization, database pagination and object allocation. This selects local AI only, profiling, balanced reads, p95, repeated validation and at least 280 requests. Choose a model and review consent. The scheduler ranks source locations using sampled activity and topic-specific code patterns. Each hypothesis is limited to one file. A retained file is excluded from subsequent edits. This conservative restriction can miss independent improvements in the same file.
 
 Each new finalist must clear repeated comparisons against its immediate parent. From the second retained generation onward, the same file change must also pass eight fresh pairs against the original starting tree without earlier discoveries. Budget up to 32 additional builds per later finalist. The scorecard counts one success per topic. Source labels alone cannot establish causal independence. Check the actual diff and replicate with fresh, representative traffic. P-values are candidate-level screens, without correction for repeated searches.
+
+## Deep pages and large JSON responses
+
+Use the original ZIP and a matching private profile. Keep both outside Git. In a fresh run select balanced reads, six clients and 112 requests per replay. With seven families this yields 16 requests per family per block. A family can contain several page depths or payload sizes. Keep the same distribution on both arms. Enable profiling and inspect **Verified pages** for the observed match count, current page, returned rows and body bytes. Check past-end and zero-size pages as functional cases only.
+
+For your own private profile, capture a known-good response locally from the retained baseline. Independently check the order and IDs against the fixture. The following example expects 6,000 matches on a local synthetic endpoint. The helper reads a local file and never sends a request.
+
+```sh
+python3 -m enterprise.page_cases baseline.json '/sites?zip=22222&page=501&per_page=10' pages 6000 501 10
+```
+
+Add the emitted case to the search or reserved array in cases.json. Use different filters in the two arrays and register the route in the API contract. Verify a last page, a partial page, an empty page and a large nonempty page. A larger table alone does not guarantee many matches.
+
+The helper expects a data array and meta.pagination with totalEntries, currentPage and perPage. It checks cardinality and emits a SHA-256 digest of the complete sorted-key, compact Python JSON encoding. Array order and JSON types are significant. Each case must specify exactly one of value or valueSha256. Only the host receives expected digests. The driver parses JSON before ending the latency timer, then hashes the value and sends the observed digest and page metadata back to the host. This work still affects throughput and concurrency. The 256 KiB body limit remains in force. Rebuild a previously cached probe using the current source before replaying compact cases. Java private runs rebuild it during setup.

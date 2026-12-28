@@ -228,8 +228,18 @@ def contract(paths, cases):
         )
         if not template or str(c["status"]) not in paths[template][op]["responses"]:
             raise ValueError("Method, path or status missing from OpenAPI JSON.")
-        if not c.get("name") or "value" not in c:
-            raise ValueError("Cases need name and expected JSON value.")
+        if not c.get("name") or ("value" in c) == ("valueSha256" in c):
+            raise ValueError("Cases need a name and exactly one expected JSON value or digest.")
+        if "valueSha256" in c and (not isinstance(c["valueSha256"], str)
+                                     or not re.fullmatch(r"[0-9a-f]{64}", c["valueSha256"])):
+            raise ValueError("Use a lowercase SHA-256 digest of canonical JSON.")
+        if "expectPage" in c:
+            page = c["expectPage"]
+            if ("valueSha256" not in c or not isinstance(page, dict)
+                    or set(page) != {"total", "page", "rows"}
+                    or any(type(v) is not int or v < 0 for v in page.values())
+                    or page["page"] < 1 or page["rows"] > page["total"]):
+                raise ValueError("Invalid expected pagination metadata.")
 
 
 def custom(files, group, profile, count):

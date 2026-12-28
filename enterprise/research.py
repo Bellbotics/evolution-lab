@@ -128,6 +128,7 @@ def diagnose(files, spec, c, gen):
         trace=trace,
         requests=len(plan["load"]),
         routes=m["profile"],
+        pages=[x for x in m["checks"] if x.get("page")],
         checks=len(m["checks"]),
         cpu=m["cpu"],
         memory=m["memory"],
@@ -181,6 +182,7 @@ def context(files, row, profile, history, goal):
         allocations=row["allocation"],
         jdbc=trace.get("jdbc"),
         jdbcMs=trace.get("jdbcMs"),
+        pageScale=[(x["page"], x["bytes"]) for x in profile.get("pages", [])[:12]],
         representativePlans=trace.get("plans", [])[:5],
         slowSearchRoutes=[(path.split("?")[0][:100], data["p95"]) for path, data in
                           sorted(profile.get("routes", {}).items(), key=lambda item: -item[1]["p95"])[:4]],

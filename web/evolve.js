@@ -452,6 +452,9 @@ function profilePanel(r) {
         ["Component", "Line", "CPU frames", "Allocation frames", "Signals"],
         top.map((x) => [x.path.split("/").pop(), x.line, x.cpu, x.allocation, x.signals.join(" · ")]),
       ) +
+      (m.pages?.length ? "<h3>Verified pages</h3>" +
+        table(["Case", "Matches", "Page", "Rows", "Body bytes"],
+          m.pages.map(x => [x.name, x.page.total, x.page.page, x.page.rows, x.bytes])) : "") +
       (f.plans?.length ? "<h3>Representative H2 plans</h3>" +
         table(["Probe", "Table", "Access", "Scan count", "Filters", "Review"],
           f.plans.map(x => [x.probe, x.table, x.access, x.scans, x.predicates.join(", "), x.review])) +

@@ -98,16 +98,17 @@ def plan(final=False, profile="normal", count=24, data=None):
     )
 
 
-def validate(plan, observed, stats, seconds, memory, cpu):
-    def same(a, b):
-        return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+def matches(want, got):
+    if got.get("mime") != "application/json" or want["status"] != got["status"]:
+        return False
+    if "valueSha256" in want:
+        return (want["valueSha256"] == got.get("valueSha256")
+                and ("expectPage" not in want or want["expectPage"] == got.get("page")))
+    return ("value" in got and json.dumps(want["value"], sort_keys=True)
+            == json.dumps(got["value"], sort_keys=True))
 
-    def match(want, got):
-        return (
-            got.get("mime") == "application/json"
-            and want["status"] == got["status"]
-            and same(want["value"], got.get("value"))
-        )
+
+def validate(plan, observed, stats, seconds, memory, cpu):
 
     checks = []
     for case, r in zip(plan["checks"], observed["checks"], strict=True):
@@ -118,7 +119,9 @@ def validate(plan, observed, stats, seconds, memory, cpu):
                 status=r["status"],
                 ms=r["ms"],
                 trace=r.get("trace", {}),
-                ok=match(case, r),
+                ok=matches(case, r),
+                page=r.get("page"),
+                bytes=r.get("bytes"),
             )
         )
     if "effects" in plan:
@@ -131,7 +134,7 @@ def validate(plan, observed, stats, seconds, memory, cpu):
                 )
             )
     samples = stats["samples"]
-    mismatch = sum(not match(c, r) for c, r in zip(plan["load"], samples, strict=True))
+    mismatch = sum(not matches(c, r) for c, r in zip(plan["load"], samples, strict=True))
     checks.append(dict(name="Load responses", ok=not mismatch, path="All requests"))
     times = sorted(s["ms"] for s in samples)
     n = len(times)

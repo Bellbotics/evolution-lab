@@ -2,12 +2,28 @@
 
 import concurrent.futures
 import http.client
+import hashlib
 import json
 import socket
 import sqlite3
 import sys
 import time
-import twin
+if __package__:
+    from . import twin
+else:
+    import twin
+
+
+def compact(value):
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    summary = dict(valueSha256=hashlib.sha256(raw).hexdigest())
+    if isinstance(value, dict) and isinstance(value.get("meta"), dict):
+        meta = value["meta"].get("pagination")
+        rows = value.get("data", [])
+        if isinstance(meta, dict) and isinstance(rows, list):
+            summary["page"] = dict(total=meta.get("totalEntries"), page=meta.get("currentPage"),
+                                   rows=len(rows))
+    return summary
 
 
 def request(case):
@@ -19,12 +35,16 @@ def request(case):
         body = r.read(262145)
         if len(body) > 262144:
             raise ValueError("oversized")
-        return dict(
+        value = json.loads(body)
+        result = dict(
             status=r.status,
-            value=json.loads(body),
+            bytes=len(body),
             mime=r.getheader("Content-Type", "").split(";")[0],
             ms=round(1000 * (time.perf_counter() - start), 3),
         )
+        # Exclude canonicalization from latency, retain network and JSON parse time.
+        result.update(compact(value) if case.get("compact") else dict(value=value))
+        return result
     except Exception as exc:
         return dict(status=0, error=type(exc).__name__, ms=4000)
     finally:

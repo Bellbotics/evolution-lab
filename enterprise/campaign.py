@@ -1,4 +1,4 @@
-"""Opt-in V10 campaign for adapted Java/PostgreSQL ZIPs. No host execution of application code."""
+"""Opt-in V11 campaign for adapted Java/PostgreSQL ZIPs. No host execution of application code."""
 import argparse
 import json
 import os
@@ -24,7 +24,7 @@ def local(model, prompt, seed):
 
 def candidate(files, spec, job, plans, memory, generate):
     role = job["role"]
-    if "node" in job:
+    if "node" in job or "window" in job:
         path = job["file"]
         src = files[path].decode()
 
@@ -33,7 +33,9 @@ def candidate(files, spec, job, plans, memory, generate):
             runner.bench(tree, spec)
             return tree, lab.diff(src, updated, path)
 
-        (tree, patch), raw = attribution.propose(src, job, generate, compile_expression, memory)
+        from . import refactor
+        editor = refactor if "window" in job else attribution
+        (tree, patch), raw = editor.propose(src, job, generate, compile_expression, memory)
         return tree, patch, raw
     context = job.get("context", "")[:3000]
     if role == "database":
@@ -171,13 +173,16 @@ def experiment(files, spec, jobs, model, out, memory, generate=local):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path)
-    parser.add_argument("targets", type=Path, nargs="?", help="Omit for V10 automatic selection")
+    parser.add_argument("targets", type=Path, nargs="?", help="Omit for automatic selection")
     engine = parser.add_mutually_exclusive_group(required=True)
     engine.add_argument("--model", help="Installed local Ollama tag")
-    engine.add_argument("--gguf", type=Path, help="Verified Qwen3-32B-UD-IQ1_S.gguf")
+    engine.add_argument("--gguf", type=Path, help="Verified Qwen3 32B GGUF (IQ2_XXS for V11, IQ1_S for V10)")
+    parser.add_argument("--v11", action="store_true", help="Hibernate-first discovery on a dedicated worker")
     parser.add_argument("--prepare", action="store_true", help="Build public dependencies before trials")
     parser.add_argument("--approve-local-run", action="store_true", required=True)
     args = parser.parse_args()
+    if args.v11 and args.targets:
+        parser.error("V11 derives all targets from the baseline")
     os.umask(0o077)
     raw = args.snapshot.read_bytes()
     files = catalog.unpack(raw)
@@ -194,7 +199,7 @@ def main():
     if any(not isinstance(j["id"], str) or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,64}", j["id"])
            for j in jobs or []):
         raise ValueError("Use short unique labels without private details")
-    if any(j["role"] not in a.ROLES or "node" in j for j in jobs or []):
+    if any(j["role"] not in a.ROLES or "node" in j or "window" in j for j in jobs or []):
         raise ValueError("Unknown specialist")
     pr.local_engine()
     if args.prepare:
@@ -203,16 +208,19 @@ def main():
         runner.docker("pull", "postgres:16", timeout=300)
     if args.gguf:
         from . import gguf
-        args.model = gguf.MODEL
+        args.model = gguf.MODEL11 if args.v11 else gguf.MODEL
     elif args.model not in discover.models():
         raise ValueError("Local model unavailable")
-    root = pr.directory("v10" if jobs is None else "v9")
+    root = pr.directory("v11" if args.v11 else "v10" if jobs is None else "v9")
     scope = pr.digest(raw) + pr.digest(json.dumps(jobs, sort_keys=True).encode()) + args.model
     memory = a.Memory(root / "memory.sqlite", scope)
     import tempfile
     out = Path(tempfile.mkdtemp(dir=root))
     print("Private evidence", out, flush=True)
-    if args.gguf:
+    if args.v11:
+        from . import v11
+        report = v11.run(files, spec, args, root, out, memory)
+    elif args.gguf:
         with gguf.Qwen32(args.gguf) as generate:
             report = experiment(files, spec, jobs, args.model, out, memory, generate)
     else:

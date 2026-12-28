@@ -1,6 +1,6 @@
 """Launch a pair of disposable containers without published ports or host mounts."""
 
-from . import telemetry, validation
+from . import benchmark, telemetry, validation
 import io
 import json
 import re
@@ -79,7 +79,7 @@ def bench(files, spec, plan=None):
     process = None
     try:
         docker(
-            "run", "-d", "--pull=never", "--name", probe, *BASE, "--network=none", "bellbotics-probe:5"
+            "run", "-d", "--pull=never", "--name", probe, *BASE, *benchmark.pin(spec, "probe"), "--network=none", "bellbotics-probe:5"
         )
         env = provision(probe, spec)
         image = spec.get("image", "bellbotics-" + spec["language"] + ":4")
@@ -92,6 +92,7 @@ def bench(files, spec, plan=None):
             "--name",
             app,
             *BASE,
+            *benchmark.pin(spec, "api"),
             *env,
             "--network=container:" + probe,
             "--workdir=/tmp",
@@ -121,6 +122,8 @@ def bench(files, spec, plan=None):
                 probe_case(c)
                 for c in plan[field]
             ]
+        if spec.get("isolatedBench"):
+            config["warmup"] = 112
         capture = plan.get("capture", [])
         config["checks"].extend({"path": path} for path in capture)
         process = subprocess.Popen(
@@ -219,6 +222,7 @@ def provision(probe, spec):
             "--name",
             db,
             *BASE,
+            *benchmark.pin(spec, "postgres"),
             "--network=container:" + probe,
             "--tmpfs=/var/run/postgresql:rw,nosuid,size=2m,uid=1000,gid=1000,mode=0770",
             "--tmpfs=/var/lib/postgresql/data:rw,nosuid,size=768m,uid=1000,gid=1000,mode=0700",

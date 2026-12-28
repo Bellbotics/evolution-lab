@@ -1,4 +1,6 @@
-# Bellbotics / Evolution Lab 10
+# Bellbotics / Evolution Lab 11
+
+[V11 · Hibernate-first discovery](docs/EVOLUTION11.md) prioritizes ORM reads, supports multi-statement Java changes and runs paired trials with isolated CPU sets. Start a campaign from the CLI and open its private report in the browser.
 
 [Run V10 autonomous attribution and discovery](docs/EVOLUTION10.md). The CLI ranks Java expressions from a baseline recording and checks a local reasoning model’s changes against the same application snapshot. Inspect the resulting profile and trials in the browser.
 

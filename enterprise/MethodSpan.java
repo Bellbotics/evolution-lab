@@ -25,11 +25,19 @@ class MethodSpan {
             System.out.printf("%d %d %d%n", offset(pos.getStartPosition(unit, method)),
                 offset(pos.getStartPosition(unit, body)), offset(pos.getEndPosition(unit, body)));
           }
-          if (body != null && args[0].equals("*")) {
+          if (body != null && (args[0].equals("*") || args[0].equals("blocks"))) {
             new TreeScanner<Void, Void>() {
               public Void visitClass(ClassTree nested, Void x) { return null; }
               public Void visitBlock(BlockTree block, Void x) {
                 for (var statement : block.getStatements()) {
+                  if (args[0].equals("blocks")) {
+                    System.out.printf("%s %s %d %d %d %d %d %d%n", method.getName(),
+                        statement.getKind(), offset(pos.getStartPosition(unit, method)),
+                        offset(pos.getEndPosition(unit, body)),
+                        offset(pos.getStartPosition(unit, block)), offset(pos.getEndPosition(unit, block)),
+                        offset(pos.getStartPosition(unit, statement)), offset(pos.getEndPosition(unit, statement)));
+                    continue;
+                  }
                   Tree expr = switch (statement.getKind()) {
                     case VARIABLE -> ((VariableTree) statement).getInitializer();
                     case RETURN -> ((ReturnTree) statement).getExpression();

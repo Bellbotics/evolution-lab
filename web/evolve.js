@@ -517,7 +517,7 @@ $("campaign").onchange = async function () {
     if (!file) return;
     if (file.size > 1000000) throw Error();
     const data = JSON.parse(await file.text());
-    if (![9, 10].includes(data.version) || !Array.isArray(data.trials) ||
+    if (![9, 10, 11].includes(data.version) || !Array.isArray(data.trials) ||
         !Number.isInteger(data.budget) || data.budget < 1 || data.budget > 8 ||
         data.trials.length > data.budget) throw Error();
     const rows = data.trials.map((trial) => {
@@ -526,11 +526,11 @@ $("campaign").onchange = async function () {
       const p = Number.isFinite(trial.adjusted) ? trial.adjusted.toFixed(4) : "—";
       return "<tr><td>" + esc(trial.site || trial.target) + "</td><td>" + esc(trial.role) +
         "</td><td>" + gain + "</td><td>" + p + "</td><td>" +
-        (trial.passed ? "Confirmed" : esc(trial.rejection || "Not confirmed")) + "</td></tr>";
+        (trial.passed ? "Confirmed" : esc(trial.rejection || (trial.eligible && !Number.isFinite(trial.adjusted) ? "Unscored" : "Not confirmed"))) + "</td></tr>";
     });
     const wins = data.trials.filter((t) => t.passed).length;
     let profile = "";
-    if (data.version === 10) {
+    if (data.version >= 10) {
       const {stages, samples, gcMs} = data.attribution;
       const labels = {orm:"ORM", jdbc:"JDBC", serialization:"Serialization", mapping:"Mapping",
         application:"Application", runtime:"Runtime"};
@@ -549,12 +549,24 @@ $("campaign").onchange = async function () {
       }
       profile += "<p>GC events totaled " + esc(gcMs) + " ms during diagnostics.</p>";
     }
+    if (data.version === 11) {
+      const control = data.control;
+      let gate = "Awaiting control";
+      if (control && Number.isFinite(control.median) && Number.isFinite(control.mad)) {
+        gate = (control.stable === true ? "Stable" : "Scoring blocked") +
+          " · median change " + control.median.toFixed(2) + "% · median absolute deviation " +
+          control.mad.toFixed(2) + " percentage points";
+      }
+      profile += "<h2>Unchanged baseline control</h2><p>" + gate + "</p><p>" +
+        data.trials.filter(t => t.eligible === true).length + " eligible for timing · " +
+        data.trials.filter(t => Number.isFinite(t.adjusted)).length + " scored</p>";
+    }
     output.innerHTML = profile + "<p>" + esc(data.model) + " · " + rows.length + " of " + data.budget +
       " trials complete · " + wins + " confirmed against baseline</p>" +
       '<div class="table"><table><thead><tr><th>Target</th><th>Role</th><th>Median p95 gain</th>' +
       "<th>Adjusted p</th><th>Outcome</th></tr></thead><tbody>" + rows.join("") +
       "</tbody></table></div>";
   } catch {
-    output.textContent = "Select a valid V9 or V10 campaign report under 1 MB.";
+    output.textContent = "Select a valid V9, V10 or V11 campaign report under 1 MB.";
   }
 };

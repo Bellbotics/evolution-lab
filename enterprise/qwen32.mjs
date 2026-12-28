@@ -4,7 +4,9 @@ import {createInterface} from "node:readline";
 
 const llama = await getLlama({gpu:false, build:"never"});
 const model = await llama.loadModel({modelPath:process.argv[2], useMmap:true});
-const ctx = await model.createContext({contextSize:2048, threads:5, batchSize:256});
+const v11 = process.argv[3] === "Qwen3-32B-UD-IQ2_XXS";
+const ctx = await model.createContext({contextSize:v11 ? 1536 : 2048, threads:5, batchSize:v11 ? 96 : 256,
+  ...(v11 ? {flashAttention:true,experimentalKvCacheKeyType:"Q8_0",experimentalKvCacheValueType:"Q8_0"} : {})});
 const grammar = await llama.createGrammarForJsonSchema({
   type:"object", properties:{replacement:{type:"string"}},
   required:["replacement"], additionalProperties:false
@@ -20,11 +22,11 @@ async function generate({prompt,seed}) {
   const seq = ctx.getSequence();
   try {
     const tokens = [...prefix,...model.tokenize(prompt),...suffix];
-    if (tokens.length > 1600) throw Error("Prompt too large");
+    if (tokens.length > (v11 ? 1080 : 1600)) throw Error("Prompt too large");
     let count = 0;
     for await (const t of seq.evaluate(tokens, {temperature:.5, topP:.9, seed})) {
       if (model.isEogToken(t) || (close.length === 1 && t === close[0])) break;
-      if (++count >= 64) break;
+      if (++count >= (v11 ? 96 : 64)) break;
     }
     const grammarEvaluationState = new LlamaGrammarEvaluationState({model,grammar});
     const output = [];
@@ -39,7 +41,7 @@ async function generate({prompt,seed}) {
           if (typeof parsed.replacement === "string") break;
         } catch { /* still inside a JSON string */ }
       }
-      if (output.length >= 180) break;
+      if (output.length >= (v11 ? 320 : 180)) break;
     }
     const {replacement} = JSON.parse(model.detokenize(output));
     send({replacement, reasoningTokens:count, answerTokens:output.length});

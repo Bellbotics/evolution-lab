@@ -78,8 +78,12 @@ def replay():
         checks.append(result)
     observed = twin.snapshot()
     mode(config["mode"])
-    for case in config["load"][:3]:
-        request(case)
+    if config.get("warmup"):
+        with concurrent.futures.ThreadPoolExecutor(config["clients"]) as pool:
+            list(pool.map(request, config["load"][:config["warmup"]]))
+    else:
+        for case in config["load"][:3]:
+            request(case)
     with sqlite3.connect(twin.DB) as db:
         db.execute("DELETE FROM calls")
     print(json.dumps(dict(checks=checks, observed=observed)), flush=True)

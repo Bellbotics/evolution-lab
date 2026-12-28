@@ -68,6 +68,7 @@ function inspect(v) {
     "</details><details><summary>Review test and startup commands</summary><pre>" +
     pretty(v.spec) +
     "</pre></details>" +
+    (v.baselineDiff ? "<details open><summary>Starting change · excluded from new gains and patch export</summary><pre>" + esc(v.baselineDiff) + "</pre></details>" : "") +
     (v.assets
       ? "<details><summary>Review profile files</summary><pre>" +
         esc(
@@ -129,6 +130,15 @@ async function models() {
 }
 $("mode").onchange = models;
 click("refresh", models);
+$("focused").onchange = async () => {
+  if (!$("focused").checked) return;
+  $("mode").value = "model";
+  $("goal").value = "performance";
+  $("traffic").value = "balanced";
+  $("requests").value = Math.max(280, Number($("requests").value));
+  $("research").checked = $("validate").checked = true;
+  await models();
+};
 const fields = ["goal", "load", "minimum", "requests", "minutes", "attempts", "mode"];
 click("start", async () => {
   if (!$("approve").checked) throw Error("Review the project and approve local execution first.");
@@ -141,6 +151,8 @@ click("start", async () => {
     ...c,
     research: $("research").checked,
     traffic: $("traffic").value,
+    validate: $("validate").checked,
+    focused: $("focused").checked,
     approve: true,
     consent: $("consent").checked,
     model: $("model").value,
@@ -230,6 +242,7 @@ function draw(r) {
           " · " +
           esc(t.status) +
           " · " +
+          (t.topic ? esc(t.topic) + " · " : "") +
           esc(t.source) +
           " · " +
           esc(t.path) +
@@ -242,6 +255,9 @@ function draw(r) {
           esc(t.reason) +
           " " +
           esc(t.note) +
+          (t.standalone ? "<h3>Alone against starting version</h3><pre>" + pretty(t.standalone) + "</pre>" : "") +
+          (t.compilerRepairs ? "<h3>Compiler repairs</h3><pre>" + pretty(t.compilerRepairs) + "</pre>" : "") +
+          (t.statistics ? "<h3>Paired validation · " + t.statistics.wins + "/8 above threshold · median " + t.statistics.median + "% · one-sided p = " + t.statistics.p.toFixed(4) + "</h3><pre>" + pretty({ protectedP95Ratios: t.statistics.protectedRatios, blocks: t.statistics.blocks }) + "</pre>" : "") +
           (t.paths ? "<p>Changed files · " + esc(t.paths.join(", ")) + "</p>" : "") +
           (t.review ? "<p>Review · " + esc(t.review.join(" · ")) + "</p>" : "") +
           (t.evidence
@@ -301,6 +317,10 @@ async function state() {
     $("research").disabled = true;
     $("traffic").value = s.run.config.traffic || "original";
     $("traffic").disabled = true;
+    $("validate").checked = !!s.run.config.validate;
+    $("validate").disabled = true;
+    $("focused").checked = !!s.run.config.focused;
+    $("focused").disabled = true;
     $("step").textContent = "Continue from checkpoint";
     $("start").textContent = "Continue evolution →";
     for (let k of fields) {
@@ -432,6 +452,10 @@ function profilePanel(r) {
         ["Component", "Line", "CPU frames", "Allocation frames", "Signals"],
         top.map((x) => [x.path.split("/").pop(), x.line, x.cpu, x.allocation, x.signals.join(" · ")]),
       ) +
+      (f.plans?.length ? "<h3>Representative H2 plans</h3>" +
+        table(["Probe", "Table", "Access", "Scan count", "Filters", "Review"],
+          f.plans.map(x => [x.probe, x.table, x.access, x.scans, x.predicates.join(", "), x.review])) +
+        "<p>Fixture queries only. Confirm any index with paired HTTP measurements.</p>" : "") +
       "<details><summary>Request measurements, SQL activity and sampled call paths</summary>" +
       table(
         ["Request", "Count", "Mean ms", "p95 ms"],
@@ -450,6 +474,12 @@ function scorecard(r, wins) {
   const ai = r.trials.filter((t) => t.source !== "Rule"),
     accepted = ai.filter((t) => t.status === "Retained");
   const paths = new Set(accepted.flatMap((t) => t.paths || [t.path]));
+  if (r.config.focused) {
+    const verified = new Set(accepted.filter(t => t.statistics?.passed && t.standalone?.passed).map(t => t.topic));
+    return "<h2>Independent discovery</h2><p>" + verified.size +
+      "/3 topics passed paired validation alone and cumulatively. Review causality and replicate on unseen data.</p><p>" +
+      esc([...verified].join(" · ")) + "</p>";
+  }
   const qualified =
     r.config.mode === "model" &&
     r.trials.every((t) => t.source !== "Rule") &&

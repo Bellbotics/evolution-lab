@@ -1,4 +1,9 @@
-# Bellbotics / Evolution Lab 7
+# Bellbotics / Evolution Lab 8
+
+[Start a V8 experiment](docs/EVOLUTION8.md). Start Docker Desktop, run `python3 app.py` from this folder and open [Autonomous run](http://127.0.0.1:8787/evolve). This standalone build includes balanced workload generation, optional repeated validation, H2 plan summaries, larger local reasoning presets and Java compiler feedback. Keep private profiles outside the source folder. The install and Git update instructions below describe earlier releases.
+
+## Earlier releases
+
 
 **[Run V7 on a Mac](docs/EVOLUTION7.md)** · Start Docker Desktop and run `python3 app.py`. Open [V7 · Autonomous run](http://127.0.0.1:8787/evolve). Explore source relationships, profile the running service and measure each change against the last retained version. Use rules for the demo or a local model for independent proposals. [Session and export guide](docs/AUTONOMOUS.md).
 

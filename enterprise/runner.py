@@ -1,6 +1,6 @@
 """Launch a pair of disposable containers without published ports or host mounts."""
 
-from . import telemetry
+from . import telemetry, validation
 import io
 import json
 import re
@@ -27,9 +27,18 @@ BASE = [
 ]
 
 
+class CompilationError(ValueError):
+    """A javac diagnostic emitted by the configured test/build command."""
+
+
 def docker(*args, data=None, timeout=60):
     result = subprocess.run(["docker", *args], input=data, timeout=timeout, capture_output=True)
     if result.returncode:
+        if args[:1] == ("exec",) and len(args) > 1 and args[1].endswith("-api"):
+            diagnostics = (result.stderr + b"\n" + result.stdout).decode(errors="replace")
+            errors = re.findall(r"(?m)([\w$.-]+\.java:\d+: error: [^\r\n]{1,180})", diagnostics)
+            if errors:
+                raise CompilationError("\n".join(errors[:4]))
         raise ValueError(
             (result.stderr or result.stdout).decode(errors="replace")[-650:] or "Docker command failed"
         )
@@ -149,6 +158,8 @@ def bench(files, spec, plan=None):
                 "exec", app, "sh", "-c", f"tail -c +{offset+1} /tmp/start.log | head -c 4000000"
             ).decode(errors="replace")
             result["telemetry"] = telemetry.summary(events, log)
+            startup = docker("exec", app, "head", "-c", "1000000", "/tmp/start.log")
+            result["telemetry"]["plans"] = validation.plans(startup.decode(errors="replace"))
         return result
     finally:
         if process and process.poll() is None:

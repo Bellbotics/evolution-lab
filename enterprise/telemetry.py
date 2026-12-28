@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 OPTIONS = (
-    "-javaagent:.flight/agent.jar -Dspring.jpa.properties.hibernate.generate_statistics=true "
+    "-javaagent:.flight/agent.jar -Dlab.plans=true -Dspring.jpa.properties.hibernate.generate_statistics=true "
     "-Dspring.jpa.show-sql=true -Dlogging.level.org.hibernate.SQL=DEBUG "
     "-Dlogging.level.org.hibernate.engine.internal.StatisticalLoggingSessionEventListener=INFO"
 )

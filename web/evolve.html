@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="token" content="LAB_TOKEN" />
-    <title>Evolution Lab 7 · Autonomous runs</title>
+    <title>Evolution Lab 8 · Autonomous runs</title>
     <link rel="stylesheet" href="/evolve.css" />
     <script defer src="/evolve.js"></script>
   </head>
   <body>
     <header>
       <div class="row">
-        <a href="/enterprise">↖ API workspace</a><b>Bellbotics / Evolution Lab 7</b><span>LOCAL ONLY</span>
+        <a href="/enterprise">↖ API workspace</a><b>Bellbotics / Evolution Lab 8</b><span>LOCAL ONLY</span>
       </div>
     </header>
     <main>
@@ -60,6 +60,7 @@
           <label
             >Workload<select id="traffic">
               <option value="original">Profile-defined requests</option>
+              <option value="balanced">Balanced reads by workload family</option>
               <option value="mixed">Mix successful read cases</option>
             </select></label
           >
@@ -97,16 +98,23 @@
           >
           <label id="ai" hidden>Offline Ollama model<select id="model"></select></label>
         </div>
+        <label><input type="checkbox" id="validate" /> Require 8 more paired runs before retaining a change</label>
+        <p>Use at least 100 requests per block. Seven of eight pairs must beat the threshold.
+          A p95 regression over 10% stops validation. Allow time for 16 additional builds per finalist.</p>
+        <label><input type="checkbox" id="focused" /> Independent discovery · serialization, pagination and allocations</label>
+        <p>Select the local model and confirm consent. Each later finalist must also pass eight pairs alone against the starting version.</p>
         <button class="light" id="night">8-hour budget · 100 proposals</button>
         <p>
           The first limit ends scheduling. A step in progress may finish later. Stops early if rules run out.
           Keep the Mac awake and connected to power.
         </p>
         <div id="consentBox" hidden>
+          <p>For larger reasoning runs choose a locally installed qwen3:14b or qwen3:32b with profiling on.
+          Java compilation errors can trigger up to two model corrections.</p>
           <button class="light" id="refresh">Refresh local models</button
           ><label
             ><input id="consent" type="checkbox" />I verified Ollama is running locally with cloud disabled.
-            Allow related source excerpts, runtime summaries and trial history to go to
+            Allow related source excerpts, plan summaries, compiler diagnostics, edits and trial history to go to
             127.0.0.1:11434.</label
           >
         </div>

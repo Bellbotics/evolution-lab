@@ -113,7 +113,7 @@ def rewrites(files, rank):
 
 def local(path, body=None):
     # Fixed loopback transport, no HTTP proxies or redirects.
-    c = http.client.HTTPConnection("127.0.0.1", 11434, timeout=150 if body else 4)
+    c = http.client.HTTPConnection("127.0.0.1", 11434, timeout=600 if body and body.get("think") else 150 if body else 4)
     try:
         c.request(
             "POST" if body else "GET",

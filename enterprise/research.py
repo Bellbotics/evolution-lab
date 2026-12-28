@@ -1,9 +1,9 @@
-"""V7 architecture, workload, profiling and proposal roles. No remote providers."""
+"""V8 architecture, workload, profiling and proposal roles. No remote providers."""
 
 from collections import Counter, defaultdict
 from pathlib import PurePosixPath
 import json, re, hashlib, random
-from . import discover, catalog, runner
+from . import discover, catalog, runner, validation
 
 
 def architecture(files):
@@ -60,6 +60,10 @@ def architecture(files):
 def workload(files, c, group):
     plan = catalog.custom(files, group, c["load"], c["requests"])
     if not c.get("research"):
+        return plan
+    if c.get("traffic") == "balanced":
+        seed = (809 if group == "search" else 821) + c.get("block", 0)
+        plan["load"] = validation.balanced(plan["checks"], c["requests"], seed)
         return plan
     # Generate independent permutations and repeated GET checks with known answer keys.
     reads = [
@@ -162,13 +166,14 @@ def context(files, row, profile, history, goal):
                 0,
             )
         )
-        lo = max(0, middle - (12 if i == 0 else 3))
+        focused = i == 0 and bool(row.get("topic"))
+        lo = max(0, middle - (30 if focused else 12 if i == 0 else 3))
         snippets.append(
             f"File {i} {p}\n"
             + "\n".join(
                 f"{n+1} {line[:220]}"
-                for n, line in enumerate(lines[lo : lo + (31 if i == 0 else 12)], lo)
-            )[: 3300 if i == 0 else 1100]
+                for n, line in enumerate(lines[lo : lo + (76 if focused else 31 if i == 0 else 12)], lo)
+            )[: 6700 if focused else 3300 if i == 0 else 1100]
         )
     trace = profile["trace"]
     evidence = dict(
@@ -176,6 +181,9 @@ def context(files, row, profile, history, goal):
         allocations=row["allocation"],
         jdbc=trace.get("jdbc"),
         jdbcMs=trace.get("jdbcMs"),
+        representativePlans=trace.get("plans", [])[:5],
+        slowSearchRoutes=[(path.split("?")[0][:100], data["p95"]) for path, data in
+                          sorted(profile.get("routes", {}).items(), key=lambda item: -item[1]["p95"])[:4]],
         signals=row["signals"],
         goal=goal,
     )
@@ -208,6 +216,7 @@ def generate(model, prompt, seed):
         ),
     )
     schema = dict(type="object", properties=fields, required=list(fields))
+    reasoning = model.split("-q")[0] in ("qwen3:14b", "qwen3:32b", "qwen3:30b")
     response = discover.local(
         "/api/generate",
         dict(
@@ -215,7 +224,9 @@ def generate(model, prompt, seed):
             prompt=prompt,
             stream=False,
             format=schema,
-            options=dict(num_ctx=8192, num_predict=1100, seed=seed, temperature=0.3),
+            **({"think": True} if reasoning else {}),
+            options=dict(num_ctx=16384 if reasoning else 8192, num_predict=6144 if reasoning else 1100,
+                         seed=seed, temperature=0.3),
         ),
     )
     return json.loads(response["response"])
@@ -331,3 +342,45 @@ Find a small optimization in this {row['path'].split('.')[-1]} excerpt. Return a
         hypothesis=change["reason"],
         edits=[dict(file=0, start=line, end=line, replacement=lines[line - 1].replace(old, new, 1))],
     )
+
+
+# Select a source location, never a prewritten edit. Rotate across unproven topics.
+PRIORITIES = {
+    "Response serialization": (
+        r"writeObjectField|writeStringField|serialize\(|writeValue|to_json|as_json",
+        "Preserve field omission, escaping, formatting, nulls and output order.",
+    ),
+    "Database pagination": (
+        r"findAll\(|PageRequest|\.offset\(|\.limit\(|\.page\(|\bpage\(",
+        "Preserve stable ordering, count metadata, post-filtering, boundaries and empty pages.",
+    ),
+    "Object allocation": (
+        r"\bnew \w+|\.collect\(|\.builder\(|\.map\(|\.toList\(|\.stream\(",
+        "Reduce transient allocations without shared mutable state, caching or reordered output.",
+    ),
+}
+
+
+def focused_target(files, report, trials, excluded):
+    completed = {t.get("topic") for t in trials if t["status"] == "Retained"}
+    counts = Counter(t.get("topic") for t in trials)
+    visits = Counter((t.get("topic"), t.get("path")) for t in trials)
+    for topic in sorted(PRIORITIES, key=lambda k: counts[k]):
+        if topic in completed:
+            continue
+        candidates = []
+        for row in report["rank"]:
+            path = row["path"]
+            if path in excluded:
+                continue
+            lines = files[path].decode(errors="replace").splitlines()
+            matches = [i for i, line in enumerate(lines, 1) if re.search(PRIORITIES[topic][0], line)]
+            if not matches:
+                continue
+            score = (1 + row["cpu"] + 2 * row["allocation"] + min(len(matches), 10))
+            score /= (1 + visits[topic, path]) ** 2
+            line = min(matches, key=lambda i: abs(i - row["line"]))
+            candidates.append((score, dict(row, line=line, topic=topic)))
+        if candidates:
+            return max(candidates, key=lambda pair: pair[0])[1]
+    return None

@@ -1,0 +1,186 @@
+[
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 27.1615,
+   "protected": {
+    "/api/inventory-items/1": 5.261
+   },
+   "repeats": [
+    29.681,
+    24.642
+   ]
+  },
+  "candidate": {
+   "p95": 31.453,
+   "protected": {
+    "/api/inventory-items/1": 8.155000000000001
+   },
+   "repeats": [
+    28.905,
+    34.001
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 30.6475,
+   "protected": {
+    "/api/inventory-items/1": 8.259
+   },
+   "repeats": [
+    34.343,
+    26.952
+   ]
+  },
+  "candidate": {
+   "p95": 27.7325,
+   "protected": {
+    "/api/inventory-items/1": 5.922499999999999
+   },
+   "repeats": [
+    27.632,
+    27.833
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 31.646,
+   "protected": {
+    "/api/inventory-items/1": 9.196000000000002
+   },
+   "repeats": [
+    40.872,
+    22.42
+   ]
+  },
+  "candidate": {
+   "p95": 35.722,
+   "protected": {
+    "/api/inventory-items/1": 10.7625
+   },
+   "repeats": [
+    47.706,
+    23.738
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 26.854,
+   "protected": {
+    "/api/inventory-items/1": 6.5344999999999995
+   },
+   "repeats": [
+    27.076,
+    26.632
+   ]
+  },
+  "candidate": {
+   "p95": 26.317500000000003,
+   "protected": {
+    "/api/inventory-items/1": 7.8855
+   },
+   "repeats": [
+    25.297,
+    27.338
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 22.9525,
+   "protected": {
+    "/api/inventory-items/1": 5.7045
+   },
+   "repeats": [
+    23.73,
+    22.175
+   ]
+  },
+  "candidate": {
+   "p95": 21.3465,
+   "protected": {
+    "/api/inventory-items/1": 7.635999999999999
+   },
+   "repeats": [
+    20.867,
+    21.826
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 22.564999999999998,
+   "protected": {
+    "/api/inventory-items/1": 5.1955
+   },
+   "repeats": [
+    24.89,
+    20.24
+   ]
+  },
+  "candidate": {
+   "p95": 18.4675,
+   "protected": {
+    "/api/inventory-items/1": 4.555
+   },
+   "repeats": [
+    17.491,
+    19.444
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 20.0185,
+   "protected": {
+    "/api/inventory-items/1": 8.186
+   },
+   "repeats": [
+    19.898,
+    20.139
+   ]
+  },
+  "candidate": {
+   "p95": 19.2975,
+   "protected": {
+    "/api/inventory-items/1": 6.1835
+   },
+   "repeats": [
+    20.136,
+    18.459
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 19.7715,
+   "protected": {
+    "/api/inventory-items/1": 6.441
+   },
+   "repeats": [
+    20.067,
+    19.476
+   ]
+  },
+  "candidate": {
+   "p95": 19.597,
+   "protected": {
+    "/api/inventory-items/1": 5.1955
+   },
+   "repeats": [
+    19.421,
+    19.773
+   ]
+  }
+ }
+]

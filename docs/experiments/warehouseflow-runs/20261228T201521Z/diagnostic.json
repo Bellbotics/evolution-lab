@@ -1,0 +1,137 @@
+{
+  "/api/inventory-items": {
+    "hash": "b3275f883b2cddf6fc8a8c721554a734531383c680b78626bcb1e59034930fc2",
+    "baseline": 329,
+    "candidate": 1
+  },
+  "/api/movements": {
+    "hash": "fea4e78b9be2323dcdfb2d1ca50c41d6e34b9da0a00ce962098dcc0e86816d7c",
+    "baseline": 321,
+    "candidate": 1
+  },
+  "/api/reports/low-stock?threshold=0": {
+    "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/api/reports/low-stock?threshold=7": {
+    "hash": "27312e49b0e5887c863286849f7235a3d1ed0c870fa80d69117df24bbdf37ef1",
+    "baseline": 57,
+    "candidate": 1
+  },
+  "/api/reports/low-stock?threshold=18": {
+    "hash": "a331f7c0df7d1847dd2a08aaef36472be985aea6dd7addf2f0459c0e745cfd40",
+    "baseline": 134,
+    "candidate": 1
+  },
+  "/api/reports/low-stock?threshold=51": {
+    "hash": "b3275f883b2cddf6fc8a8c721554a734531383c680b78626bcb1e59034930fc2",
+    "baseline": 329,
+    "candidate": 1
+  },
+  "/api/products?page=0&size=20": {
+    "hash": "5590c5cdd238d362c3298efd2690fcd6c13ac30af0342a37fc45ed875c7491f7",
+    "baseline": 34,
+    "candidate": 2
+  },
+  "/api/products?query=Part&page=2&size=25": {
+    "hash": "f0a791baee54a2a560863b71d4db6f5b178c757893cd4ca3c66bee39aebe0778",
+    "baseline": 34,
+    "candidate": 2
+  },
+  "/api/products?page=100&size=10": {
+    "hash": "529573a2031e887406479e783f0899f24897ba9ced62ec3db66ec5be8d188bbd",
+    "baseline": 2,
+    "candidate": 2
+  },
+  "/api/inventory-items/1": {
+    "hash": "05b8998490e5d7f93deda38246f6cf6f9522670fa1ad98394540db11bd1dcb11",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/api/inventory-items/160": {
+    "hash": "d2c2b5c5684e4f8c085e1c50c8c5e810f235ac660a040665ba0458828ecdcd49",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/api/inventory-items/320": {
+    "hash": "bef168ee1a4c4cd0a9d06ea23a11cb27626a02bef803153cfa424e278d4ccb95",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/api/categories": {
+    "hash": "db4e692386f62472bb1c8360455531c4c509bad0270748343b8fef0d44ee1343",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/api/suppliers": {
+    "hash": "1ce42b47e67aa47b752e4e70e694836e3682055ad5e9c351ea1c968aa24b65c4",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/api/warehouses": {
+    "hash": "dbb43d5f06d08cda3e0efd6c15e9e9c1fb2987bbbbffb6999eac4a8ca11c5def",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/api/products?page=15&size=20": {
+    "hash": "55b0e86aeba9304920dbdd4c2961474a5ae816e637077c6b33dd893f15ee934f",
+    "baseline": 34,
+    "candidate": 2
+  },
+  "/api/products?page=16&size=20": {
+    "hash": "cba09872065de59906ff485b21d2b057d720208c89d0fc8012ae8931131d0571",
+    "baseline": 2,
+    "candidate": 2
+  },
+  "/api/products?query=pArT%201&page=0&size=50": {
+    "hash": "1480ae1bd6da83940e11afa2551a850afaa7640ca1324861f30481691ee77393",
+    "baseline": 34,
+    "candidate": 2
+  },
+  "/api/products?query=xyz": {
+    "hash": "04e6143ddb2920cc7171ffdaf329e03464c8f817f39a8cf72708099a67dc3121",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/api/products?query=Part%20320&size=1": {
+    "hash": "ff0072982fc35ba54b40ad106739a0f65b9e0d853d91d96cd1ef8a3003831a89",
+    "baseline": 4,
+    "candidate": 2
+  },
+  "/api/products?size=320": {
+    "hash": "052c0df5b1123dd8ffc9ad2477804d8e3499ab486f3226074cb47e81ab2bb3bd",
+    "baseline": 34,
+    "candidate": 2
+  },
+  "/api/reports/low-stock?threshold=-1": {
+    "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/api/reports/low-stock?threshold=1": {
+    "hash": "de116edbb140dfd4ec98f4662201981f7f9621fac44f75a9019674dd21934b7c",
+    "baseline": 11,
+    "candidate": 1
+  },
+  "/api/reports/low-stock?threshold=49": {
+    "hash": "304544cba4baa9dac7eb990b25e79c005c453af37af839576c051a408e250474",
+    "baseline": 323,
+    "candidate": 1
+  },
+  "/api/reports/low-stock?threshold=50": {
+    "hash": "b3275f883b2cddf6fc8a8c721554a734531383c680b78626bcb1e59034930fc2",
+    "baseline": 329,
+    "candidate": 1
+  },
+  "/api/inventory-items/123": {
+    "hash": "869896d2bf1e36b56e9d04ec12d50cddbac667c1b8137eb60cbe71f37a00fb10",
+    "baseline": 1,
+    "candidate": 1
+  },
+  "/api/inventory-items/319": {
+    "hash": "767ae0b0b3e7e196e23e36829f91e3fae20fb1480b4047b9836c36d6bb333358",
+    "baseline": 1,
+    "candidate": 1
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "decision": "Latency improvement validated.",
+  "control": {
+    "blocks": [
+      [
+        1,
+        "BAAB",
+        27.1615,
+        31.453,
+        -15.7999
+      ],
+      [
+        2,
+        "ABBA",
+        30.6475,
+        27.7325,
+        9.5114
+      ],
+      [
+        3,
+        "ABBA",
+        31.646,
+        35.722,
+        -12.88
+      ],
+      [
+        4,
+        "BAAB",
+        26.854,
+        26.3175,
+        1.9978
+      ],
+      [
+        5,
+        "ABBA",
+        22.9525,
+        21.3465,
+        6.9971
+      ],
+      [
+        6,
+        "BAAB",
+        22.565,
+        18.4675,
+        18.1587
+      ],
+      [
+        7,
+        "ABBA",
+        20.0185,
+        19.2975,
+        3.6017
+      ],
+      [
+        8,
+        "BAAB",
+        19.7715,
+        19.597,
+        0.8826
+      ]
+    ],
+    "median": 2.799754314731869,
+    "mad": 5.454464954575387,
+    "protectedRatio": 1.023533020595457,
+    "passed": false,
+    "p": 0.85546875,
+    "adjusted": 1
+  },
+  "candidate": {
+    "blocks": [
+      [
+        1,
+        "BAAB",
+        23.1505,
+        13.241,
+        42.8047
+      ],
+      [
+        2,
+        "ABBA",
+        25.162,
+        11.872,
+        52.8177
+      ],
+      [
+        3,
+        "ABBA",
+        18.1045,
+        14.9775,
+        17.2719
+      ],
+      [
+        4,
+        "BAAB",
+        18.3645,
+        12.431,
+        32.3096
+      ],
+      [
+        5,
+        "ABBA",
+        19.4255,
+        15.4295,
+        20.5709
+      ],
+      [
+        6,
+        "BAAB",
+        20.0485,
+        10.844,
+        45.9112
+      ],
+      [
+        7,
+        "ABBA",
+        18.222,
+        12.477,
+        31.5278
+      ],
+      [
+        8,
+        "BAAB",
+        19.5525,
+        9.84,
+        49.674
+      ]
+    ],
+    "median": 37.557155072730964,
+    "mad": 10.235405007815569,
+    "protectedRatio": 0.9901629781819852,
+    "passed": true,
+    "p": 0.00390625,
+    "adjusted": 0.015625
+  },
+  "controlStable": true,
+  "harnessTree": "55ffc8d05da12440d61770ab0af632e4a92f1f37",
+  "patchSHA256": "d161181fdab4e2baf161d25f0a2da353eea87f2c593f4572db025a9d2774a155",
+  "fixtureJvmTimezone": "America/New_York",
+  "architecture": "aarch64",
+  "python": "3.12.3",
+  "java": "NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.timezone=America/New_York",
+  "execution": "Local Docker Linux guest. Host exclusivity not independently verified.",
+  "functional": "Both builds passed upstream, discovery, holdout and diagnostic checks.",
+  "selects": {
+    "baseline": 2022,
+    "candidate": 35
+  }
+}

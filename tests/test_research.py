@@ -146,3 +146,13 @@ class Research(unittest.TestCase):
             change["edits"][0]["replacement"] = "class X {"
             with self.assertRaisesRegex(ValueError, "Unbalanced"):
                 a.apply({"X.java": src.encode()}, ["X.java"], change)
+
+    def test_scoped_deletion(self):
+        src = "def work\n  delay()\n  respond()\nend\n"
+        goal = "Remove the delay only. Keep the response."
+        with patch.object(e.lab.engine, "local", return_value={"response": '{"delete":"delay()"}'}):
+            self.assertEqual(e.lab.propose("m", goal, src, "ruby", []), src.replace("  delay()\n", ""))
+            with self.assertRaises(ValueError):
+                e.lab.propose("m", goal, src * 2, "ruby", [])
+            with self.assertRaises(ValueError):
+                e.lab.propose("m", goal, "respond()\n", "ruby", [])

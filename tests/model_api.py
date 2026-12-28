@@ -21,6 +21,7 @@ for attempt in range(3):
             [],
         )
         assert proposed.strip() != src.strip()
+        assert proposed == src.replace("    sleep 0.035\n", ""), "Unexpected edit outside the delay"
         for phase in ["search", "holdout"]:
             m = lab.measured(files, spec, proposed, catalog.custom(files, phase, "normal", 8))
             assert m["passed"]

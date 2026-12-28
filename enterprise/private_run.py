@@ -31,7 +31,7 @@ def profile_path(raw):
     return ROOT / "profiles" / (digest(raw) + ".profile")
 
 
-def parse(obj):
+def parse(obj, *, autonomous=False):
     raw = base64.b64decode(obj["zip"], validate=True)
     if len(raw) > catalog.MAX:
         raise ValueError("Use a ZIP up to 32 MiB.")
@@ -73,6 +73,8 @@ def parse(obj):
     spec["image"] = IMAGE
     onboard_validate(spec)
     files["lab.json"] = json.dumps(spec).encode()
+    if autonomous:
+        return saved, profile, files, spec, None
     src = files[spec["file"]].decode()
     if len(src) > 50000:
         raise ValueError("Target exceeds 50k characters.")

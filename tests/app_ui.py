@@ -134,6 +134,28 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         )
     else:
         t.locator("#privateDialog [data-close]").click()
+    t.goto("http://" + server.host + "/enterprise")
+    t.locator(".v6link").click()
+    t.locator("#demo").click()
+    expect(t.locator("#inspection")).to_contain_text("2 rule targets")
+    t.click("#start")
+    expect(t.locator("#error")).to_contain_text("approve")
+    t.set_viewport_size(dict(width=390, height=850))
+    assert t.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if os.getenv("REAL_TWINS"):
+        t.fill("#attempts", "2")
+        t.fill("#requests", "30")
+        t.check("#approve")
+        t.click("#start")
+        expect(t.locator("#status")).to_have_text("RUNNING", timeout=20000)
+        t.reload()
+        expect(t.locator("#status")).to_have_text("COMPLETE", timeout=360000)
+        from enterprise import evolve
+
+        record = evolve.read(t.url.split("#")[-1])
+        assert len(record["trials"]) == 2
+        assert all(x["search"]["passed"] for x in record["trials"])
+        print("V6 two-file Docker experiment passed. Retained", len(record["changes"]))
     assert not errors, errors
     print("API dashboard, import, approval, history, mobile layout and review passed.")
     browser.close()

@@ -477,3 +477,4 @@ article + article:not(.grid article, .stats article) {
 #privateInfo h3 {
   margin: 0;
 }
+.v6link { padding: 11px 14px; background: #cafa7b; color: #123633; font-weight: 700; text-decoration: none; border-radius: 10px; }

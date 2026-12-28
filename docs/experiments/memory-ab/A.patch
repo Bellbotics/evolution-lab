@@ -1,0 +1,68 @@
+diff --git a/src/main/java/org/jsoup/parser/CharacterReader.java b/src/main/java/org/jsoup/parser/CharacterReader.java
+index 9c16d44..27a3640 100644
+--- a/src/main/java/org/jsoup/parser/CharacterReader.java
++++ b/src/main/java/org/jsoup/parser/CharacterReader.java
+@@ -401,7 +401,7 @@ public final class CharacterReader {
+         return pos > start ? cacheString(charBuf, stringCache, start, pos -start) : "";
+     }
+ 
+-    String consumeToAnySorted(final char... chars) {
++    String consumeToDelimiter(final boolean[] delimiters) {
+         bufferUp();
+         int pos = bufPos;
+         final int start = pos;
+@@ -409,7 +409,8 @@ public final class CharacterReader {
+         final char[] val = charBuf;
+ 
+         while (pos < remaining) {
+-            if (Arrays.binarySearch(chars, val[pos]) >= 0)
++            final char c = val[pos];
++            if (c < delimiters.length && delimiters[c])
+                 break;
+             pos++;
+         }
+diff --git a/src/main/java/org/jsoup/parser/TokeniserState.java b/src/main/java/org/jsoup/parser/TokeniserState.java
+index 305cfe6..c655dcd 100644
+--- a/src/main/java/org/jsoup/parser/TokeniserState.java
++++ b/src/main/java/org/jsoup/parser/TokeniserState.java
+@@ -601,7 +601,7 @@ enum TokeniserState {
+         // from before attribute name
+         @Override void read(Tokeniser t, CharacterReader r) {
+             int pos = r.pos();
+-            String name = r.consumeToAnySorted(attributeNameCharsSorted); // spec deviate - consume and emit nulls in one hit vs stepping
++            String name = r.consumeToDelimiter(attributeNameDelimiters); // spec deviate - consume and emit nulls in one hit vs stepping
+             t.tagPending.appendAttributeName(name, pos, r.pos());
+ 
+             pos = r.pos();
+@@ -806,7 +806,7 @@ enum TokeniserState {
+     AttributeValue_unquoted {
+         @Override void read(Tokeniser t, CharacterReader r) {
+             int pos = r.pos();
+-            String value = r.consumeToAnySorted(attributeValueUnquoted);
++            String value = r.consumeToDelimiter(attributeValueDelimiters);
+             if (value.length() > 0)
+                 t.tagPending.appendAttributeValue(value, pos, r.pos());
+ 
+@@ -1622,10 +1622,21 @@ enum TokeniserState {
+     abstract void read(Tokeniser t, CharacterReader r);
+ 
+     static final char nullChar = '\u0000';
+-    // char searches. must be sorted, used in inSorted. MUST update TokenisetStateTest if more arrays are added.
++    // Keep sorted so the last character bounds the delimiter table. See TokeniserStateTest.
+     static final char[] attributeNameCharsSorted = new char[]{'\t', '\n', '\f', '\r', ' ', '"', '\'', '/', '<', '=', '>'};
+     static final char[] attributeValueUnquoted = new char[]{nullChar, '\t', '\n', '\f', '\r', ' ', '"', '&', '\'', '<', '=', '>', '`'};
+ 
++    private static final boolean[] attributeNameDelimiters = delimiterTable(attributeNameCharsSorted);
++    private static final boolean[] attributeValueDelimiters = delimiterTable(attributeValueUnquoted);
++
++    // Build once to avoid a binary search for every character in names and unquoted values.
++    private static boolean[] delimiterTable(char[] sorted) {
++        boolean[] table = new boolean[sorted[sorted.length - 1] + 1];
++        for (char c : sorted)
++            table[c] = true;
++        return table;
++    }
++
+     private static final char replacementChar = Tokeniser.replacementChar;
+     private static final String replacementStr = String.valueOf(Tokeniser.replacementChar);
+     private static final char eof = CharacterReader.EOF;

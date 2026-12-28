@@ -1,0 +1,84 @@
+{
+  "baseline": {
+    "junit": [
+      "after 61331 ms",
+      "[        87 containers found      ]",
+      "[         3 containers skipped    ]",
+      "[        84 containers started    ]",
+      "[         0 containers aborted    ]",
+      "[        84 containers successful ]",
+      "[         0 containers failed     ]",
+      "[      1393 tests found           ]",
+      "[        46 tests skipped         ]",
+      "[      1347 tests started         ]",
+      "[         0 tests aborted         ]",
+      "[      1347 tests successful      ]",
+      "[         0 tests failed          ]"
+    ],
+    "verifiedRoutesPerFixture": 14,
+    "concurrentChecksPerFixture": 336,
+    "corpusSha256": "de7503b09ff362a08a04f980b1b7d1c1dccacdd9003d43fb142fce01eb5b79a0"
+  },
+  "A": {
+    "junit": [
+      "after 57362 ms",
+      "[        87 containers found      ]",
+      "[         3 containers skipped    ]",
+      "[        84 containers started    ]",
+      "[         0 containers aborted    ]",
+      "[        84 containers successful ]",
+      "[         0 containers failed     ]",
+      "[      1393 tests found           ]",
+      "[        46 tests skipped         ]",
+      "[      1347 tests started         ]",
+      "[         0 tests aborted         ]",
+      "[      1347 tests successful      ]",
+      "[         0 tests failed          ]"
+    ],
+    "verifiedRoutesPerFixture": 14,
+    "concurrentChecksPerFixture": 336,
+    "corpusSha256": "de7503b09ff362a08a04f980b1b7d1c1dccacdd9003d43fb142fce01eb5b79a0"
+  },
+  "B": {
+    "junit": [
+      "after 58749 ms",
+      "[        87 containers found      ]",
+      "[         3 containers skipped    ]",
+      "[        84 containers started    ]",
+      "[         0 containers aborted    ]",
+      "[        84 containers successful ]",
+      "[         0 containers failed     ]",
+      "[      1393 tests found           ]",
+      "[        46 tests skipped         ]",
+      "[      1347 tests started         ]",
+      "[         0 tests aborted         ]",
+      "[      1347 tests successful      ]",
+      "[         0 tests failed          ]"
+    ],
+    "verifiedRoutesPerFixture": 14,
+    "concurrentChecksPerFixture": 336,
+    "corpusSha256": "de7503b09ff362a08a04f980b1b7d1c1dccacdd9003d43fb142fce01eb5b79a0"
+  },
+  "harness": {
+    "unit": 123,
+    "javascript": [
+      "web/api.js",
+      "web/evolve.js",
+      "web/studio.js",
+      "web/ui.js",
+      "enterprise/qwen32.mjs"
+    ],
+    "ui": [
+      "API dashboard, import, approval, history, mobile layout and review passed.",
+      "301 trials, pagination, filters, export and invalid upload correction passed."
+    ],
+    "endurance": {
+      "event": "passed",
+      "seconds": 45.01,
+      "runs": 5,
+      "trials": 85,
+      "polls": 31,
+      "maxrss": 28348
+    }
+  }
+}

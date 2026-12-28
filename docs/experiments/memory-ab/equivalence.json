@@ -1,0 +1,36 @@
+{
+  "src/main/java": {
+    "count": 81,
+    "identical": 79,
+    "differences": {
+      "org/jsoup/parser/CharacterReader.java": {
+        "A": "9305a6bf6cc656f1289025bf2a34c5e355dadab9deb9e7dbe8d495a0e1d3efaf",
+        "B": "2efebfc23d1cb5370f9e199cc837fc2fd44bc109527eddf23510973f5351d4b2",
+        "normalizedEqual": true,
+        "normalizedA": "f706b9dfd5ca7e02610336d6234664f94aa8195e1d58e16e8c4b1a0000bd45ab",
+        "normalizedB": "f706b9dfd5ca7e02610336d6234664f94aa8195e1d58e16e8c4b1a0000bd45ab"
+      },
+      "org/jsoup/parser/TokeniserState.java": {
+        "A": "912e3a9a51eccc7535c52186bf97127b34f0de6f91ea413bb82a2acb5592b584",
+        "B": "1243db024f269afa3fc812456e9066c11b8764bd5aa11b18f7dcbc3fea71442c",
+        "normalizedEqual": true,
+        "normalizedA": "d6f47e7a4d8b370829d11bd46d1ab2a91998494563695282901fad7c77707892",
+        "normalizedB": "d6f47e7a4d8b370829d11bd46d1ab2a91998494563695282901fad7c77707892"
+      }
+    }
+  },
+  "classes": {
+    "count": 279,
+    "identical": 278,
+    "differences": {
+      "org/jsoup/parser/TokeniserState.class": {
+        "A": "cb25cd4ed48538814ccaebe19053bdd16220cd5da5082310d41a0b21de3b6d0e",
+        "B": "0a02a4f7c32f0db4c68c8abdd7ffe83492b1c350d312faac56bf32d82fba6b35",
+        "normalizedEqual": true,
+        "normalizedA": "8d032057c90d1207a73a693d19951f1a77515aab123a4ff6b6e866d871629600",
+        "normalizedB": "8d032057c90d1207a73a693d19951f1a77515aab123a4ff6b6e866d871629600"
+      }
+    }
+  },
+  "sameAfterPrivateNameNormalization": true
+}

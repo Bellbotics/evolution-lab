@@ -1,0 +1,60 @@
+diff --git a/src/main/java/mental/development/inventory_system/repository/InventoryItemRepository.java b/src/main/java/mental/development/inventory_system/repository/InventoryItemRepository.java
+index 20a187a..9658e77 100644
+--- a/src/main/java/mental/development/inventory_system/repository/InventoryItemRepository.java
++++ b/src/main/java/mental/development/inventory_system/repository/InventoryItemRepository.java
+@@ -1,11 +1,17 @@
+ package mental.development.inventory_system.repository;
+ 
+ import mental.development.inventory_system.model.InventoryItem;
++import org.springframework.data.jpa.repository.EntityGraph;
+ import org.springframework.data.jpa.repository.JpaRepository;
+ 
+ import java.util.List;
+ 
+ public interface InventoryItemRepository extends JpaRepository<InventoryItem, Long> {
+ 
++    @Override
++    @EntityGraph(attributePaths = {"product.category", "product.supplier", "warehouse"})
++    List<InventoryItem> findAll();
++
++    @EntityGraph(attributePaths = {"product.category", "product.supplier", "warehouse"})
+     List<InventoryItem> findByQuantityOnHandLessThan(int quantity);
+ }
+diff --git a/src/main/java/mental/development/inventory_system/repository/ProductRepository.java b/src/main/java/mental/development/inventory_system/repository/ProductRepository.java
+index 9be932e..4621c39 100644
+--- a/src/main/java/mental/development/inventory_system/repository/ProductRepository.java
++++ b/src/main/java/mental/development/inventory_system/repository/ProductRepository.java
+@@ -3,9 +3,11 @@ package mental.development.inventory_system.repository;
+ import mental.development.inventory_system.model.Product;
+ import org.springframework.data.domain.Page;
+ import org.springframework.data.domain.Pageable;
++import org.springframework.data.jpa.repository.EntityGraph;
+ import org.springframework.data.jpa.repository.JpaRepository;
+ 
+ public interface ProductRepository extends JpaRepository<Product, Long> {
+ 
++    @EntityGraph(attributePaths = {"category", "supplier"})
+     Page<Product> findByNameContainingIgnoreCase(String name, Pageable pageable);
+ }
+diff --git a/src/main/java/mental/development/inventory_system/repository/StockMovementRepository.java b/src/main/java/mental/development/inventory_system/repository/StockMovementRepository.java
+index d373b32..3a4befc 100644
+--- a/src/main/java/mental/development/inventory_system/repository/StockMovementRepository.java
++++ b/src/main/java/mental/development/inventory_system/repository/StockMovementRepository.java
+@@ -2,7 +2,17 @@ package mental.development.inventory_system.repository;
+ 
+ 
+ import mental.development.inventory_system.model.StockMovement;
++import org.springframework.data.jpa.repository.EntityGraph;
+ import org.springframework.data.jpa.repository.JpaRepository;
+ 
++import java.util.List;
++
+ public interface StockMovementRepository extends JpaRepository<StockMovement, Long> {
++    @Override
++    @EntityGraph(attributePaths = {
++            "inventoryItem.product.category",
++            "inventoryItem.product.supplier",
++            "inventoryItem.warehouse"
++    })
++    List<StockMovement> findAll();
+ }

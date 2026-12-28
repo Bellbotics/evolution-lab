@@ -1,0 +1,52 @@
+{
+  "baseline": {
+    "maven": [
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.291 s -- in mental.development.inventory_system.InventorySystemApplicationTests",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ],
+    "diagnosticSelects": 2022,
+    "verify": [
+      "baseline 160 passed 14",
+      "baseline 320 passed 14"
+    ]
+  },
+  "candidate": {
+    "maven": [
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.685 s -- in mental.development.inventory_system.InventorySystemApplicationTests",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ],
+    "diagnosticSelects": 35,
+    "verify": [
+      "candidate 160 passed 14",
+      "candidate 320 passed 14"
+    ]
+  },
+  "harnessTree": "55ffc8d05da12440d61770ab0af632e4a92f1f37",
+  "unit": [
+    "Ran 123 tests in 27.337s",
+    "",
+    "OK"
+  ],
+  "endurance": {
+    "event": "passed",
+    "seconds": 45.03,
+    "runs": 5,
+    "trials": 85,
+    "polls": 29,
+    "maxrss": 28368
+  },
+  "browser": [
+    "API dashboard, import, approval, history, mobile layout and review passed.",
+    "301 trials, pagination, filters, export and invalid upload correction passed."
+  ],
+  "syntax": [
+    "web/api.js",
+    "web/evolve.js",
+    "web/studio.js",
+    "web/ui.js",
+    "enterprise/qwen32.mjs"
+  ],
+  "patchSha256": "d161181fdab4e2baf161d25f0a2da353eea87f2c593f4572db025a9d2774a155"
+}

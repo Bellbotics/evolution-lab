@@ -14,7 +14,7 @@ assert len(sql)==27
 data=dict(decision=decision,control=control,candidate=test,controlStable=stable,
           harnessTree='55ffc8d05da12440d61770ab0af632e4a92f1f37',
           patchSHA256=hashlib.sha256(Path('candidate.patch').read_bytes()).hexdigest(),
-          architecture=platform.machine(),python=platform.python_version(),
+          fixtureJvmTimezone='America/New_York',architecture=platform.machine(),python=platform.python_version(),
           java=subprocess.check_output(['java','-version'],stderr=subprocess.STDOUT,text=True).splitlines()[0],
           execution='Local Docker Linux guest. Host exclusivity not independently verified.',
           functional='Both builds passed upstream, discovery, holdout and diagnostic checks.',

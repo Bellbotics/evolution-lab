@@ -1,4 +1,6 @@
 set -euo pipefail
+# The frozen H2 fixture uses a zone-less TIMESTAMP. Preserve the original JVM zone.
+export JDK_JAVA_OPTIONS="-Duser.timezone=America/New_York"
 test ! -e /out/summary.json
 test ! -e control-stats.json
 python3 -c 'import os; assert set(range(4))<=os.sched_getaffinity(0)'

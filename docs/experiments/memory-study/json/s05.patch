@@ -1,0 +1,107 @@
+diff --git a/src/main/java/org/json/JSONTokener.java b/src/main/java/org/json/JSONTokener.java
+index 0bc6dfb..96e9888 100644
+--- a/src/main/java/org/json/JSONTokener.java
++++ b/src/main/java/org/json/JSONTokener.java
+@@ -67,7 +67,73 @@ public class JSONTokener {
+      * @param s     A source string.
+      */
+     public JSONTokener(String s) {
+-        this(new StringReader(s));
++        this(new StringInput(s));
++    }
++
++    /** Private to one tokener, so character reads need no separate reader lock. */
++    private static final class StringInput extends Reader {
++        private String source;
++        private int position;
++        private int mark;
++
++        StringInput(String source) {
++            if (source == null) {
++                throw new NullPointerException();
++            }
++            this.source = source;
++        }
++
++        private void ensureOpen() throws IOException {
++            if (source == null) {
++                throw new IOException("Stream closed");
++            }
++        }
++
++        @Override
++        public int read() throws IOException {
++            ensureOpen();
++            return position < source.length() ? source.charAt(position++) : -1;
++        }
++
++        @Override
++        public int read(char[] buffer, int offset, int length) throws IOException {
++            ensureOpen();
++            if (offset < 0 || length < 0 || offset > buffer.length - length) {
++                throw new IndexOutOfBoundsException();
++            }
++            if (length == 0) {
++                return 0;
++            }
++            int count = Math.min(length, source.length() - position);
++            if (count == 0) {
++                return -1;
++            }
++            source.getChars(position, position + count, buffer, offset);
++            position += count;
++            return count;
++        }
++
++        @Override
++        public boolean markSupported() {
++            return true;
++        }
++
++        @Override
++        public void mark(int limit) throws IOException {
++            ensureOpen();
++            mark = position;
++        }
++
++        @Override
++        public void reset() throws IOException {
++            ensureOpen();
++            position = mark;
++        }
++
++        @Override
++        public void close() {
++            source = null;
++        }
+     }
+ 
+ 
+@@ -291,6 +357,27 @@ public class JSONTokener {
+      * @throws JSONException Unterminated string.
+      */
+     public String nextString(char quote) throws JSONException {
++        // Leave escapes, error handling, pushback and overridden next() to the usual loop.
++        if (!this.usePrevious && this.reader instanceof StringInput && getClass() == JSONTokener.class) {
++            StringInput input = (StringInput) this.reader;
++            String source = input.source;
++            if (source != null) {
++                int start = input.position;
++                for (int i = start; i < source.length(); i++) {
++                    char ch = source.charAt(i);
++                    if (ch == '\\' || ch == 0 || ch == '\r' || ch == '\n') {
++                        break;
++                    }
++                    if (ch == quote) {
++                        input.position = i + 1;
++                        this.index += input.position - start;
++                        this.character += input.position - start;
++                        this.previous = quote;
++                        return source.substring(start, i);
++                    }
++                }
++            }
++        }
+         char c;
+         StringBuilder sb = new StringBuilder();
+         for (;;) {

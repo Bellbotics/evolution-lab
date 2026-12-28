@@ -1,0 +1,7 @@
+{
+ "files": [
+  "src/main/java/com/google/zxing/common/BitMatrix.java"
+ ],
+ "decision": "submit",
+ "patch": "c6d124767ecde71a38c1d42a575e61c4891ddbfcbab326bd3a7e840d752fc833"
+}

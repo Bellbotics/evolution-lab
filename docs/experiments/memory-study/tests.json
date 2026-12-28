@@ -1,0 +1,104 @@
+{
+ "calc": {
+  "baseline": [
+   "after 488 ms",
+   "[        12 containers found      ]",
+   "[         0 containers skipped    ]",
+   "[        12 containers started    ]",
+   "[         0 containers aborted    ]",
+   "[        12 containers successful ]",
+   "[         0 containers failed     ]",
+   "[       311 tests found           ]",
+   "[         1 tests skipped         ]",
+   "[       310 tests started         ]",
+   "[         0 tests aborted         ]",
+   "[       310 tests successful      ]",
+   "[         0 tests failed          ]"
+  ],
+  "failures": []
+ },
+ "json": {
+  "baseline": [
+   "after 1545 ms",
+   "[        32 containers found      ]",
+   "[         0 containers skipped    ]",
+   "[        32 containers started    ]",
+   "[         0 containers aborted    ]",
+   "[        32 containers successful ]",
+   "[         0 containers failed     ]",
+   "[       623 tests found           ]",
+   "[         2 tests skipped         ]",
+   "[       621 tests started         ]",
+   "[         0 tests aborted         ]",
+   "[       621 tests successful      ]",
+   "[         0 tests failed          ]"
+  ],
+  "failures": []
+ },
+ "diff": {
+  "baseline": [
+   "All tests passed."
+  ],
+  "failures": []
+ },
+ "markdown": {
+  "baseline": [
+   "after 7015 ms",
+   "[      1375 containers found      ]",
+   "[         0 containers skipped    ]",
+   "[      1375 containers started    ]",
+   "[         0 containers aborted    ]",
+   "[      1375 containers successful ]",
+   "[         0 containers failed     ]",
+   "[      2216 tests found           ]",
+   "[         1 tests skipped         ]",
+   "[      2215 tests started         ]",
+   "[         0 tests aborted         ]",
+   "[      2214 tests successful      ]",
+   "[         1 tests failed          ]"
+  ],
+  "failures": [
+   "PathologicalTest:nestedBrackets"
+  ]
+ },
+ "barcode": {
+  "baseline": [
+   "after 13545 ms",
+   "[        80 containers found      ]",
+   "[         0 containers skipped    ]",
+   "[        80 containers started    ]",
+   "[         0 containers aborted    ]",
+   "[        80 containers successful ]",
+   "[         0 containers failed     ]",
+   "[       488 tests found           ]",
+   "[         0 tests skipped         ]",
+   "[       488 tests started         ]",
+   "[         0 tests aborted         ]",
+   "[       488 tests successful      ]",
+   "[         0 tests failed          ]"
+  ],
+  "failures": []
+ },
+ "harness": {
+  "unit": 123,
+  "syntax": [
+   "web/api.js",
+   "web/evolve.js",
+   "web/studio.js",
+   "web/ui.js",
+   "enterprise/qwen32.mjs"
+  ],
+  "ui": [
+   "API dashboard, import, approval, history, mobile layout and review passed.",
+   "301 trials, pagination, filters, export and invalid upload correction passed."
+  ],
+  "endurance": {
+   "event": "passed",
+   "seconds": 45.02,
+   "runs": 5,
+   "trials": 85,
+   "polls": 29,
+   "maxrss": 28088
+  }
+ }
+}

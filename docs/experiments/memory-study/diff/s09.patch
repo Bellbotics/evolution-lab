@@ -1,0 +1,82 @@
+diff --git a/src/name/fraser/neil/plaintext/diff_match_patch.java b/src/name/fraser/neil/plaintext/diff_match_patch.java
+index 9d07867..f563128 100644
+--- a/src/name/fraser/neil/plaintext/diff_match_patch.java
++++ b/src/name/fraser/neil/plaintext/diff_match_patch.java
+@@ -1432,13 +1432,9 @@ public class diff_match_patch {
+     for (Diff aDiff : diffs) {
+       switch (aDiff.operation) {
+       case INSERT:
+-        try {
+-          text.append("+").append(URLEncoder.encode(aDiff.text, "UTF-8")
+-                                            .replace('+', ' ')).append("\t");
+-        } catch (UnsupportedEncodingException e) {
+-          // Not likely on modern system.
+-          throw new Error("This system does not support UTF-8.", e);
+-        }
++        text.append('+');
++        appendEncoded(text, aDiff.text);
++        text.append('\t');
+         break;
+       case DELETE:
+         text.append("-").append(aDiff.text.length()).append("\t");
+@@ -1448,13 +1444,10 @@ public class diff_match_patch {
+         break;
+       }
+     }
+-    String delta = text.toString();
+-    if (delta.length() != 0) {
+-      // Strip off trailing tab character.
+-      delta = delta.substring(0, delta.length() - 1);
+-      delta = unescapeForEncodeUriCompatability(delta);
++    if (text.length() != 0) {
++      text.setLength(text.length() - 1);  // Strip the trailing tab.
+     }
+-    return delta;
++    return text.toString();
+   }
+ 
+   /**
+@@ -2435,16 +2428,39 @@ public class diff_match_patch {
+           text.append(' ');
+           break;
+         }
++        appendEncoded(text, aDiff.text);
++        text.append('\n');
++      }
++      return text.toString();
++    }
++  }
++
++  // Emit ASCII directly in the final encodeURI-compatible form. Delegate
++  // the remaining suffix intact so the JDK handles surrogate pairs and
++  // malformed UTF-16 exactly as before.
++  private static void appendEncoded(StringBuilder out, String value) {
++    final String hex = "0123456789ABCDEF";
++    int start = 0;
++    for (int i = 0; i < value.length(); i++) {
++      char c = value.charAt(i);
++      if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
++          || (c >= '0' && c <= '9') || " -_.*!~'();/?:@&=+$,#".indexOf(c) >= 0) {
++        continue;
++      }
++      out.append(value, start, i);
++      if (c >= 128) {
+         try {
+-          text.append(URLEncoder.encode(aDiff.text, "UTF-8").replace('+', ' '))
+-              .append("\n");
++          String encoded = URLEncoder.encode(value.substring(i), "UTF-8");
++          out.append(unescapeForEncodeUriCompatability(encoded.replace('+', ' ')));
++          return;
+         } catch (UnsupportedEncodingException e) {
+-          // Not likely on modern system.
+           throw new Error("This system does not support UTF-8.", e);
+         }
+       }
+-      return unescapeForEncodeUriCompatability(text.toString());
++      out.append('%').append(hex.charAt(c >> 4)).append(hex.charAt(c & 15));
++      start = i + 1;
+     }
++    out.append(value, start, value.length());
+   }
+ 
+   /**

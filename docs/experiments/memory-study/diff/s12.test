@@ -1,0 +1,9 @@
+{
+ "exit": 0,
+ "successful": null,
+ "skipped": null,
+ "failures": [],
+ "eligible": true,
+ "compiled": true,
+ "suitePassed": true
+}

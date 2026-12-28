@@ -1,0 +1,60 @@
+diff --git a/src/main/java/net/objecthunter/exp4j/shuntingyard/ShuntingYard.java b/src/main/java/net/objecthunter/exp4j/shuntingyard/ShuntingYard.java
+index 2e24016..6e2403c 100644
+--- a/src/main/java/net/objecthunter/exp4j/shuntingyard/ShuntingYard.java
++++ b/src/main/java/net/objecthunter/exp4j/shuntingyard/ShuntingYard.java
+@@ -38,7 +38,7 @@ public class ShuntingYard {
+      */
+     public static Token[] convertToRPN(final String expression, final Map<String, Function> userFunctions,
+             final Map<String, Operator> userOperators, final Set<String> variableNames, final boolean implicitMultiplication){
+-        final Stack<Token> stack = new Stack<Token>();
++        final Deque<Token> stack = new ArrayDeque<Token>();
+         final List<Token> output = new ArrayList<Token>();
+ 
+         final Tokenizer tokenizer = new Tokenizer(expression, userFunctions, userOperators, variableNames, implicitMultiplication);
+@@ -50,18 +50,18 @@ public class ShuntingYard {
+                 output.add(token);
+                 break;
+             case Token.TOKEN_FUNCTION:
+-                stack.add(token);
++                stack.push(token);
+                 break;
+             case Token.TOKEN_SEPARATOR:
+-                while (!stack.empty() && stack.peek().getType() != Token.TOKEN_PARENTHESES_OPEN) {
++                while (!stack.isEmpty() && stack.peek().getType() != Token.TOKEN_PARENTHESES_OPEN) {
+                     output.add(stack.pop());
+                 }
+-                if (stack.empty() || stack.peek().getType() != Token.TOKEN_PARENTHESES_OPEN) {
++                if (stack.isEmpty() || stack.peek().getType() != Token.TOKEN_PARENTHESES_OPEN) {
+                     throw new IllegalArgumentException("Misplaced function separator ',' or mismatched parentheses");
+                 }
+                 break;
+             case Token.TOKEN_OPERATOR:
+-                while (!stack.empty() && stack.peek().getType() == Token.TOKEN_OPERATOR) {
++                while (!stack.isEmpty() && stack.peek().getType() == Token.TOKEN_OPERATOR) {
+                     OperatorToken o1 = (OperatorToken) token;
+                     OperatorToken o2 = (OperatorToken) stack.peek();
+                     if (o1.getOperator().getNumOperands() == 1 && o2.getOperator().getNumOperands() == 2) {
+@@ -79,9 +79,13 @@ public class ShuntingYard {
+                 stack.push(token);
+                 break;
+             case Token.TOKEN_PARENTHESES_CLOSE:
+-                while (stack.peek().getType() != Token.TOKEN_PARENTHESES_OPEN) {
++                while (!stack.isEmpty() && stack.peek().getType() != Token.TOKEN_PARENTHESES_OPEN) {
+                     output.add(stack.pop());
+                 }
++                if (stack.isEmpty()) {
++                    // Preserve Stack.peek()'s exception for an unmatched closing parenthesis.
++                    throw new EmptyStackException();
++                }
+                 stack.pop();
+                 if (!stack.isEmpty() && stack.peek().getType() == Token.TOKEN_FUNCTION) {
+                     output.add(stack.pop());
+@@ -91,7 +95,7 @@ public class ShuntingYard {
+                 throw new IllegalArgumentException("Unknown Token type encountered. This should not happen");
+             }
+         }
+-        while (!stack.empty()) {
++        while (!stack.isEmpty()) {
+             Token t = stack.pop();
+             if (t.getType() == Token.TOKEN_PARENTHESES_CLOSE || t.getType() == Token.TOKEN_PARENTHESES_OPEN) {
+                 throw new IllegalArgumentException("Mismatched parentheses detected. Please check the expression");

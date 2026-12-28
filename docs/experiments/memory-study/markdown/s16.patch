@@ -1,0 +1,19 @@
+diff --git a/src/main/java/org/commonmark/parser/SourceLines.java b/src/main/java/org/commonmark/parser/SourceLines.java
+index 0b42903..51bb63d 100644
+--- a/src/main/java/org/commonmark/parser/SourceLines.java
++++ b/src/main/java/org/commonmark/parser/SourceLines.java
+@@ -43,6 +43,14 @@ public class SourceLines {
+     }
+ 
+     public String getContent() {
++        // Inline tokens usually occupy a single immutable string slice.
++        if (lines.size() == 1) {
++            CharSequence content = lines.get(0).getContent();
++            if (content instanceof String) {
++                return (String) content;
++            }
++        }
++
+         StringBuilder sb = new StringBuilder();
+         for (int i = 0; i < lines.size(); i++) {
+             if (i != 0) {

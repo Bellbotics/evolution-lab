@@ -1,0 +1,47 @@
+diff --git a/src/main/java/org/commonmark/parser/SourceLines.java b/src/main/java/org/commonmark/parser/SourceLines.java
+index 0b42903..4540b85 100644
+--- a/src/main/java/org/commonmark/parser/SourceLines.java
++++ b/src/main/java/org/commonmark/parser/SourceLines.java
+@@ -12,16 +12,23 @@ import java.util.List;
+  */
+ public class SourceLines {
+ 
+-    private final List<SourceLine> lines = new ArrayList<>();
++    private final List<SourceLine> lines;
++
++    public SourceLines() {
++        lines = new ArrayList<>();
++    }
++
++    private SourceLines(SourceLine line) {
++        lines = new ArrayList<>(1);
++        lines.add(line);
++    }
+ 
+     public static SourceLines empty() {
+         return new SourceLines();
+     }
+ 
+     public static SourceLines of(SourceLine sourceLine) {
+-        SourceLines sourceLines = new SourceLines();
+-        sourceLines.addLine(sourceLine);
+-        return sourceLines;
++        return new SourceLines(sourceLine);
+     }
+ 
+     public static SourceLines of(List<SourceLine> sourceLines) {
+@@ -43,6 +50,14 @@ public class SourceLines {
+     }
+ 
+     public String getContent() {
++        // Scanner slices often contain just one immutable string. Other CharSequences
++        // still need to be copied using their characters.
++        if (lines.size() == 1) {
++            CharSequence content = lines.get(0).getContent();
++            if (content instanceof String) {
++                return (String) content;
++            }
++        }
+         StringBuilder sb = new StringBuilder();
+         for (int i = 0; i < lines.size(); i++) {
+             if (i != 0) {

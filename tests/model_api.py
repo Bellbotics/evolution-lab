@@ -30,3 +30,41 @@ for attempt in range(3):
         print("Rejected proposal", str(exc)[:160])
 else:
     raise AssertionError("No passing live proposal")
+
+# Exercise V6 with a model and the public two-file fixture, including the real Docker gates.
+import tempfile
+import time
+from enterprise import evolve, discover, private_run
+
+with tempfile.TemporaryDirectory() as tmp:
+    private_run.ROOT = Path(tmp)
+    assert model in discover.models()
+    view = evolve.prepare(dict(demo=True))[0]
+    session = evolve.handle(
+        "start",
+        dict(
+            demo=True,
+            token=view["token"],
+            approve=True,
+            mode="model",
+            model=model,
+            consent=True,
+            minutes=8,
+            attempts=2,
+            goal="performance",
+            load="normal",
+            minimum=5,
+            requests=30,
+        ),
+    )
+    while lab.active:
+        time.sleep(1)
+    state = evolve.read(session["id"])
+    assert state["status"] == "complete", state["phase"]
+    assert len(state["trials"]) == 2
+    for trial in state["trials"]:
+        assert trial["source"] == model
+        if trial["status"] == "Retained":
+            assert trial["validation"]["passed"] and trial["gain"] >= 5
+        print("V6 local model", trial["path"], trial["status"], trial.get("note", "")[:100])
+    assert any("patch" in t for t in state["trials"]), "No unique edits proposed by the local model"

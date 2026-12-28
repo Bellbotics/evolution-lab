@@ -201,14 +201,15 @@ function draw(r) {
           series.map((m, i) => [i ? "Gen " + i : "Original", ...metrics(m)]),
         )
       : "Verifying baseline…") +
-    "<p>Each gain compares a proposal with its immediate parent. Repeated use of reserved cases can overfit. Recheck finalists on new data.</p><h2>Proposal history</h2><p>Approvals record local decisions only. A rejected ancestor blocks dependent patches. No repository writes.</p>" +
+    "<p>Gain uses the smaller improvement against two reserved measurements of the parent. Repeated use of reserved cases can overfit. Recheck finalists on new data.</p><h2>Proposal history</h2><p>Review retained generations in order. Approvals record local decisions only. A rejected ancestor blocks dependent patches. No repository writes.</p>" +
     r.trials
       .slice()
-      .reverse()
+      .sort((a, b) => (a.generation || Infinity) - (b.generation || Infinity) || b.number - a.number)
       .map((t) => {
         let m = [
           ["Parent", t.before],
           ["Candidate", t.search],
+          ["Earlier parent", t.prior],
           ["Reserved parent", t.control],
           ["Reserved candidate", t.validation],
         ].filter((x) => x[1]);
@@ -253,15 +254,11 @@ function draw(r) {
       .join("") +
     '<button id="export" class="light">Save approved patches locally</button>';
   $("export").disabled = busy || !wins.length || wins[0].approval !== "Approve";
-  click("export", () => {
-    let patches = [];
-    for (let t of wins) {
-      if (t.approval !== "Approve") break;
-      patches.push(t.patch);
-    }
+  click("export", async () => {
+    const { patch } = await api("patch", { id });
     const a = document.createElement("a");
     a.download = "private-" + id + ".patch";
-    a.href = URL.createObjectURL(new Blob([patches.join("")], { type: "text/plain" }));
+    a.href = URL.createObjectURL(new Blob([patch], { type: "text/plain" }));
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });

@@ -153,3 +153,57 @@ class Evolution(unittest.TestCase):
     def test_metrics(self):
         for g in e.GOALS:
             self.assertFalse(e.qualifies(metric(130), metric(), dict(goal=g, minimum=5)))
+
+    def test_spike_not_a_win(self):
+        with patch.object(
+            e, "measure", side_effect=[metric(), metric(), metric(70), metric(99), metric(180)]
+        ):
+            r = self.execute(attempts=1)
+        self.assertEqual(r["trials"][0]["gain"], 1)
+        self.assertFalse(r["changes"])
+
+    def test_export_only_approved_prefix(self):
+        r = self.execute()
+        args = dict(id=r["id"])
+        with self.assertRaises(ValueError):
+            e.handle("patch", args)
+        e.handle("review", dict(args, decision="Approve", index=1))
+        with self.assertRaises(ValueError):
+            e.handle("patch", args)
+        e.handle("review", dict(args, decision="Approve", index=0))
+        self.assertEqual(e.handle("patch", args)["patch"].count("--- a/"), 2)
+        e.handle("review", dict(args, decision="Reject", index=1))
+        self.assertEqual(e.handle("patch", args)["patch"].count("--- a/"), 1)
+
+    def test_no_network_when_rules_only(self):
+        with patch.object(d, "local", side_effect=AssertionError) as model:
+            self.execute()
+            model.assert_not_called()
+
+    def test_limit_boundary(self):
+        with patch.object(e.time, "time", side_effect=[0, 0, 1000, 1000, 1000, 1000, 1000]):
+            r = self.execute()
+        self.assertEqual(r["status"], "paused")
+        self.assertFalse(r["trials"])
+
+    def test_bad_model_edit(self):
+        with patch.object(
+            d,
+            "local",
+            side_effect=[
+                {"models": [dict(name="demo")]},
+                {"response": json.dumps(dict(reason="ambiguous", before="old", after="new"))},
+            ],
+        ):
+            with self.assertRaises(ValueError):
+                d.generate("demo", "old old", dict(line=1, path="a.java", signals=[]), "cpu", [], 1)
+
+    def test_cloud_exclusion(self):
+        with patch.object(
+            d,
+            "local",
+            return_value=dict(
+                models=[dict(name="x-cloud"), dict(name="y", remote_host="any"), dict(name="local")]
+            ),
+        ):
+            self.assertEqual(d.models(), ["local"])

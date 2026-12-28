@@ -77,7 +77,7 @@ def prepare(obj):
     if len(raw) > catalog.MAX:
         raise ValueError("ZIP exceeds 32 MiB")
     profile = obj.get("profile", "")
-    if not profile and pr.profile_path(raw).is_file():
+    if not profile and not obj.get("checkpoint") and pr.profile_path(raw).is_file():
         profile = pr.profile_path(raw).read_text()
     if profile:
         _, profile, files, spec, _ = pr.parse(
@@ -208,13 +208,11 @@ def evolve(r, files):
                 "Current version failed " + group + " checks. Inspect fixtures and expected responses."
             )
     if not r["changes"]:
-        r["baseline"] = current
+        r.setdefault("baseline", current.copy())
     r["current"] = current
     if c["goal"] == "downstream" and not current["search"]["downstream"]:
         raise ValueError("No measured downstream calls. Choose a different objective.")
     for i in range(c["attempts"]):
-        if len(r["trials"]) >= LIMIT:
-            break
         progress("Scanning current generation")
         rank = discover.scan(files)
         used = {t.get("fingerprint") for t in r["trials"]}
@@ -273,8 +271,9 @@ def evolve(r, files):
                 b = t["control"] = trial(files, "Parent · reserved workload", "holdout")
                 if not b["passed"]:
                     raise RuntimeError("Parent failed reserved checks")
-                t["gain"] = improvement(a, b, c["goal"])
-                if qualifies(a, b, c):
+                t["prior"] = current["holdout"]
+                t["gain"] = min(improvement(a, control, c["goal"]) for control in (b, t["prior"]))
+                if all(qualifies(a, control, c) for control in (b, t["prior"])):
                     t.update(status="Retained", generation=len(r["changes"]) + 1, approval="Pending")
                     r["changes"].append(dict(path=p, text=new))
                     files = candidate
@@ -356,6 +355,28 @@ def handle(action, obj):
             return {}
         if lab.active:
             raise ValueError("Finish the active API experiment first.")
+        if action == "patch":
+            r = read(uid)
+            view, _, _, files = prepare(
+                dict(
+                    zip=base64.b64encode((root(uid) / "original.zip").read_bytes()).decode(),
+                    profile=(root(uid) / "profile").read_text(),
+                    checkpoint=True,
+                )
+            )
+            if view["token"] != r["token"]:
+                raise ValueError("Checkpoint inputs changed.")
+            changes = {}
+            for trial in r["trials"]:
+                if trial["status"] != "Retained":
+                    continue
+                if trial["approval"] != "Approve":
+                    break
+                item = r["changes"][trial["generation"] - 1]
+                changes[item["path"]] = item["text"]
+            if not changes:
+                raise ValueError("Approve the first generation before exporting.")
+            return dict(patch="".join(lab.diff(files[k].decode(), v, k) for k, v in changes.items()))
         if action == "review":
             r = read(uid)
             t = r["trials"][int(obj["index"])]
@@ -383,8 +404,6 @@ def handle(action, obj):
             del r["assets"]
         else:
             r = read(uid)
-            if len(r["trials"]) >= LIMIT:
-                raise ValueError("Session limit reached. Start a new session.")
             if any(r["config"][k] != c[k] for k in ("goal", "load", "requests", "minimum")):
                 raise ValueError("Continue with the same workload and thresholds.")
             if any(t.get("approval") == "Reject" for t in r["trials"]):
@@ -394,6 +413,7 @@ def handle(action, obj):
                 dict(
                     zip=base64.b64encode((path / "original.zip").read_bytes()).decode(),
                     profile=(path / "profile").read_text(),
+                    checkpoint=True,
                 )
             )
             if view["token"] != r["token"]:

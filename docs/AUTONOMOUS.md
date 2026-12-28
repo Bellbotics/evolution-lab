@@ -2,7 +2,7 @@
 
 ## First run on a Mac
 
-Use Python 3.10+ and a local Docker Desktop engine and builder. Start Docker Desktop first. From the checkout run `caffeinate -i python3 app.py`. Leave Terminal running, the Mac plugged in and the lid open. Choose **V6 · Autonomous run** in the API workspace or open [the dashboard](http://127.0.0.1:8787/evolve).
+Use Python 3.10+ and a local Docker Desktop engine and builder. Start Docker Desktop first. From the checkout run `caffeinate -i python3 app.py`. Leave Terminal running, the Mac plugged in and the lid open. Choose **V7 · Autonomous run** in the API workspace or open [the dashboard](http://127.0.0.1:8787/evolve).
 
 1. Click **Try a two-file Java example**. Expand the inventory and commands. Two helpers use a regular expression inside a loop where literal replacement may work. The example runs a small Java test, then starts an HTTP server. It needs no private inputs or model.
 2. Use **Local rules only**, two attempts and 30 requests to get familiar with the workflow. Approve the trusted demo and start. Cold setup needs network access to fetch public Java libraries and Docker base images. Do not run other benchmarks at the same time.

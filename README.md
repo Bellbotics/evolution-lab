@@ -1,6 +1,6 @@
-# Bellbotics / Evolution Lab 6
+# Bellbotics / Evolution Lab 7
 
-**[Autonomous runs on a Mac](docs/AUTONOMOUS.md)** · Start Docker Desktop and run `python3 app.py`. Choose [V6 · Autonomous run](http://127.0.0.1:8787/evolve). Try the Java demo, or select an original ZIP and a private profile. Compare cumulative changes across files with local rules, an optional offline model or both. Review every retained diff. The earlier V5 comparison workflow is still available.
+**[Run V7 on a Mac](docs/EVOLUTION7.md)** · Start Docker Desktop and run `python3 app.py`. Open [V7 · Autonomous run](http://127.0.0.1:8787/evolve). Explore source relationships, profile the running service and measure each change against the last retained version. Use rules for the demo or a local model for independent proposals. [Session and export guide](docs/AUTONOMOUS.md).
 
 Compare complete running HTTP services, investigate a proposed change and export evidence for human review. The bundled Spring Boot and Rails APIs model a fictional claims workflow. They are independent examples with invented routes and identities. No VA API, production records or credentials are required.
 

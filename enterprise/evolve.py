@@ -269,9 +269,15 @@ def evolve(r, files):
                             + "\nPrevious diff: "
                             + prior.get("patch", "")[:500]
                         )
-                    raw = research.generate(source, prompt, n + 1)
-                    t["reason"] = str(raw["hypothesis"])[:300]
-                    changes = research.apply(files, paths, raw)
+                    try:
+                        raw = research.generate(source, prompt, n + 1)
+                        changes = research.apply(files, paths, raw)
+                    except (ValueError, TypeError, KeyError, IndexError) as exc:
+                        t["repair"] = str(exc)[:200]
+                        progress("Correcting model output · " + p)
+                        raw = research.repair(source, files[p].decode(), row, c["goal"], exc, n + 1)
+                        changes = research.apply(files, paths, raw)
+                    t["reason"] = str(raw.get("hypothesis", "Local edit"))[:300]
                     proposal = p, t["reason"], changes[p]
                 else:
                     reason, new = discover.generate(

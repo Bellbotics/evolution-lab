@@ -126,3 +126,23 @@ class Research(unittest.TestCase):
             self.assertEqual(len(e.bundle(r["changes"][0])), 2)
             e.handle("review", dict(id=key, decision="Approve", index=0))
             self.assertEqual(e.handle("patch", dict(id=key))["patch"].count("--- a/"), 2)
+
+    def test_correction(self):
+        import json
+
+        src = "class X { int f(int i){return i + 0;} }\n"
+        row = dict(line=1, path="X.java")
+        data = dict(before="i + 0", after="i", reason="Remove identity")
+        with patch.object(a.discover, "models", return_value=["local"]), patch.object(
+            a.discover, "local", return_value=dict(response=json.dumps(data))
+        ):
+            change = a.repair("local", src, row, "cpu", "bad response", 1)
+            self.assertEqual(
+                a.apply({"X.java": src.encode()}, ["X.java"], change)["X.java"],
+                src.replace("i + 0", "i"),
+            )
+            with self.assertRaises(ValueError):
+                a.repair("local", src * 2, row, "cpu", "bad response", 1)
+            change["edits"][0]["replacement"] = "class X {"
+            with self.assertRaisesRegex(ValueError, "Unbalanced"):
+                a.apply({"X.java": src.encode()}, ["X.java"], change)

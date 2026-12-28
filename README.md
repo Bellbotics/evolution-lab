@@ -1,4 +1,16 @@
-# Bellbotics / Evolution Lab 7
+# Bellbotics / Evolution Lab
+
+**[Final research report · 28 December 2026](docs/FINAL-RESEARCH-REPORT.md)** · Research closed
+
+Can a coding agent improve unfamiliar software without being told what to optimize? A Pngtastic patch reduced paired p95 latency by **44.70%** on one host and **34.91%** on another. WarehouseFlow improved **37.56%** locally. PetClinic improved **90.12%** locally, but an unresolved response-ordering difference kept the baseline in place.
+
+The memory A/B study found **no demonstrated advantage from prior experiment summaries**. The original study had no accepted patches in either arm. A separate host accepted two of four without memory and one of four with memory. Only one matched pair differed. The replication reused the same 20 submissions.
+
+[Five-application results](docs/FINAL-RESEARCH-REPORT.md#4-five-application-portfolio) · [Memory study](docs/FINAL-RESEARCH-REPORT.md#5-does-experimental-memory-help) · [Frozen evaluation harness](https://github.com/Bellbotics/evolution-lab/tree/0642f84f5590d655aea5a5d83ac4767ac60d3042) · [Replication data](https://github.com/Bellbotics/evolution-lab/blob/f5c7625bec82677bbf3e402cf549cd6c67c80987/docs/experiments/memory-study-runs/20261228T220921Z/summary.json)
+
+## Run the lab
+
+This branch contains the V7 software. The report links to the later research versions and frozen experiment records.
 
 **[Run V7 on a Mac](docs/EVOLUTION7.md)** · Start Docker Desktop and run `python3 app.py`. Open [V7 · Autonomous run](http://127.0.0.1:8787/evolve). Explore source relationships, profile the running service and measure each change against the last retained version. Use rules for the demo or a local model for independent proposals. [Session and export guide](docs/AUTONOMOUS.md).
 

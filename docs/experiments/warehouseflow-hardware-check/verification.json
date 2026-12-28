@@ -1,0 +1,56 @@
+{
+  "dedicatedHardwareVerified": false,
+  "latencyComparison": null,
+  "harnessTree": "55ffc8d05da12440d61770ab0af632e4a92f1f37",
+  "patchSHA256": "d161181fdab4e2baf161d25f0a2da353eea87f2c593f4572db025a9d2774a155",
+  "upstreamArchiveSHA256": "ea5ccec2956a6d0760620ac717c028225bfedc7a503f60cf641f6c996742d96a",
+  "inputs": {
+    "trial.py": "e517d01fdbf0d2b042be3bd4710a3e522ee25b832a805df87e200d6638fa9f41",
+    "audit.py": "e9c1c99f53811fedb937246f0ae1bf4225429ee2009ef5fb0e91f7b23cbe046b",
+    "costs.json": "ef21af3cd601aaece67012acb7a63cd17e1cb9f637d94d188fdf5c8b8bcba36f",
+    "discovery.json": "0fe6ec7df815a869d78dd8e3b7d904dd840c5d2a0d076d83f54e1b415816fff8",
+    "writes160.json": "fa8709ca25fe006311fbbdca10bd3ef6470aea269e8b31de62938e5d8373317f",
+    "writes320.json": "338bd58c27decb4502d528e36009fba426dc6774c859c528b3900182e0eee055",
+    "control-oracle.json": "29165afb077697dc7615a4c0e63cee45788b75ae2605401688497bebf8cbd3dc",
+    "diagnostic.py": "d9b432c56ac09b1c4e2f14354862f59acd0e28027fe52c1f8076a31271bba0ef",
+    "diagnostic.json": "65817d31c6500663a0895add66e63514c56c8800957a90a4acb24d32b85ab94c"
+  },
+  "baseline": {
+    "build": "passed",
+    "upstreamTests": 1,
+    "verification": [
+      "baseline 160 passed 14",
+      "baseline 320 passed 14"
+    ],
+    "selects": 2022
+  },
+  "candidate": {
+    "build": "passed",
+    "upstreamTests": 1,
+    "verification": [
+      "candidate 160 passed 14",
+      "candidate 320 passed 14"
+    ],
+    "selects": 35
+  },
+  "unitTests": 123,
+  "syntax": [
+    "web/api.js",
+    "web/evolve.js",
+    "web/studio.js",
+    "web/ui.js",
+    "enterprise/qwen32.mjs"
+  ],
+  "browser": [
+    "API dashboard, import, approval, history, mobile layout and review passed.",
+    "301 trials, pagination, filters, export and invalid upload correction passed."
+  ],
+  "endurance": {
+    "event": "passed",
+    "seconds": 45.02,
+    "runs": 5,
+    "trials": 85,
+    "polls": 30,
+    "maxrss": 28508
+  }
+}

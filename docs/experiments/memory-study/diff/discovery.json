@@ -1,0 +1,38 @@
+{
+ "/delta-0.bin": [
+  97,
+  "21d767d00393ab6fc2005fbabf709b3ec6aa4743ec3adcd817463b62970d3eb7"
+ ],
+ "/delta-1.bin": [
+  746,
+  "7c033117ee904aaf30a261ce0512b4db6e423ec824defc2f31480acf5045885f"
+ ],
+ "/delta-2.bin": [
+  1010,
+  "515efea9084e25a1e7b4212584078dafa9907b55ba259d40444bc655394df2a5"
+ ],
+ "/html-0.bin": [
+  6793,
+  "9bdc3f066c1a70fb52da65bb3dfac744598e256f77bb2a63a3bf3fc84f2f33bb"
+ ],
+ "/html-1.bin": [
+  10087,
+  "c947045265b3515be87cacb28aee07b70dca182f1eef70bbf7423ae53f5adb68"
+ ],
+ "/html-2.bin": [
+  13680,
+  "4ea2a865c27c0a282b0ca7c3d02bc57f19ad49c1a2d7660f0af68471f8dd4874"
+ ],
+ "/patch-0.bin": [
+  1350,
+  "b96eacab2fde9bedd63d97455da17bc40ab1172923b5958414fc805301ece458"
+ ],
+ "/patch-1.bin": [
+  2031,
+  "12b4235aa7ee12fb4092cc4881fa28b8d5577a5b2cb588a0099f73a33bea8589"
+ ],
+ "/patch-2.bin": [
+  2804,
+  "39d06b8faa6e8e4436f899b82cb734ac4b7c988b0cb8b0c99381e5cb2016c2cc"
+ ]
+}

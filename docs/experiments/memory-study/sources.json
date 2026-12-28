@@ -1,0 +1,32 @@
+{
+  "calc": {
+    "repo": "fasseg/exp4j",
+    "ref": "exp4j-0.4.8",
+    "sha": "b7a41d00ada678d198ef6d7eff4b7208e9375420",
+    "module": ""
+  },
+  "json": {
+    "repo": "stleary/JSON-java",
+    "ref": "20240303",
+    "sha": "f9b5587c87aaf02e4a5ed1991d48d6c05993624a",
+    "module": ""
+  },
+  "diff": {
+    "repo": "google/diff-match-patch",
+    "ref": "master",
+    "sha": "62f2e689f498f9c92dbc588c58750addec9b1654",
+    "module": "java/"
+  },
+  "markdown": {
+    "repo": "commonmark/commonmark-java",
+    "ref": "commonmark-parent-0.24.0",
+    "sha": "9a395abec74f96b48cfd45f681507b72dc31d9c4",
+    "module": "commonmark/"
+  },
+  "barcode": {
+    "repo": "zxing/zxing",
+    "ref": "zxing-3.5.3",
+    "sha": "f0f1a94439db0300ff0c4618f4e0a41aa630aeac",
+    "module": "core/"
+  }
+}

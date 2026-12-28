@@ -1,0 +1,6 @@
+Experimental records from five other Java projects. Each observation is about one combined submission and workload.
+Facilities | Narrowed data loading to what the response consumed while retaining a fallback for order-sensitive paths. Passed. Prior context was available.
+WarehouseFlow | Fetched related data together for list requests. Initial control was unstable. Separate host showed a 37.56% paired p95 reduction.
+PetClinic | Batched related reads. 90.12% reduction on a second host, but tied nested array order varied even on baseline. Production promotion withheld.
+Pngtastic | Combined row-copy reductions, direct decoding, filter changes and worker reuse. 34.91% reduction on replication. No individual edit had an isolated estimate.
+Kanzi | Replaced manual byte access with typed views. Byte compatibility passed. Neither host established a gain. Replication was 1.78% slower on the paired median.

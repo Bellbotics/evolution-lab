@@ -1,0 +1,157 @@
+{
+ "calc": {
+  "sessions": {
+   "s02": [
+    "A",
+    1,
+    "2cae6c7da2e73db5343a49aa864d2b4575f90fd3c80bac2393865581f9c37b58"
+   ],
+   "s01": [
+    "B",
+    1,
+    "f258e53b79c3244a75b4c7ac3120dac5637bba25842816bbafd8122b6b62b157"
+   ],
+   "s04": [
+    "A",
+    2,
+    "2cae6c7da2e73db5343a49aa864d2b4575f90fd3c80bac2393865581f9c37b58"
+   ],
+   "s03": [
+    "B",
+    2,
+    "f258e53b79c3244a75b4c7ac3120dac5637bba25842816bbafd8122b6b62b157"
+   ]
+  },
+  "order": [
+   "s04",
+   "s01",
+   "s03",
+   "s02"
+  ],
+  "operations": "exp4j ExpressionBuilder build then evaluate linear, trig and power expressions with x"
+ },
+ "json": {
+  "sessions": {
+   "s05": [
+    "A",
+    1,
+    "1bbccee2c851188e43b6225a5dac3a6eb19922766a9eedd888bd8b9916bc3646"
+   ],
+   "s06": [
+    "B",
+    1,
+    "b26f08a1e98305beba6351de099f8fe47c8c4e94165bed5c51c8a0e781bede06"
+   ],
+   "s07": [
+    "A",
+    2,
+    "1bbccee2c851188e43b6225a5dac3a6eb19922766a9eedd888bd8b9916bc3646"
+   ],
+   "s08": [
+    "B",
+    2,
+    "b26f08a1e98305beba6351de099f8fe47c8c4e94165bed5c51c8a0e781bede06"
+   ]
+  },
+  "order": [
+   "s06",
+   "s07",
+   "s08",
+   "s05"
+  ],
+  "operations": "JSON-java JSONArray parse then get labels, emit compact or pretty print"
+ },
+ "diff": {
+  "sessions": {
+   "s09": [
+    "A",
+    1,
+    "b399dece40b432074821430e92e1445bdb53b555c4bcdb6c83a8ae5a640d1b58"
+   ],
+   "s10": [
+    "B",
+    1,
+    "38c5bd13ecee30ff487914ad92896d7d34acfc571c3681ee5dac8425daf21320"
+   ],
+   "s11": [
+    "A",
+    2,
+    "b399dece40b432074821430e92e1445bdb53b555c4bcdb6c83a8ae5a640d1b58"
+   ],
+   "s12": [
+    "B",
+    2,
+    "38c5bd13ecee30ff487914ad92896d7d34acfc571c3681ee5dac8425daf21320"
+   ]
+  },
+  "order": [
+   "s10",
+   "s09",
+   "s11",
+   "s12"
+  ],
+  "operations": "diff-match-patch diff_main without timeout to delta or HTML, patch_make to patch text"
+ },
+ "markdown": {
+  "sessions": {
+   "s14": [
+    "A",
+    1,
+    "ff9a760100771af9b78be103039f072e06904612353607f2db4595b6fd2f3d62"
+   ],
+   "s13": [
+    "B",
+    1,
+    "8c9170ee76ec217526c10cd591b08289dc7d641333f170e2331ddae06d742ed9"
+   ],
+   "s16": [
+    "A",
+    2,
+    "ff9a760100771af9b78be103039f072e06904612353607f2db4595b6fd2f3d62"
+   ],
+   "s15": [
+    "B",
+    2,
+    "8c9170ee76ec217526c10cd591b08289dc7d641333f170e2331ddae06d742ed9"
+   ]
+  },
+  "order": [
+   "s13",
+   "s14",
+   "s15",
+   "s16"
+  ],
+  "operations": "CommonMark parse then render to HTML, escaped HTML or plain text"
+ },
+ "barcode": {
+  "sessions": {
+   "s17": [
+    "A",
+    1,
+    "5868cfa282484708eef9c9129c33781cfdd07d223a68a2f05bd41044afc045a3"
+   ],
+   "s18": [
+    "B",
+    1,
+    "fb93f46e985bd18efd901a95ffa3e55bb6709906cac05675b3d9295c93da251e"
+   ],
+   "s19": [
+    "A",
+    2,
+    "5868cfa282484708eef9c9129c33781cfdd07d223a68a2f05bd41044afc045a3"
+   ],
+   "s20": [
+    "B",
+    2,
+    "fb93f46e985bd18efd901a95ffa3e55bb6709906cac05675b3d9295c93da251e"
+   ]
+  },
+  "order": [
+   "s18",
+   "s17",
+   "s20",
+   "s19"
+  ],
+  "operations": "ZXing MultiFormatWriter generating QR, Aztec and Data Matrix bitmaps"
+ }
+}

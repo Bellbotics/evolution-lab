@@ -1,0 +1,38 @@
+{
+ "/linear-0.bin": [
+  780,
+  "feccbfc0cde689ed35666b30516d84fb5ed289e70ebf31c1e43a5238e1bca8ed"
+ ],
+ "/linear-1.bin": [
+  11327,
+  "a449873745e454930a97facb966c906c1a44064c6dd4720dd745684069e0d187"
+ ],
+ "/linear-2.bin": [
+  15153,
+  "633d1194726dbd3f52b536b5b05e45285c87c5218944ba0edbc7e05e007dfca0"
+ ],
+ "/trig-0.bin": [
+  11749,
+  "776e4f31d03c14096f0319767336c13560c95197b8dc60efeea537f3b9091bbb"
+ ],
+ "/trig-1.bin": [
+  17566,
+  "6e02f47276f23d3e23e3811605ffe30cfc72cd46de941b8c2fc379253f35bebc"
+ ],
+ "/trig-2.bin": [
+  23464,
+  "1a119501e0493f530a32883642ad2a29a86ff284f9b79d4020bc39e3f5bfb0a5"
+ ],
+ "/powers-0.bin": [
+  11608,
+  "485fc8f2aaa552a50632db58afccb041ddbb8cd6414ead212748a667640831e5"
+ ],
+ "/powers-1.bin": [
+  17314,
+  "6b51e17e8416007a547bc1502b62baaf2ae6833adf0d4f5ef3ecea85d6e1d5c0"
+ ],
+ "/powers-2.bin": [
+  23100,
+  "43f43eb3cb5f722de6571250022ce80edc6a3034c4856a5d13d61ee43f8232d7"
+ ]
+}

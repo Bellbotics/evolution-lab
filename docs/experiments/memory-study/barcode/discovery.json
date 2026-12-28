@@ -1,0 +1,38 @@
+{
+ "/qr-0.bin": [
+  1122,
+  "f65b61499b6cdf58c21647da485ba46e5c089bd4612398f64198038ec6dee945"
+ ],
+ "/qr-1.bin": [
+  4830,
+  "dbcc8fa48de45b63accfbc157350aa6fe735411415c98e3366d95242b1868074"
+ ],
+ "/qr-2.bin": [
+  6006,
+  "577f5ce0bb3e982add02c3d01e3d8ee25eb240761e1618fda5104cbeb73db299"
+ ],
+ "/aztec-0.bin": [
+  2862,
+  "a2513df9b5999d0819e66f41ae4c6eeaf7e0e10e357f434069d332238ec74f6c"
+ ],
+ "/aztec-1.bin": [
+  3782,
+  "e75cebd15e8390a00ac9b11c22338f91288c439b0dc61a1b6b30dc7ed5119cd9"
+ ],
+ "/aztec-2.bin": [
+  5112,
+  "112238685b95c471ed57037aafa1ae1b71a7e10f614cf11c6014b311f5f42b14"
+ ],
+ "/matrix-0.bin": [
+  2756,
+  "a312536bae22d1142cca6235f9487b1da65945d0aa3cd9c118dbf43176b50f7d"
+ ],
+ "/matrix-1.bin": [
+  5256,
+  "6a273ecd2936750dac10ce8b3f351aaa5f0944abd3b84e6c53def9b1179c27d5"
+ ],
+ "/matrix-2.bin": [
+  6480,
+  "4d32504452654dfe7fb95477b41cc057b5ef1181626c1826410e2c8ae4c8d6bd"
+ ]
+}

@@ -507,3 +507,34 @@ function scorecard(r, wins) {
     "</b></p><small>Target: AI only, 20 distinct patches and three retained generations spanning at least three files. Failed responses do not count as patches.</small>"
   );
 }
+
+// Campaign reports stay in the browser. They never alter the active V8 session.
+$("campaign").onchange = async function () {
+  const output = $("campaignReport");
+  output.replaceChildren();
+  try {
+    const file = this.files[0];
+    if (!file) return;
+    if (file.size > 1000000) throw Error();
+    const data = JSON.parse(await file.text());
+    if (data.version !== 9 || !Array.isArray(data.trials) ||
+        !Number.isInteger(data.budget) || data.budget < 1 || data.budget > 8 ||
+        data.trials.length > data.budget) throw Error();
+    const rows = data.trials.map((trial) => {
+      if (typeof trial.passed !== "boolean" || typeof trial.target !== "string") throw Error();
+      const gain = Number.isFinite(trial.median) ? trial.median.toFixed(2) + "%" : "—";
+      const p = Number.isFinite(trial.adjusted) ? trial.adjusted.toFixed(4) : "—";
+      return "<tr><td>" + esc(trial.target) + "</td><td>" + esc(trial.role) +
+        "</td><td>" + gain + "</td><td>" + p + "</td><td>" +
+        (trial.passed ? "Confirmed" : esc(trial.rejection || "Not confirmed")) + "</td></tr>";
+    });
+    const wins = data.trials.filter((t) => t.passed).length;
+    output.innerHTML = "<p>" + esc(data.model) + " · " + rows.length + " of " + data.budget +
+      " trials complete · " + wins + " confirmed against baseline</p>" +
+      '<div class="table"><table><thead><tr><th>Target</th><th>Role</th><th>Median p95 gain</th>' +
+      "<th>Adjusted p</th><th>Outcome</th></tr></thead><tbody>" + rows.join("") +
+      "</tbody></table></div>";
+  } catch {
+    output.textContent = "Select a valid V9 campaign report under 1 MB.";
+  }
+};

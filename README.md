@@ -1,4 +1,6 @@
-# Bellbotics / Evolution Lab 8
+# Bellbotics / Evolution Lab 9
+
+[Run a V9 PostgreSQL campaign](docs/EVOLUTION9.md) with adaptive workloads, compiler-checked Java method edits, local trial memory and specialist prompts. Open the resulting report in the Autonomous optimization dashboard. V9 runs from the command line. The existing web form continues to launch V8.
 
 [Start a V8 experiment](docs/EVOLUTION8.md). Start Docker Desktop, run `python3 app.py` from this folder and open [Autonomous run](http://127.0.0.1:8787/evolve). This standalone build includes balanced workload generation, optional repeated validation, H2 plan summaries, larger local reasoning presets and Java compiler feedback. Keep private profiles outside the source folder. The install and Git update instructions below describe earlier releases.
 

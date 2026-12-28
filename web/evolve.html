@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="token" content="LAB_TOKEN" />
-    <title>Evolution Lab 8 · Autonomous runs</title>
+    <title>Evolution Lab 9 · Autonomous runs</title>
     <link rel="stylesheet" href="/evolve.css" />
     <script defer src="/evolve.js"></script>
   </head>
   <body>
     <header>
       <div class="row">
-        <a href="/enterprise">↖ API workspace</a><b>Bellbotics / Evolution Lab 8</b><span>LOCAL ONLY</span>
+        <a href="/enterprise">↖ API workspace</a><b>Bellbotics / Evolution Lab 9</b><span>LOCAL ONLY</span>
       </div>
     </header>
     <main>
@@ -34,6 +34,13 @@
         <button id="pause">Pause</button> <button id="stop">Stop</button>
         <span>Changes take effect between operations.</span>
       </div>
+      <details>
+        <summary>V9 · Inspect a PostgreSQL campaign</summary>
+        <p>Run the V9 command described in docs/EVOLUTION9.md. Open its report.json here to review
+          independent trials. Your browser reads the file locally. The form below runs the V8 workflow.</p>
+        <label>Campaign report <input type="file" id="campaign" accept=".json"></label>
+        <div id="campaignReport" aria-live="polite"></div>
+      </details>
       <section id="setup">
         <h2>1 &nbsp; Select a project</h2>
         <p>

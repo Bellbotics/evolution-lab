@@ -121,6 +121,8 @@ def bench(files, spec, plan=None):
                 probe_case(c)
                 for c in plan[field]
             ]
+        capture = plan.get("capture", [])
+        config["checks"].extend({"path": path} for path in capture)
         process = subprocess.Popen(
             ["docker", "exec", "-i", probe, "python", "replay.py"],
             stdin=subprocess.PIPE,
@@ -154,6 +156,15 @@ def bench(files, spec, plan=None):
         end, mem2 = resources(app)
         if process.returncode:
             raise ValueError(err.decode(errors="replace")[-320:])
+        references = {}
+        if capture:
+            start_ref = len(plan["checks"])
+            extra = observed["checks"][start_ref:]
+            observed["checks"] = observed["checks"][:start_ref]
+            for path, response in zip(capture, extra, strict=True):
+                if response["status"] != 200 or response.get("mime") != "application/json":
+                    raise ValueError("Generated page failed baseline checks")
+                references[path] = json.dumps(response["value"], separators=(",", ":")).encode()
         result = validate(
             plan, observed, json.loads(output), time.monotonic() - start, max(mem, mem2), end - cpu
         )
@@ -168,6 +179,11 @@ def bench(files, spec, plan=None):
             result["telemetry"] = telemetry.summary(events, log)
             startup = docker("exec", app, "head", "-c", "1000000", "/tmp/start.log")
             result["telemetry"]["plans"] = validation.plans(startup.decode(errors="replace"))
+            if spec.get("database") == "postgres":
+                from .autonomy import plans
+                result["telemetry"]["postgres"] = plans(startup.decode(errors="replace"))
+        if capture:
+            result["references"] = references
         return result
     finally:
         if process and process.poll() is None:
@@ -201,7 +217,7 @@ def provision(probe, spec):
             *BASE,
             "--network=container:" + probe,
             "--tmpfs=/var/run/postgresql:rw,nosuid,size=2m,uid=1000,gid=1000,mode=0770",
-            "--tmpfs=/var/lib/postgresql/data:rw,nosuid,size=256m,uid=1000,gid=1000,mode=0700",
+            "--tmpfs=/var/lib/postgresql/data:rw,nosuid,size=768m,uid=1000,gid=1000,mode=0700",
             "-e",
             "POSTGRES_HOST_AUTH_METHOD=trust",
             "-e",

@@ -96,3 +96,6 @@ f9cef27298b4b2a2ec00d3fd301c1900b537fb70b2ace3837f3ac538431d1fef org/springframe
 25e1983943123b18be4a4eaf66e641eae649b405832663b8548d3e072a1027c2 us/dustinj/timezonemap/timezonemap-data/4.5/timezonemap-data-4.5.jar
 39e67bfac86dd7f8fd4172151502215eb5d4b9bd0276c1ee5444d3e8d36c59bd us/dustinj/timezonemap/timezonemap-serialization/4.5/timezonemap-serialization-4.5.jar
 c9bdcfbaf3bf26f359da64b02f96c2c34ce01e43be0ae0d63a953d67bf1d87ba us/dustinj/timezonemap/timezonemap/4.5/timezonemap-4.5.jar
+2a32a9dcbc42d67a50ad3a0de5efd102c8d2be46720045f2cbd6689f160ab7c7 org/postgresql/postgresql/42.7.8/postgresql-42.7.8.jar
+7fd6792361f4dd00f8c56af4a20cecc0066deea4a8f3dec38348af23fc2296ee com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar
+917355bc451481f30d043b24d123110517966af34383901773882810dca480e5 org/glassfish/jaxb/txw2/4.0.5/txw2-4.0.5.jar

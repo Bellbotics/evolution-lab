@@ -136,6 +136,18 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         t.locator("#privateDialog [data-close]").click()
     t.goto("http://" + server.host + "/enterprise")
     t.locator(".v6link").click()
+    t.locator("details:has(#campaign) summary").click()
+    report9 = dict(version=9, model="offline", budget=2, trials=[
+        dict(target="<img src=x>", role="database", passed=True, median=7.5, adjusted=.01),
+        dict(target="second", role="allocation", passed=False, rejection="not confirmed")])
+    t.set_input_files("#campaign", dict(name="report.json", mimeType="application/json",
+                                        buffer=json.dumps(report9).encode()))
+    expect(t.locator("#campaignReport")).to_contain_text("1 confirmed")
+    expect(t.locator("#campaignReport")).to_contain_text("7.50%")
+    assert not t.locator("#campaignReport img").count()
+    t.set_input_files("#campaign", dict(name="invalid.json", mimeType="application/json", buffer=b"{}"))
+    expect(t.locator("#campaignReport")).to_contain_text("valid V9")
+    t.locator("details:has(#campaign) summary").click()
     t.locator("#demo").click()
     expect(t.locator("#inspection")).to_contain_text("2 rule targets")
     expect(t.locator("#map")).to_contain_text("Architecture twin")

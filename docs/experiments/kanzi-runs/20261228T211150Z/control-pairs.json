@@ -1,0 +1,186 @@
+[
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 48.43,
+   "protected": {
+    "/encode-1-events.bin": 4.2015
+   },
+   "repeats": [
+    49.286,
+    47.574
+   ]
+  },
+  "candidate": {
+   "p95": 46.251,
+   "protected": {
+    "/encode-1-events.bin": 6.2055
+   },
+   "repeats": [
+    46.211,
+    46.291
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 51.9845,
+   "protected": {
+    "/encode-1-events.bin": 6.2305
+   },
+   "repeats": [
+    48.448,
+    55.521
+   ]
+  },
+  "candidate": {
+   "p95": 51.961,
+   "protected": {
+    "/encode-1-events.bin": 4.845
+   },
+   "repeats": [
+    52.852,
+    51.07
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 49.69,
+   "protected": {
+    "/encode-1-events.bin": 5.6129999999999995
+   },
+   "repeats": [
+    45.857,
+    53.523
+   ]
+  },
+  "candidate": {
+   "p95": 51.864000000000004,
+   "protected": {
+    "/encode-1-events.bin": 4.401
+   },
+   "repeats": [
+    45.462,
+    58.266
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 47.0315,
+   "protected": {
+    "/encode-1-events.bin": 4.3275
+   },
+   "repeats": [
+    50.256,
+    43.807
+   ]
+  },
+  "candidate": {
+   "p95": 50.9625,
+   "protected": {
+    "/encode-1-events.bin": 9.004000000000001
+   },
+   "repeats": [
+    53.157,
+    48.768
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 53.748,
+   "protected": {
+    "/encode-1-events.bin": 5.248
+   },
+   "repeats": [
+    54.714,
+    52.782
+   ]
+  },
+  "candidate": {
+   "p95": 50.2885,
+   "protected": {
+    "/encode-1-events.bin": 7.0535
+   },
+   "repeats": [
+    49.096,
+    51.481
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 49.444500000000005,
+   "protected": {
+    "/encode-1-events.bin": 5.3125
+   },
+   "repeats": [
+    46.939,
+    51.95
+   ]
+  },
+  "candidate": {
+   "p95": 47.724000000000004,
+   "protected": {
+    "/encode-1-events.bin": 3.433
+   },
+   "repeats": [
+    49.8,
+    45.648
+   ]
+  }
+ },
+ {
+  "order": "ABBA",
+  "parent": {
+   "p95": 46.824,
+   "protected": {
+    "/encode-1-events.bin": 4.848
+   },
+   "repeats": [
+    45.729,
+    47.919
+   ]
+  },
+  "candidate": {
+   "p95": 42.939,
+   "protected": {
+    "/encode-1-events.bin": 5.04
+   },
+   "repeats": [
+    43.2,
+    42.678
+   ]
+  }
+ },
+ {
+  "order": "BAAB",
+  "parent": {
+   "p95": 47.587500000000006,
+   "protected": {
+    "/encode-1-events.bin": 4.433
+   },
+   "repeats": [
+    46.569,
+    48.606
+   ]
+  },
+  "candidate": {
+   "p95": 42.908,
+   "protected": {
+    "/encode-1-events.bin": 10.8725
+   },
+   "repeats": [
+    41.312,
+    44.504
+   ]
+  }
+ }
+]

@@ -270,3 +270,18 @@ h2:not(:first-child) {
     max-height: 155px;
   }
 }
+#campaignReport .samples {
+  display: inline-block;
+  vertical-align: top;
+  width: min(100%, 27rem);
+  margin: 0 1rem 1rem 0;
+}
+#campaignReport .samples label {
+  display: grid;
+  grid-template-columns: 7rem 1fr 4rem;
+  align-items: center;
+  gap: .5rem;
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+#campaignReport meter { width: 100%; min-width: 0; }

@@ -517,24 +517,44 @@ $("campaign").onchange = async function () {
     if (!file) return;
     if (file.size > 1000000) throw Error();
     const data = JSON.parse(await file.text());
-    if (data.version !== 9 || !Array.isArray(data.trials) ||
+    if (![9, 10].includes(data.version) || !Array.isArray(data.trials) ||
         !Number.isInteger(data.budget) || data.budget < 1 || data.budget > 8 ||
         data.trials.length > data.budget) throw Error();
     const rows = data.trials.map((trial) => {
       if (typeof trial.passed !== "boolean" || typeof trial.target !== "string") throw Error();
       const gain = Number.isFinite(trial.median) ? trial.median.toFixed(2) + "%" : "—";
       const p = Number.isFinite(trial.adjusted) ? trial.adjusted.toFixed(4) : "—";
-      return "<tr><td>" + esc(trial.target) + "</td><td>" + esc(trial.role) +
+      return "<tr><td>" + esc(trial.site || trial.target) + "</td><td>" + esc(trial.role) +
         "</td><td>" + gain + "</td><td>" + p + "</td><td>" +
         (trial.passed ? "Confirmed" : esc(trial.rejection || "Not confirmed")) + "</td></tr>";
     });
     const wins = data.trials.filter((t) => t.passed).length;
-    output.innerHTML = "<p>" + esc(data.model) + " · " + rows.length + " of " + data.budget +
+    let profile = "";
+    if (data.version === 10) {
+      const {stages, samples, gcMs} = data.attribution;
+      const labels = {orm:"ORM", jdbc:"JDBC", serialization:"Serialization", mapping:"Mapping",
+        application:"Application", runtime:"Runtime"};
+      profile = "<h2>Where the samples landed</h2><p>CPU and allocation samples have separate totals. " +
+        "Neither is elapsed request time.</p>";
+      for (const kind of ["cpu", "allocation"]) {
+        const entries = Object.entries(labels).sort(([a], [b]) =>
+          (stages[kind][b] || 0) - (stages[kind][a] || 0));
+        profile += '<div class="samples"><b>' + (kind === "cpu" ? "CPU" : "Allocation") +
+          " · " + esc(samples[kind]) + "</b>" + entries.map(([key, name]) => {
+            const pct = 100 * (stages[kind][key] || 0) / Math.max(1, samples[kind]);
+            if (!Number.isFinite(pct) || pct < 0 || pct > 100) throw Error();
+            return "<label>" + name + '<meter min="0" max="100" value="' + pct + '"></meter>' +
+              pct.toFixed(1) + "%</label>";
+          }).join("") + "</div>";
+      }
+      profile += "<p>GC events totaled " + esc(gcMs) + " ms during diagnostics.</p>";
+    }
+    output.innerHTML = profile + "<p>" + esc(data.model) + " · " + rows.length + " of " + data.budget +
       " trials complete · " + wins + " confirmed against baseline</p>" +
       '<div class="table"><table><thead><tr><th>Target</th><th>Role</th><th>Median p95 gain</th>' +
       "<th>Adjusted p</th><th>Outcome</th></tr></thead><tbody>" + rows.join("") +
       "</tbody></table></div>";
   } catch {
-    output.textContent = "Select a valid V9 campaign report under 1 MB.";
+    output.textContent = "Select a valid V9 or V10 campaign report under 1 MB.";
   }
 };

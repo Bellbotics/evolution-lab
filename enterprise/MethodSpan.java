@@ -25,6 +25,29 @@ class MethodSpan {
             System.out.printf("%d %d %d%n", offset(pos.getStartPosition(unit, method)),
                 offset(pos.getStartPosition(unit, body)), offset(pos.getEndPosition(unit, body)));
           }
+          if (body != null && args[0].equals("*")) {
+            new TreeScanner<Void, Void>() {
+              public Void visitClass(ClassTree nested, Void x) { return null; }
+              public Void visitBlock(BlockTree block, Void x) {
+                for (var statement : block.getStatements()) {
+                  Tree expr = switch (statement.getKind()) {
+                    case VARIABLE -> ((VariableTree) statement).getInitializer();
+                    case RETURN -> ((ReturnTree) statement).getExpression();
+                    case EXPRESSION_STATEMENT -> ((ExpressionStatementTree) statement).getExpression();
+                    default -> null;
+                  };
+                  if (expr == null) continue;
+                  long a = pos.getStartPosition(unit, expr);
+                  long b = pos.getEndPosition(unit, expr);
+                  if (a < 0 || b <= a) continue;
+                  System.out.printf("%s %d %d %d %d %d%n", method.getName(),
+                      offset(pos.getStartPosition(unit, method)), offset(pos.getStartPosition(unit, body)),
+                      offset(pos.getEndPosition(unit, body)), offset(a), offset(b));
+                }
+                return super.visitBlock(block, x);
+              }
+            }.scan(body, null);
+          }
           return null;
         }
       }.scan(unit, null);

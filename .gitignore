@@ -6,3 +6,4 @@ __pycache__/
 .lab/
 *.patch
 mobile.png
+node_modules/

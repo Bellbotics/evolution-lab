@@ -1,4 +1,6 @@
-# Bellbotics / Evolution Lab 9
+# Bellbotics / Evolution Lab 10
+
+[Run V10 autonomous attribution and discovery](docs/EVOLUTION10.md). The CLI ranks Java expressions from a baseline recording and checks a local reasoning model’s changes against the same application snapshot. Inspect the resulting profile and trials in the browser.
 
 [Run a V9 PostgreSQL campaign](docs/EVOLUTION9.md) with adaptive workloads, compiler-checked Java method edits, local trial memory and specialist prompts. Open the resulting report in the Autonomous optimization dashboard. V9 runs from the command line. The existing web form continues to launch V8.
 

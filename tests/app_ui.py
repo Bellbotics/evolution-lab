@@ -145,6 +145,12 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     expect(t.locator("#campaignReport")).to_contain_text("1 confirmed")
     expect(t.locator("#campaignReport")).to_contain_text("7.50%")
     assert not t.locator("#campaignReport img").count()
+    report9.update(version=10, attribution=dict(stages=dict(cpu=dict(orm=8), allocation=dict(jdbc=4)),
+                                               samples=dict(cpu=8, allocation=4), gcMs=8))
+    t.set_input_files("#campaign", dict(name="v10.json", mimeType="application/json",
+                                        buffer=json.dumps(report9).encode()))
+    expect(t.locator("#campaignReport meter")).to_have_count(12)
+    expect(t.locator("#campaignReport")).to_contain_text("100.0%")
     t.set_input_files("#campaign", dict(name="invalid.json", mimeType="application/json", buffer=b"{}"))
     expect(t.locator("#campaignReport")).to_contain_text("valid V9")
     t.locator("details:has(#campaign) summary").click()

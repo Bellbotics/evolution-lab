@@ -170,13 +170,17 @@ def bench(files, spec, plan=None):
         )
         if flight:
             telemetry.signal(docker, app, False)
-            events = docker("exec", app, "head", "-c", "16777216", ".flight/events").decode(
+            cap = "67108864" if plan.get("attribution") else "16777216"
+            events = docker("exec", app, "head", "-c", cap, ".flight/events").decode(
                 errors="replace"
             )
             log = docker(
                 "exec", app, "sh", "-c", f"tail -c +{offset+1} /tmp/start.log | head -c 4000000"
             ).decode(errors="replace")
             result["telemetry"] = telemetry.summary(events, log)
+            if plan.get("attribution"):
+                from .attribution import summarize
+                result["telemetry"]["attribution"] = summarize(events, files)
             startup = docker("exec", app, "head", "-c", "1000000", "/tmp/start.log")
             result["telemetry"]["plans"] = validation.plans(startup.decode(errors="replace"))
             if spec.get("database") == "postgres":

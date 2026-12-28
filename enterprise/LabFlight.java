@@ -22,13 +22,19 @@ public final class LabFlight {
                 recording.dump(dump);
                 List<String> result = new ArrayList<>();
                 try (RecordingFile events = new RecordingFile(dump)) {
-                    while (events.hasMoreEvents() && result.size() < 6000) {
+                    int allocations = 0;
+                    int cpu = 0;
+                    while (events.hasMoreEvents()) {
                         RecordedEvent ev = events.readEvent();
                         String name = ev.getEventType().getName();
                         if (name.equals("jdk.GarbageCollection")) {
                             result.add("gc " + ev.getDuration().toNanos());
                         } else if (ev.getStackTrace() != null) {
-                            String kind = name.equals("jdk.ExecutionSample") ? "cpu " : "allocation ";
+                            boolean execution = name.equals("jdk.ExecutionSample");
+                            if (!execution && (++allocations - 1) % 8 != 0) continue;
+                            if (execution) cpu++;
+                            if (result.size() >= 6000) continue;
+                            String kind = execution ? "cpu " : "allocation ";
                             String frames = ev.getStackTrace().getFrames().stream()
                                 .filter(f -> f.isJavaFrame() && f.getMethod() != null).limit(64)
                                 .map(f -> f.getMethod().getType().getName() + "#" +
@@ -37,6 +43,7 @@ public final class LabFlight {
                             result.add(kind + frames);
                         }
                     }
+                    result.add("observed " + cpu + " " + allocations);
                 }
                 Files.delete(dump);
                 Files.write(Path.of(".flight/events"), result);

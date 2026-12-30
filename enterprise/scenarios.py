@@ -2,6 +2,7 @@
 
 import json
 import math
+import os
 import statistics
 
 
@@ -84,12 +85,25 @@ def plan(final=False, profile="normal", count=24, data=None):
     checks[-1]["name"] = "Recovered after saturation"
     if final:
         checks.extend([page("a", 3), page("b", 2)])
+    # Optional full traversals are separate from the timed workload.
+    traversals = {}
+    if os.environ.get("EVOLUTION_FAILUREGUARD") == "1":
+        try:
+            from failureguard import check  # Verify the optional dependency before running.
+        except ImportError as exc:
+            raise RuntimeError("Install Bellbotics FailureGuard or unset EVOLUTION_FAILUREGUARD") from exc
+
+        for owner in ("a", "b"):
+            start = len(checks)
+            checks.extend(page(owner, i) for i in range(1, (len(items(owner)) + 3) // 4 + 2))
+            traversals[owner] = [start, len(checks)]
     load = [page("b" if i % 4 == 3 else "a", 2 if i % 5 == 1 else 1) for i in range(count)]
     from . import catalog
 
     catalog.contract(json.loads((catalog.ROOT / "openapi.json").read_text())["paths"], checks)
     return dict(
         checks=checks,
+        **({"failureguard": traversals} if traversals else {}),
         load=load,
         data=data,
         effects=[["a", key]],
@@ -121,6 +135,27 @@ def validate(plan, observed, stats, seconds, memory, cpu):
                 ok=match(case, r),
             )
         )
+    if plan.get("failureguard"):
+        from failureguard import check
+
+        for owner, (start, end) in plan["failureguard"].items():
+            expected = sorted(
+                ({"id": row[1]} for row in plan["data"] if row[0] == owner),
+                key=lambda row: row["id"],
+            )
+            responses = observed["checks"][start:end]
+            try:
+                pages = [response["value"]["claims"] for response in responses]
+                report = check(expected, pages, size=4)
+                for rule, label in (("FG-001", "ordering"), ("FG-002", "pagination")):
+                    findings = [f for f in report.findings if f.rule == rule]
+                    detail = f" · {findings[0].reason} (page {findings[0].page or 'unknown'})" if findings else ""
+                    checks.append(dict(name=f"{rule} · {owner} · {label}{detail}",
+                                       path="/v1/claims", ok=not findings))
+            except (KeyError, TypeError, ValueError):
+                checks.append(dict(name=f"FailureGuard · {owner} · unreadable page",
+                                   path="/v1/claims", ok=False))
+
     if "effects" in plan:
         for field in ("audit", "writes"):
             checks.append(

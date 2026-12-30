@@ -1,5 +1,7 @@
 # Bellbotics / Evolution Lab
 
+[Optional FailureGuard checks](docs/FAILUREGUARD.md) · Verify ordering and pagination across the full synthetic claims collection.
+
 **[Final research report · 28 December 2026](docs/FINAL-RESEARCH-REPORT.md)** · Research closed
 
 Can a coding agent improve unfamiliar software without being told what to optimize? A Pngtastic patch reduced paired p95 latency by **44.70%** on one host and **34.91%** on another. WarehouseFlow improved **37.56%** locally. PetClinic improved **90.12%** locally, but an unresolved response-ordering difference kept the baseline in place.
